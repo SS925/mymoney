@@ -1,6 +1,6 @@
 /* Offline support: the app files are cached; GitHub data is never cached here
    (the app keeps the last data it loaded in its own storage). */
-const V = 129, CACHE = 'mymoney-v' + V;   // bump V together with ?v= in index.html
+const V = 130, CACHE = 'mymoney-v' + V;   // bump V together with ?v= in index.html
 const FILES = ['./', 'index.html', 'receipts.html', 'styles.css', 'app.js', 'styles.css?v=' + V, 'app.js?v=' + V, 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon.svg?v=2', 'icon-192.png?v=2', 'icon-512.png?v=2'];
 // 'reload' = never take old copies from the browser cache when installing a new version
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); self.skipWaiting(); });
@@ -27,6 +27,11 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;   // GitHub API goes straight to the network
+  // app.js?v=NN and styles.css?v=NN never change for a version: open them straight from the phone (no waiting for the network)
+  if (/[?&]v=\d+/.test(url.search)) {
+    e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return res; })));
+    return;
+  }
   // network first so updates you upload show up; fall back to the cached copy when offline
   // on a slow connection, wait at most 3 seconds and then open the saved copy (the new one is still saved for next time)
   const net = fetch(e.request, { cache: 'no-cache' }).then(r => {   // always ask GitHub whether the file changed

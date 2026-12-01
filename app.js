@@ -1680,10 +1680,11 @@ function dueIn(y, m, day) { const last = new Date(y, m + 1, 0).getDate(); return
 function bankEnd() { const r = tbl('AppRecent'); return r.length ? pDate(r[0].Date) : null; }
 /* Finds the bank transaction that paid an item: same amount (±tolerance), in the date window, keyword in the details */
 function findPayment(item, from, to, types, tol, used) {
-  const kw = String(item.keyword || '').trim().toLowerCase(), amt = Number(item.amount) || 0;
+  const kw = String(item.keyword || '').trim().toLowerCase(), amt = Number(item.amount) || 0, f0 = +from, t0 = +to;
   return tbl('AppRecent').find(t => {
     if (used && used.has(t)) return false;
-    const d = pDate(t.Date); if (!d || d < from || d > to) return false;
+    if (t.__ts === undefined) { const d = pDate(t.Date); t.__ts = d ? +d : null; }      // the date is read once per row, not once per bill
+    if (t.__ts == null || t.__ts < f0 || t.__ts > t0) return false;
     if (!types.includes(t.Type)) return false;
     if (amt > 0 && Math.abs(Math.abs(n(t.Amount)) - amt) > Math.max(2, amt * tol)) return false;
     if (!(amt > 0) && !kw) return false;
@@ -4367,8 +4368,9 @@ function findDupes() {
   const byAmt = {}; rows.forEach(t => { const k = `${t.Type}|${Math.round(Math.abs(n(t.Amount)))}`; (byAmt[k] || (byAmt[k] = [])).push(t); });
   for (const list of Object.values(byAmt)) {
     if (list.length < 2) continue;
-    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
-      const a = list[i], b = list[j], da = pDate(a.Date), db = pDate(b.Date); if (!da || !db || Math.abs(da - db) > 2 * DAY) continue;
+    const L = list.map(t => ({ t, ts: +(pDate(t.Date) || NaN) })).filter(x => isFinite(x.ts)).sort((x, y) => x.ts - y.ts);   // by date: only rows within 2 days are compared
+    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length && L[j].ts - L[i].ts <= 2 * DAY; j++) {
+      const a = L[i].t, b = L[j].t;
       const phoneA = !!a._pending || /app#/.test(a.Details || ''), phoneB = !!b._pending || /app#/.test(b.Details || '');
       if (!phoneA && !phoneB) { if (a.Details !== b.Details || txKey(a) !== txKey(b)) continue; }   // two bank rows only if identical
       else if (phoneA && phoneB && a.Category !== b.Category) continue;
@@ -7870,6 +7872,16 @@ function bindHolidays() {
   if (((state.docs.profile || {}).holidayImgs || []).length && !state.holClean) { state.holClean = true; holDropImgs().catch(() => {}); }
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#hl-goal'); if (b) homeGoalSync(); });
+
+/* ---------- speed: the heaviest figures are worked out once per screen draw, not again for every card that shows them ---------- */
+const _memo = new Map();
+['statuses', 'balanceRun', 'safeToday', 'walletData', 'payEvents'].forEach(n => {
+  const f = window[n]; if (typeof f !== 'function') return;
+  window[n] = function (...a) { const k = n + '|' + JSON.stringify(a); let v;
+    if (_memo.has(k)) v = _memo.get(k); else { v = f.apply(this, a); _memo.set(k, v); }
+    return Array.isArray(v) ? v.slice() : v; };          // a copy of the list, so one card sorting it doesn't change it for the next
+});
+{ const r0 = window.render; window.render = function (...a) { _memo.clear(); try { return r0.apply(this, a); } finally { _memo.clear(); } }; }
 
 /* ======================================================================
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw
