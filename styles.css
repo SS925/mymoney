@@ -496,3 +496,8 @@ hr.hair{border:0;border-top:1px solid var(--hair);margin:8px 0}
 .brow .meter.thin.inc>i{background:var(--good)}
 .sort-bar{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:0 0 12px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 select.inp.picked{border-color:var(--good)}
+/* header: title on one line, smaller round buttons on narrow phones (back, ?, search, refresh, settings) */
+.top-title{min-width:0;flex:1}
+#screen-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:420px){.top .icon-btn{width:36px;height:36px;font-size:20px}}
+@media (max-width:420px){.top{gap:6px;padding-left:14px;padding-right:12px}}
