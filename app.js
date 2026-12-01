@@ -163,6 +163,11 @@ function tbl(name) {
   const t = state.data && state.data.tables && state.data.tables[name];
   if (!t) return [];
   let rows = _tblMemo.get(t); if (!rows || rows._n !== t.rows.length) { rows = t.rows.map(r => Object.fromEntries(t.cols.map((c, i) => [c, r[i]]))); rows._n = t.rows.length; _tblMemo.set(t, rows); }
+  if (name === 'AppRecent' && state.archT) {                     // older years, once loaded (Transactions, Year review, reports…)
+    const a = state.archT; let all = _tblMemo.get(a);
+    if (!all || all._live !== rows) { all = rows.concat(a.rows.map(r => Object.fromEntries(a.cols.map((c, i) => [c, r[i]])))); all._live = rows; _tblMemo.set(a, all); }
+    return all.slice();
+  }
   return rows.slice();
 }
 function kpis() {
@@ -747,7 +752,7 @@ function bindHomeEdit() {
 
 let _txMemo = null;                          // allTx() is asked for many times per screen – rebuild only when something changed
 function allTx() {
-  const rm0 = state.removing || LS.get('removing', []), key = [state.data, state.outbox, state.outbox.length, state.pending, state.pending.length, state.recats, state.recats.length, rm0.length];
+  const rm0 = state.removing || LS.get('removing', []), key = [state.data, state.archT, state.outbox, state.outbox.length, state.pending, state.pending.length, state.recats, state.recats.length, rm0.length];
   if (_txMemo && _txMemo.key.every((v, i) => v === key[i])) return _txMemo.rows.slice();
   const rows = allTx0(); _txMemo = { key, rows }; return rows.slice();
 }
@@ -797,7 +802,8 @@ function viewTx() {
       <select class="inp sel" id="tx-month" aria-label="Month"><option value="All">Month</option>${MON.map((m, i) => { const v = String(i + 1).padStart(2, '0');
         return `<option value="${v}" ${f.month === v ? 'selected' : ''} ${monthsHere.has(v) ? '' : 'disabled'}>${f.year === 'All' ? m + ', any year' : m + ' ' + f.year}</option>`; }).join('')}</select>
       <select class="inp sel" id="tx-cat" aria-label="Category"><option value="All">Category</option>${cats.map(c => `<option ${f.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
-    <div class="small muted num" style="margin:8px 2px 0">${list.length.toLocaleString('en-IN')} transactions, ${inr(tot.Income)} in, ${inr(tot.Expenses)} out</div>`;
+    <div class="small muted num" style="margin:8px 2px 0">${list.length.toLocaleString('en-IN')} transactions, ${inr(tot.Income)} in, ${inr(tot.Expenses)} out</div>
+    <div style="margin-top:8px">${archBar()}</div>`;
   if (!list.length) return html + `<div class="empty">Nothing matches.</div>`;
   let lastDay = '', open = false;
   list.slice(0, f.limit).forEach(t => {
@@ -7873,6 +7879,30 @@ function bindHolidays() {
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#hl-goal'); if (b) homeGoalSync(); });
 
+/* ---------- Older transactions: Excel keeps them in 5-year archive files; loaded only when a screen needs old years ---------- */
+const archList = () => ((state.data && state.data.archive) || []).filter(x => x && x.path);
+const archSig = () => archList().map(x => x.path + ':' + x.sum).join('|');
+const archYears = () => { const l = archList(); return l.length ? `${Math.min(...l.map(x => x.first || x.from))}–${Math.max(...l.map(x => x.last || x.to))}` : ''; };
+const archRows = () => archList().reduce((a, x) => a + (Number(x.rows) || 0), 0);
+{ const c = LS.get('arch', null); if (c && c.sig && c.sig === archSig() && c.rows) state.archT = { cols: c.cols, rows: c.rows }; }
+async function archLoad() {
+  if (state.archBusy || !archList().length) return; const sig = archSig(); state.archBusy = true; render();
+  try {
+    const parts = await Promise.all(archList().slice().sort((a, b) => b.from - a.from).map(async x => { const r = await GH.call('GET', x.path, { raw: true }); if (!r.ok) throw httpError(r.status); return r.json(); }));
+    state.archT = { cols: parts[0].cols, rows: [].concat(...parts.map(p => p.rows)) };
+    LS.set('arch', { sig, cols: state.archT.cols, rows: state.archT.rows });
+    toast(`Loaded ${state.archT.rows.length.toLocaleString('en-IN')} older transactions`);
+  } catch (e) { toast('Couldn’t load older years – ' + (e.message || 'no connection')); }
+  state.archBusy = false; render();
+}
+function archEnsure() { if (archList().length && (!state.archT || (LS.get('arch', {}) || {}).sig !== archSig()) && !state.archBusy) setTimeout(archLoad, 0); }
+function archBar() {
+  if (!archList().length) return '';
+  if (state.archT) return `<p class="small muted" style="margin:0 0 8px">Including older years (${archYears()}) ✓</p>`;
+  return `<div class="kv" style="margin:0 0 8px"><span class="small muted">Showing ${esc(fMon(pDate(state.data.liveFrom)) || 'recent years')} onward${state.archBusy ? ' · loading older…' : ''}</span>${state.archBusy ? '' : `<button class="chip" data-archload="1">Show ${archYears()}</button>`}</div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-archload]'); if (b) archLoad(); });
+
 /* ---------- speed: the heaviest figures are worked out once per screen draw, not again for every card that shows them ---------- */
 const _memo = new Map();
 ['statuses', 'balanceRun', 'safeToday', 'walletData', 'payEvents'].forEach(n => {
@@ -7881,7 +7911,7 @@ const _memo = new Map();
     if (_memo.has(k)) v = _memo.get(k); else { v = f.apply(this, a); _memo.set(k, v); }
     return Array.isArray(v) ? v.slice() : v; };          // a copy of the list, so one card sorting it doesn't change it for the next
 });
-{ const r0 = window.render; window.render = function (...a) { _memo.clear(); try { return r0.apply(this, a); } finally { _memo.clear(); } }; }
+{ const r0 = window.render; window.render = function (...a) { _memo.clear(); if (['report', 'year', 'divs'].includes(state.tab) || (state.tab === 'tx' && state.tx && String(state.tx.q || '').trim().length >= 3)) archEnsure(); try { return r0.apply(this, a); } finally { _memo.clear(); } }; }
 
 /* ======================================================================
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw
