@@ -2804,8 +2804,29 @@ function viewDivs() {
    Emergency fund meter (Worth tab): how many months of spending your bank money covers
    ====================================================================== */
 /* the three emergency-fund sections (cover, plan, where it sits) as one box */
+function jointCard() {                           // the joint emergency account balance, editable right here
+  const j = (state.docs.others || []).find(o => o.id === 'jointef'); if (!j) return '';
+  const asOf = (String(j.note || '').match(/as of ([^–.]+)/i) || [])[1] || (j.start ? fDay(pDate(j.start)) : '');
+  return `<section class="sec box"><div class="sec-h"><h3>Joint account balance</h3><span class="small muted">${esc(j.name.replace(/^Joint emergency fund\s*/i, '').replace(/[()]/g, '') || 'IDFC')}</span></div>
+    <div class="kv"><span>Balance now<br><span class="small muted">${asOf ? 'as of ' + esc(asOf.trim()) : 'not dated'}</span></span><b class="num">${inr(Number(j.value) || 0)}</b></div>
+    ${state.jEdit ? `<label class="f" for="jt-bal">New balance (₹)</label><input class="inp num" id="jt-bal" inputmode="numeric" value="${Number(j.value) || ''}">
+      <div class="row2"><button class="secondary" id="jt-x" style="margin:0">Cancel</button><button class="primary" id="jt-save" style="margin:0">Save</button></div>`
+      : `<button class="secondary" id="jt-edit">Update balance</button>`}</section>`;
+}
+document.addEventListener('click', async e => {
+  const id = e.target && e.target.id;
+  if (id === 'jt-edit') { state.jEdit = true; render(); const i = document.getElementById('jt-bal'); if (i) { i.focus(); i.select(); } }
+  if (id === 'jt-x') { state.jEdit = false; render(); }
+  if (id === 'jt-save') {
+    const v = numOf(document.getElementById('jt-bal').value); if (!(v >= 0)) { toast('Type the balance'); return; }
+    const old = state.docs.others, t = new Date(), d = `${t.getDate()} ${MON[t.getMonth()]} ${t.getFullYear()}`;
+    state.docs.others = (old || []).map(o => o.id === 'jointef' ? Object.assign({}, o, { value: v, invested: v, note: `Savings account kept for emergencies. Balance as of ${d} – updated in the app.` }) : o);
+    state.jEdit = false; render();
+    try { await saveDoc('others', 'Joint account balance'); toast('Saved'); } catch (err) { state.docs.others = old; toast(err.message || 'Couldn’t reach GitHub'); render(); }
+  }
+});
 function viewEfMerged(w) {
-  const secs = (viewEmergencyMeter(w) + viewEfPlan(w)).match(/<section class="sec box">[\s\S]*?<\/section>/g) || []; if (secs.length < 2) return secs.join('');
+  const secs = (viewEmergencyMeter(w) + viewEfPlan(w) + jointCard()).match(/<section class="sec box">[\s\S]*?<\/section>/g) || []; if (secs.length < 2) return secs.join('');
   const inner = s => s.replace(/^<section class="sec box">/, '').replace(/<\/section>$/, '');
   return '<section class="sec box">' + inner(secs[0]) + secs.slice(1).map(s => '<div style="border-top:1px solid var(--hair,#2a2f36);margin-top:12px;padding-top:10px">'
     + inner(s).replace('<h3>Emergency fund plan</h3>', '<h3>Plan</h3>').replace('<h3>Where the emergency money sits</h3>', '<h3>Where it sits</h3>') + '</div>').join('') + '</section>';
@@ -5712,7 +5733,7 @@ function healthFor(ym) {
   const parts = [
     { k: 'save', l: 'Savings rate', max: 25, got: Math.round(25 * clamp(sr / 0.3)), v: `${Math.round(sr * 100)}% of salary saved`, fix: 'Aim for 30%: SIPs + PPF + LIC + emergency fund on the 2nd, before spending.' },
     { k: 'plan', l: 'Spending vs plan', max: 25, got: Math.round(25 * clamp(over <= 1 ? 1 : (1.5 - over) / 0.5)), v: isFinite(limit) ? `${inr(spent)} of ${inr(limit)}` : '–', fix: 'Stay inside the monthly limit – check “This week” on Sundays.' },
-    { k: 'ef', l: 'Emergency fund', max: 20, got: Math.round(20 * clamp(efm / 6)), v: `${efm.toFixed(1)} months of expenses`, fix: 'Keep the ₹10,000 transfer to the joint account going; add bonus money until 6 months.' },
+    { k: 'ef', l: 'Emergency fund', max: 20, got: Math.round(20 * clamp(efm / 6)), v: `${efm.toFixed(1)} months of expenses`, fix: 'Your wife’s ₹15,000 a month goes to the joint account; add bonus money until 6 months.' },
     { k: 'card', l: 'Card bills', max: 15, got: cardCap ? Math.round(15 * clamp(cards <= cardCap ? 1 : (cardCap * 2 - cards) / cardCap)) : 15, v: cardCap ? `${inr(cards)} of ${inr(cardCap)}` : inr(cards), fix: `Keep all cards to ${inr(cardCap)} a month together.` },
     { k: 'debt', l: 'Loan EMIs', max: 15, got: Math.round(15 * clamp(er <= 0 ? 1 : er <= 0.1 ? 0.7 : er <= 0.3 ? 0.35 : 0)), v: emi ? `${inr(emi)} · ${Math.round(er * 100)}% of salary` : 'none', fix: 'No new loans; finish the last EMIs and move that money to savings.' }];
   return { ym, score: parts.reduce((x, q) => x + q.got, 0), parts };
@@ -6455,7 +6476,7 @@ const SEARCH_WORDS = {
   wallet: 'wallet score indwallet life stage 50 30 20 needs wants savings rate band pillar', yearplan: 'year plan 2027 targets goals scorecard resolution', specstocks: 'speculative penny stocks loss alstone hathway franklin axita sell tax loss', sipgrow: 'sip step up stepup increase every april 10% grow plan', holidays: 'holidays holiday list leave plan vacation festival screenshot calendar reminder sankranti', hike: 'hike raise increment appraisal salary increase split', stockwatch: 'stock watch suspended penny warning red flag fall', rules: 'money rules scorecard check thumb emi emergency sip cover penny', crash: 'market crash fall test stress risk', lockins: 'lock in lockin ppf withdrawal loan maturity lic surrender epf free money', ask: 'ask question how much spent on payee search answer', balance: 'bank balance low cash flow forecast dip salary day by day', whyover: 'why over limit overspent budget one-off double payment plan', creep: 'spending growth lifestyle creep', extrapat: 'bonus pattern class months', invest: 'investments overview nifty', mix: 'rebalance allocation large mid small',
   dupes: 'duplicate double', shared: 'owe owed split friends', nospend: 'no spend streak', habits: 'habits coffee save', afford: 'afford buy emi purchase', money: 'spending expenses categories',
   review: 'monthly review', year: 'year review', restore: 'backup restore', check: 'data health problems', coverage: 'statements missing upload drive', settings: 'settings token github notifications',
-  divs: 'dividend', overlap: 'overlap common stocks', alerts: 'price alert', others: 'fd nps sgb gold fixed deposit', trade: 'buy sell redeem', import: 'import groww file', yearend: 'march year end checklist' };
+  divs: 'dividend', overlap: 'overlap common stocks', alerts: 'price alert', others: 'fd nps sgb gold fixed deposit joint account idfc balance emergency savings account', trade: 'buy sell redeem', import: 'import groww file', yearend: 'march year end checklist' };
 function searchScreens(q) {
   const w = String(q || '').toLowerCase().trim().split(/\s+/).filter(Boolean); if (!w.length) return [];
   const skip = new Set(['sheet', 'more', 'homeedit']);
