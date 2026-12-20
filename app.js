@@ -503,7 +503,7 @@ function renderFreshness() {
     ? `Updated ${pushed ? fDay(pushed).replace(/ \d{4}$/, '') + ', ' + pushed.toTimeString().slice(0, 5) : '–'}`
     : '';
   let msg = state.lastError, cls = 'banner err';
-  if (!msg && pushed && (Date.now() - pushed) > 2 * 864e5) {
+  if (!msg && state.tab === 'home' && pushed && (Date.now() - pushed) > 2 * 864e5) {
     msg = `Excel hasn’t been opened for ${Math.floor((Date.now() - pushed) / 864e5)} days. Open the workbook on your PC to update.`;
     cls = 'banner';
   }
