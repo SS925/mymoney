@@ -340,8 +340,8 @@ async function flushOutbox() {
 }
 
 /* ---------------- render ---------------- */
-const TITLES = { specstocks: 'Speculative stocks', sipgrow: 'SIP step-up planner', holidays: 'Holidays & leave planner', income: 'Income wallet', wallet: 'Wallet Score & life stage', yearplan: 'Year money plan', hike: 'Hike splitter', stockwatch: 'Stock watch', rules: 'Money rules', crash: 'Market crash test', lockins: 'When your money is free', ask: 'Ask your money', balance: 'Bank balance ahead', whyover: 'Why over the limit?', alertset: 'Phone alerts', sinking: 'Sinking funds', moneydate: 'Monthly money date', nosalary: 'If salary stops', creep: 'Spending creep', wrapped: 'Money Wrapped', extrapat: 'Bonus & class pattern', rentplan: 'Rent planner', warranty: 'Warranty vault', paycal: 'Bill-pay calendar', dips: 'Price-drop watch', jars: 'Money jars', homeloan: 'Home loan readiness', car: 'Car planner', whatif: 'What if…', fundrev: 'Fund review', famtx: 'Family money', earned: 'Salary to date', credit: 'Credit score', yearend: 'Year-end checklist', moneyin: 'Money in', mplan: 'Money plan', subplan: 'Subscription plan', inputs: 'Excel inputs', tidy: 'Tidy category rules', lic: 'Is LIC worth it?', subcheck: 'Subscriptions', newpay: 'Sort UPI', spends: 'Top payees', afford: 'Can I afford it?', rent: 'Rent receipts', routine: 'Monthly routine', home: 'MyMoney', worth: 'Wealth', salary: 'Salary', money: 'Expenses', invest: 'Investment', tx: 'All transactions', add: 'Add transaction', budget: 'Net-pay plan', future: 'Retirement', trade: 'Add buy / sell', pfedit: 'Update PF / PPF', sips: 'SIPs', bills: 'Bills', goals: 'Goals', tax: 'Tax & 80C', report: 'Monthly report', coaching: 'Coaching earnings', import: 'Import holdings', lockset: 'Lock, look and this phone', recat: 'Change category', loans: 'Loans', cover: 'Insurance', review: 'Monthly review', sort: 'Sort UPI', shared: 'Shared expenses', year: 'Year in review', family: 'Family view', sheets: 'Excel sheets', subs: 'Subscriptions', nospend: 'No-spend days', habits: 'Price of habits', cards: 'Card offers', dupes: 'Possible duplicates', check: 'Data health check', homeedit: 'Customise Home', gains: 'Capital gains', overlap: 'Fund overlap', divs: 'Dividends', restore: 'Backups', ccards: 'Credit cards', holdings: 'Funds and stocks', pcode: 'Change price code', coverage: 'Statements and payslips', mix: 'Rebalance', alerts: 'Price alerts', others: 'FD / NPS / SGB', regime: 'Tax regime & advance tax', emergency: 'Emergency info', documents: 'Documents', glance: 'At a glance', tools: 'All tools', telegram: 'Telegram summaries', settings: 'Settings', more: 'More', sheet: 'Sheet' };
-const NAV_OF = { specstocks: 'invest', sipgrow: 'invest', holidays: 'home', future: 'worth', salary: 'income', wallet: 'home', wallet: 'home', yearplan: 'home', hike: 'income', stockwatch: 'invest', rules: 'home', crash: 'worth', lockins: 'worth', ask: 'home', balance: 'money', whyover: 'money', alertset: 'home', sinking: 'worth', moneydate: 'home', nosalary: 'income', creep: 'money', wrapped: 'home', extrapat: 'income', rentplan: 'money', warranty: 'worth', paycal: 'money', dips: 'invest', jars: 'worth', homeloan: 'worth', car: 'worth', whatif: 'home', fundrev: 'invest', famtx: 'money', earned: 'income', credit: 'worth', yearend: 'home', moneyin: 'income', mplan: 'money', subplan: 'money', inputs: 'home', tidy: 'home', lic: 'worth', subcheck: 'money', newpay: 'money', spends: 'money', afford: 'money', rent: 'invest', routine: 'home', trade: 'invest', gains: 'invest', overlap: 'invest', divs: 'invest', restore: 'home', homeedit: 'home', ccards: 'money', holdings: 'invest', pcode: 'invest', pfedit: 'invest', sips: 'invest', tax: 'invest', import: 'invest', bills: 'money', goals: 'worth', report: 'home', coaching: 'income', lockset: 'home', recat: 'money', loans: 'money', cover: 'worth', review: 'money', sort: 'money', shared: 'money', year: 'home', family: 'home', sheets: 'home', subs: 'money', nospend: 'money', habits: 'money', cards: 'money', dupes: 'money', check: 'home', coverage: 'home', mix: 'invest', alerts: 'invest', others: 'invest', regime: 'invest', emergency: 'worth', documents: 'worth', glance: 'home', tools: 'home', telegram: 'home', tx: 'money', budget: 'money', add: 'money', sheet: 'home', more: 'home', settings: 'home' };
+const TITLES = { specstocks: 'Speculative stocks', sipgrow: 'SIP step-up planner', holidays: 'Holidays & leave planner', income: 'Income wallet', wallet: 'Wallet Score & life stage', yearplan: 'Year money plan',  stockwatch: 'Stock watch',    ask: 'Ask your money', balance: 'Bank balance ahead', whyover: 'Why over the limit?', alertset: 'Phone alerts',  moneydate: 'Monthly money date',   wrapped: 'Money Wrapped',  rentplan: 'Rent planner',  paycal: 'Bill-pay calendar', dips: 'Price-drop watch',  homeloan: 'Home loan readiness', car: 'Car planner', whatif: 'What if…', fundrev: 'Fund review', famtx: 'Family money', earned: 'Salary to date', credit: 'Credit score', yearend: 'Year-end checklist', moneyin: 'Money in', mplan: 'Money plan', subplan: 'Subscription plan',  tidy: 'Tidy category rules', lic: 'Is LIC worth it?', subcheck: 'Subscriptions', newpay: 'Sort UPI', spends: 'Top payees', afford: 'Can I afford it?', rent: 'Rent receipts',  home: 'MyMoney', worth: 'Wealth', salary: 'Salary', money: 'Expenses', invest: 'Investment', tx: 'All transactions', add: 'Add transaction', budget: 'Net-pay plan', future: 'Retirement', trade: 'Add buy / sell', pfedit: 'Update PF / PPF', sips: 'SIPs', bills: 'Bills', goals: 'Goals', tax: 'Tax & 80C', report: 'Monthly report', coaching: 'Coaching earnings', import: 'Import holdings', lockset: 'Lock, look and this phone', recat: 'Change category', loans: 'Loans', cover: 'Insurance',  sort: 'Sort UPI', shared: 'Shared expenses',    subs: 'Subscriptions', nospend: 'No-spend days',   dupes: 'Possible duplicates', check: 'Data health check',  gains: 'Capital gains', overlap: 'Fund overlap', divs: 'Dividends', restore: 'Backups', ccards: 'Credit cards', holdings: 'Funds and stocks', pcode: 'Change price code', coverage: 'Statements and payslips', mix: 'Rebalance', alerts: 'Price alerts', others: 'FD / NPS / SGB', regime: 'Tax regime & advance tax', emergency: 'Emergency info', documents: 'Documents',  tools: 'All tools',  settings: 'Settings', more: 'More',  };
+const NAV_OF = { specstocks: 'invest', sipgrow: 'invest', holidays: 'home', future: 'worth', salary: 'income', wallet: 'home', wallet: 'home', yearplan: 'home',  stockwatch: 'invest',    ask: 'home', balance: 'money', whyover: 'money', alertset: 'home',  moneydate: 'home',   wrapped: 'home',  rentplan: 'money',  paycal: 'money', dips: 'invest',  homeloan: 'worth', car: 'worth', whatif: 'home', fundrev: 'invest', famtx: 'money', earned: 'income', credit: 'worth', yearend: 'home', moneyin: 'income', mplan: 'money', subplan: 'money',  tidy: 'home', lic: 'worth', subcheck: 'money', newpay: 'money', spends: 'money', afford: 'money', rent: 'invest',  trade: 'invest', gains: 'invest', overlap: 'invest', divs: 'invest', restore: 'home',  ccards: 'money', holdings: 'invest', pcode: 'invest', pfedit: 'invest', sips: 'invest', tax: 'invest', import: 'invest', bills: 'money', goals: 'worth', report: 'home', coaching: 'income', lockset: 'home', recat: 'money', loans: 'money', cover: 'worth',  sort: 'money', shared: 'money',    subs: 'money', nospend: 'money',   dupes: 'money', check: 'home', coverage: 'home', mix: 'invest', alerts: 'invest', others: 'invest', regime: 'invest', emergency: 'worth', documents: 'worth',  tools: 'home',  tx: 'money', budget: 'money', add: 'money',  more: 'home', settings: 'home' };
 function render() {
   if (state.tab === 'health') state.tab = 'wallet';
   if (state.tab === 'milestones') state.tab = 'worth';          // old screens: Money health → Wallet Score, Milestones → Wealth
@@ -370,9 +370,9 @@ function render() {
   document.body.classList.toggle('viewer', isViewer());
   if (isViewer() && !viewerMay(state.tab)) state.tab = famAllowed()[0] || 'home';
   document.body.dataset.tab = state.tab;
-  const views = { specstocks: viewSpecStocks, sipgrow: viewSipGrow, holidays: viewHolidays, income: viewIncome, wallet: viewWallet, yearplan: viewYearPlan, hike: viewHike, stockwatch: viewStockWatch, rules: viewRules, crash: viewCrash, lockins: viewLockins, ask: viewAsk, balance: viewBalance, whyover: viewWhyOver, alertset: viewAlertSet, sinking: viewSinking, moneydate: viewMoneyDate, nosalary: viewNoSalary, creep: viewCreep, wrapped: viewWrapped, extrapat: viewExtraPat, rentplan: viewRentPlan, warranty: viewWarranty, paycal: viewPayCal, dips: viewDips, jars: viewJars, homeloan: viewHomeLoan, car: viewCar, whatif: viewWhatIf, fundrev: viewFundRev, health: viewHealth, famtx: viewFamTx, earned: viewEarned, credit: viewCredit, yearend: viewYearEnd, moneyin: viewMoneyIn, mplan: viewMoneyPlan, subplan: () => viewDocKind('subplan'), inputs: viewInputs, tidy: viewTidy, lic: viewLic, subcheck: viewSubsAll, newpay: viewSort, spends: viewSpends, afford: viewAfford, rent: viewRent, routine: viewRoutine, home: viewHome, worth: viewWorth, salary: viewSalary, money: viewMoney, invest: viewInvest, tx: viewTx, add: viewAdd, budget: viewBudget, future: viewFuture, more: viewMore, sheet: viewSheet, trade: viewTrade, pfedit: viewPfEdit, sips: viewSips, bills: viewBills, goals: viewGoals, tax: viewTax, report: viewReport, coaching: viewCoaching, import: viewImport, lockset: viewLockSettings, recat: viewRecat, loans: viewLoans, cover: viewCover, review: viewReview, sort: viewSort, shared: viewShared, year: viewYear, family: viewFamily, sheets: viewSheetsList, subs: viewSubsAll, nospend: viewNoSpend, habits: viewHabits, cards: () => viewDocKind('cards'), dupes: viewDupes, check: viewCheck, homeedit: viewHomeEdit, gains: viewGains, overlap: viewOverlap, divs: viewDivs, restore: viewRestore, ccards: viewCards, holdings: viewHoldings, pcode: viewPcode, coverage: viewCoverage,
-    mix: viewMix, alerts: () => viewLongTerm() + viewDocKind('alerts'), others: () => viewInvestFds() + viewDocKind('others'), regime: viewRegime, emergency: viewEmergency, documents: () => viewDocKind('documents'), glance: viewGlance, tools: viewTools, telegram: viewTelegram };
-  v.innerHTML = (state.searchOpen && state.tab !== 'home' ? homeSearchBox() : '') + helpPanel() + (state.tab === 'home' ? staleBanner() : '') + subnav() + (WALLET_KEY[state.tab] ? walletHeader(state.tab) : '') + chartBlock(state.tab) + (state.tab === 'home' && !isViewer() ? (() => { try { return homeWalletGrid(); } catch (e) { return ''; } })() : '') + views[state.tab]();
+  const views = { home: viewHomeSimple, specstocks: viewSpecStocks, sipgrow: viewSipGrow, holidays: viewHolidays, income: viewIncome, wallet: viewWallet, yearplan: viewYearPlan,  stockwatch: viewStockWatch,    ask: viewAsk, balance: viewBalance, whyover: viewWhyOver, alertset: viewAlertSet,  moneydate: viewMoneyDate,   wrapped: viewWrapped,  rentplan: viewRentPlan,  paycal: viewPayCal, dips: viewDips,  homeloan: viewHomeLoan, car: viewCar, whatif: viewWhatIf, fundrev: viewFundRev,  famtx: viewFamTx, earned: viewEarned, credit: viewCredit, yearend: viewYearEnd, moneyin: viewMoneyIn, mplan: viewMoneyPlan, subplan: () => viewDocKind('subplan'),  tidy: viewTidy, lic: viewLic, subcheck: viewSubsAll, newpay: viewSort, spends: viewSpends, afford: viewAfford, rent: viewRent,  worth: viewWorth, salary: viewSalary, money: viewMoney, invest: viewInvest, tx: viewTx, add: viewAdd, budget: viewBudget, future: viewFuture, more: viewMore,  trade: viewTrade, pfedit: viewPfEdit, sips: viewSips, bills: viewBills, goals: viewGoals, tax: viewTax, report: viewReport, coaching: viewCoaching, import: viewImport, lockset: viewLockSettings, recat: viewRecat, loans: viewLoans, cover: viewCover,  sort: viewSort, shared: viewShared,    subs: viewSubsAll, nospend: viewNoSpend,   dupes: viewDupes, check: viewCheck,  gains: viewGains, overlap: viewOverlap, divs: viewDivs, restore: viewRestore, ccards: viewCards, holdings: viewHoldings, pcode: viewPcode, coverage: viewCoverage,
+    mix: viewMix, alerts: () => viewLongTerm() + viewDocKind('alerts'), others: () => viewInvestFds() + viewDocKind('others'), regime: viewRegime, emergency: viewEmergency, documents: () => viewDocKind('documents'),  tools: viewTools,  };
+  v.innerHTML = (state.searchOpen && state.tab !== 'home' ? homeSearchBox() : '') + helpPanel() + (state.tab === 'home' ? staleBanner() : '') + subnav() + chartBlock(state.tab) + (state.tab === 'home' && !isViewer() ? (() => { try { return homeWalletGrid(); } catch (e) { return ''; } })() : '') + views[state.tab]();
   { const hb = document.getElementById('btn-help'); if (hb) { hb.hidden = !HELP[state.tab]; hb.classList.toggle('on', !!state.helpOpen); } }
   if (state.tab === 'more' || state.tab === 'sheet' || state.tab === 'sheets') bindSheets();
   if (state.tab === 'tx') bindTx();
@@ -393,12 +393,9 @@ function render() {
   if (state.tab === 'car') bindCar();
   if (state.tab === 'paycal') bindPayCal();
   if (state.tab === 'tools') bindToolsSearch();
-  if (state.tab === 'nosalary') bindNoSalary();
-  if (state.tab === 'sinking') bindSinking();
   if (state.tab === 'moneydate') bindMoneyDate();
   if (state.tab === 'wrapped') bindWrapped();
   if (state.tab === 'rentplan') bindRentPlan();
-  if (state.tab === 'warranty') bindWarranty();
   if (state.tab === 'dips') bindDips();
   if (state.tab === 'homeloan') bindHomeLoan();
   if (state.tab === 'sipgrow') bindSipGrow();
@@ -413,7 +410,6 @@ function render() {
   if (['sips', 'bills', 'goals', 'cards', 'others', 'documents', 'alerts', 'subplan'].includes(state.tab)) { if (state.docEdit) bindDocForm(state.tab); else bindDocList(state.tab); if (state.tab === 'goals' && !state.docEdit) { bindGoals(); bindEduCalc(); } }
   if (state.tab === 'subs' || state.tab === 'subcheck') { bindSubs(); bindSubsCheck(); }
   if (state.tab === 'nospend') bindNoSpend();
-  if (state.tab === 'habits') bindHabits();
   if (state.tab === 'dupes') bindDupes();
   if (state.tab === 'mix') bindMix();
   if (state.tab === 'regime') bindRegime();
@@ -426,7 +422,6 @@ function render() {
   if (state.tab === 'recat') bindRecat();
   if (state.tab === 'loans') bindLoans();
   if (state.tab === 'ccards') bindCards();
-  if (state.tab === 'homeedit') bindHomeEdit();
   if (state.tab === 'gains') bindGains();
   if (state.tab === 'overlap') { const b = document.querySelector('[data-ovall]'); if (b) b.onclick = () => { state.ovAll = !state.ovAll; render(); }; }
   if (state.tab === 'restore') bindRestore();
@@ -437,14 +432,10 @@ function render() {
   if (state.tab === 'newpay' || state.tab === 'sort') bindNewPayees();
   if (state.tab === 'lic') bindLic();
   if (state.tab === 'tidy') bindTidy();
-  if (state.tab === 'inputs') bindInputs();
 
   if (state.tab === 'afford') bindAfford();
   if (state.tab === 'rent') bindRent();
-  if (state.tab === 'routine') bindRoutine();
   if (state.tab === 'shared') bindShared();
-  if (state.tab === 'year') bindYear();
-  if (state.tab === 'family') bindFamily();
   if (state.tab === 'coaching') { bindCoachingMoney(); bindSideIncome(); }
   document.querySelectorAll('[data-sheet-open]').forEach(b => b.onclick = () => { state.sheet = b.dataset.sheetOpen; state.sheetQ = ''; state.tab = 'sheet'; window.scrollTo(0, 0); render(); });
   if (state.tab === 'future') {
@@ -483,10 +474,10 @@ function render() {
 /* ---------------- easier navigation: sub-tabs, shortcuts, back ---------------- */
 const MAIN_TABS = ['home', 'income', 'money', 'invest', 'worth'];
 const SUBNAV = {
-  income: [['income', 'Overview'], ['salary', 'Salary'], ['moneyin', 'Money in'], ['earned', 'Salary to date'], ['coaching', 'Coaching'], ['extrapat', 'Bonus pattern'], ['hike', 'Hike splitter'], ['nosalary', 'If salary stops']],
+  income: [['income', 'Overview'], ['salary', 'Salary'], ['moneyin', 'Money in'], ['earned', 'Salary to date'], ['coaching', 'Coaching'],   ],
   money: [['money', 'Spending'], ['mplan', 'Money plan'], ['whyover', 'Why over'], ['balance', 'Balance ahead'], ['tx', 'Transactions'], ['spends', 'Top payees'], ['bills', 'Bills'], ['subcheck', 'Subscriptions'], ['nospend', 'No-spend'], ['shared', 'Shared'], ['sort', 'Sort UPI'], ['loans', 'Loans'], ['ccards', 'Credit cards'], ['budget', 'Plan'], ['add', '＋ Add']],
   invest: [['invest', 'Overview'], ['holdings', 'Holdings'], ['stockwatch', 'Stock watch'], ['specstocks', 'Speculative'], ['sipgrow', 'Step-up'], ['sips', 'SIPs'], ['trade', 'Buy / sell'], ['pfedit', 'PF / PPF'], ['others', 'FD / NPS / SGB'], ['mix', 'Rebalance'], ['alerts', 'Alerts'], ['gains', 'Gains'], ['overlap', 'Overlap'], ['divs', 'Dividends'], ['tax', 'Tax & 80C'], ['regime', 'Tax regime'], ['rent', 'Rent'], ['import', 'Import']],
-  worth: [['worth', 'Net worth'], ['future', 'Retirement'], ['goals', 'Goals'], ['cover', 'Insurance'], ['lockins', 'Lock-ins'], ['jars', 'Jars'], ['credit', 'Credit score'], ['emergency', 'Emergency info'], ['documents', 'Documents']],
+  worth: [['worth', 'Net worth'], ['future', 'Retirement'], ['goals', 'Goals'], ['cover', 'Insurance'],   ['credit', 'Credit score'], ['emergency', 'Emergency info'], ['documents', 'Documents']],
 };
 const VIEW_SUBS = new Set(['coverage', 'sheets', 'glance', 'emergency', 'documents', 'others', 'subs', 'nospend', 'check', 'tx', 'bills', 'loans', 'sips', 'tax', 'review', 'year', 'goals', 'cover', 'shared', 'report', 'family', 'more', 'lockset', 'settings', 'sheet']);
 function viewerMay(t) { const a = famAllowed(); return a.includes(t) || (VIEW_SUBS.has(t) && (a.includes(groupOf(t)) || ['family', 'lockset', 'settings', 'more'].includes(t))); }
@@ -494,14 +485,6 @@ function groupOf(tab) { return MAIN_TABS.includes(tab) ? tab : (NAV_OF[tab] || '
 function subnav() {
   const g = groupOf(state.tab), list = SUBNAV[g]; if (!list) return '';
   return `<div class="subnav" role="tablist">${list.filter(([t]) => !isViewer() || viewerMay(t)).map(([t, l]) => `<button class="sn ${state.tab === t ? 'on' : ''}" data-gotab="${t}" role="tab" aria-selected="${state.tab === t}">${l}</button>`).join('')}</div>`;
-}
-const SHORTCUTS = [['mplan', '🧭', 'Money plan'], ['sips', '🔁', 'SIPs'], ['bills', '🧾', 'Bills'], ['goals', '🎯', 'Goals'],
-  ['tx', '📋', 'Transactions'], ['loans', '🏦', 'Loans'], ['tax', '🧮', 'Tax & 80C'], ['pfedit', '🏛', 'PF / PPF'],
-  ['review', '🗓', 'Review'], ['shared', '🤝', 'Shared'], ['report', '📄', 'Report'],
-  ['ccards', '💳', 'Credit cards'], ['coaching', '🎓', 'Coaching'], ['coverage', '📅', 'Statements'], ['check', '🩺', 'Data check'], ['tools', '🧰', 'All tools']];
-function viewShortcuts() {
-  return `<section class="sec"><div class="sec-h"><h3>Shortcuts</h3></div><div class="shortcuts">
-    ${SHORTCUTS.filter(([t]) => !isViewer() || viewerMay(t)).map(([t, i, l]) => `<button class="sc" data-gotab="${t}"><span class="sc-i" aria-hidden="true">${i}</span><span>${l}</span></button>`).join('')}</div></section>`;
 }
 function goBack() {
   let t = state.stack.pop();
@@ -671,84 +654,11 @@ function latestPayslip(idx) {
   return { row: o, months: rows.map(r => r.c[0]), index: idx == null ? rows.length - 1 : idx };
 }
 const num = t => { const v = Number(String(t == null ? '' : t).replace(/[₹,\s]/g, '')); return isFinite(v) ? v : 0; };
-function viewHome() {
-  const k = kpis(), m = pDate(k.month);
-  const alerts = tbl('AppAlerts').map(x => String(x.Alert || '')).filter(x => /^[⚠ℹ]/.test(x)).filter(x => !(/over budget/i.test(x) && homeForecastCard()));
-  const recent = allTx().slice(0, 3), ps = latestPayslip();
-  const net = netPay(), p = activePlan(), limit = spendLimit(net, p), spent = budgetSpent(), left = limit - spent;
-  const qa = (attrs, icon, label) => `<${attrs.startsWith('href') ? 'a' : 'button'} class="qa" ${attrs}><span class="qa-i">${icon}</span><span>${label}</span></${attrs.startsWith('href') ? 'a' : 'button'}>`;
-  const S = {
-    banks: () => `  ${(() => { const banks = bankAccounts().filter(a => a.type === 'Bank' || a.bal), tot = banks.reduce((x, a) => x + a.bal, 0);
-    const asOf = banks.map(a => a.asOf).filter(Boolean).sort((a, b) => (pDate(a) || 0) - (pDate(b) || 0)).pop();
-    return `<section class="hero">
-    <p class="hero-k" style="margin-top:0">In your banks</p>
-    <h2 class="hero-v num">${inr(tot)}</h2>
-    <p class="hero-s" style="margin:-6px 0 0">${banks.length} account${banks.length === 1 ? '' : 's'}${asOf ? ` · latest statement ${esc(asOf)}` : ''}</p>
-    <div class="bank-list">${banks.map(a => `<div class="bank-row"><span>${esc(a.name)}<br><small>${esc(a.asOf || '–')}</small></span><b class="num">${inr(a.bal)}</b></div>`).join('')}</div>
-    <div class="hero-tiles">
-      <div><span>Budget${m ? ', ' + MON[m.getMonth()] : ''}</span><b class="num">${inr(netPay())}</b></div>
-      <div><span>Spent${m ? ', ' + MON[m.getMonth()] : ''}</span><b class="num">${inr(spent)}</b></div>
-    </div>
-  </section>`; })()}`,
-    worth: () => `  <button class="strip" data-gotab="worth"><span class="strip-i">₹</span><span class="strip-t"><span>Net worth</span><b class="num">${inr(worthNow().net)}</b></span><span class="strip-a">See all ›</span></button>`,
-    salary: () => `  ${ps ? `<button class="strip" data-gotab="salary"><span class="strip-i">${IC.salary}</span><span class="strip-t"><span>Salary credited, ${esc(ps.row.Month)}</span><b class="num">${inr(num(ps.row['Net Pay']))}</b></span><span class="strip-a">Payslip ›</span></button>` : ''}`,
-    budget: () => `  ${isFinite(net) ? `<button class="strip" data-gotab="money"><span class="strip-i ${left < 0 ? 'bad' : 'good'}">${IC.limit}</span><span class="strip-t"><span>${left < 0 ? 'Over your net-pay limit' : 'Left from net pay'}</span><b class="num ${left < 0 ? 'bad' : 'good'}">${inr(Math.abs(left))}${left > 0 ? (() => { const t = new Date(), dl = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate() - t.getDate() + 1; return ` <span class="small muted" style="font-weight:500">· ${inr(left / dl)} a day for ${dl} day${dl === 1 ? '' : 's'}</span>`; })() : ''}</b></span><span class="strip-a">Money ›</span></button>` : ''}`,
-    remind1: () => `  ${homeToday()}`,
-    remind2: () => `  ${(() => { const n = cardPayments().length; return n ? `<button class="strip" data-gotab="ccards"><span class="strip-i">💳</span><span class="strip-t"><span>Card bill paid</span><b>${n} payment${n === 1 ? '' : 's'} to match to a card</b></span><span class="strip-a">Match ›</span></button>` : ''; })()}`,
-    quick: () => `  <div class="qas">
-    ${qa('data-gotab="add"', IC.add, 'Add expense')}
-    ${qa('href="receipts.html"', IC.receipt, 'Receipt')}
-    ${qa('data-gotab="trade"', IC.invest, 'Buy / sell')}
-    ${qa('data-gotab="future"', IC.retire, 'Retirement')}
-  </div>`,
-    today: () => `  ${(() => { const td = portfolioToday(); return td ? `<button class="today-strip" data-gotab="invest"><span>Stocks & funds today</span><b class="num ${td.d >= 0 ? 'good' : 'bad'}">${td.d >= 0 ? '+' : '−'}${inr(Math.abs(td.d))} · ${pctTxt(td.pct, 2)}</b></button>` : ''; })()}`,
-    shortcuts: () => `  ${viewShortcuts()}`,
-    token: () => `  ${(() => { const d = tokenDays(); return d != null && d <= 14 ? `<section class="sec box warnbox"><div class="sec-h"><h3>GitHub token ${d < 0 ? 'has expired' : `expires in ${d} day${d === 1 ? '' : 's'}`}</h3></div><p class="small" style="margin:0">Make a new token on GitHub (same settings), then paste it in More → Notifications and settings and in Excel’s AppLink module.</p></section>` : ''; })()}`,
-    lowbal: () => `  ${viewLowBalance()}`,
-    recent: () => `  <section class="sec box">
-    <div class="sec-h"><h3>Recent activity</h3><button data-gotab="tx">See all</button></div>
-    ${recent.map(t => txRow(t, true)).join('')}
-  </section>`,
-    attention: () => `  ${alerts.length ? `<section class="sec box"><div class="sec-h"><h3>Needs attention</h3><span class="small muted">${alerts.length}</span></div>
-    ${(state.homeAlertsAll ? alerts : alerts.slice(0, 3)).map(x => `<div class="alert-row"><span class="dot ${/^⚠/.test(x) ? 'warn' : 'info'}"></span><span>${esc(x.replace(/^[⚠ℹ]\s*/, ''))}</span></div>`).join('')}
-    ${alerts.length > 3 ? `<button class="more-btn" data-homeall>${state.homeAlertsAll ? 'Show fewer' : `Show all ${alerts.length}`}</button>` : ''}</section>` : ''}`,
-    health: () => `  <section class="sec">
-    <button class="health-row" data-health>${ring(k.health_score)}<span class="ht"><b>${esc(String(k.health_label || '').replace(/^[^A-Za-z]+/, ''))}</b><span>Financial health, ${esc(k.health_score)} out of 100</span></span><span class="chev">${state.healthOpen ? '⌃' : '›'}</span></button>
-    ${state.healthOpen ? `<ul class="checks">${tbl('AppHealth').map(h => `<li><span>${esc(h.Check)}<br><span class="small muted">${esc(h.Value)}</span></span><span class="st small ${tone(h.Status)}">${esc(String(h.Status).replace(/\s*–\s*/, ', '))}</span></li>`).join('')}</ul>` : ''}
-  </section>`
-  };
-  const fixed = ['remind1', 'remind2', 'token'].map(k => S[k]()).join('');
-  const order = homeLayout().filter(x => x.on && S[x.id]).map(x => x.id);
-  return homeSearchBox() + order.map((id, j) => S[id]() + (j === 0 ? fixed : '')).join('\n') + (order.length ? '' : fixed)
-    + `<button class="secondary" data-gotab="homeedit" style="margin:4px 0 16px">Customise Home</button>`;
-}
+
 /* Home layout: which sections show, in what order (kept on this phone) */
-const HOME_SECTIONS = [['banks', 'Money in your banks'], ['worth', 'Net worth'], ['salary', 'Salary credited'], ['budget', 'Left to spend this month'],
-  ['quick', 'Quick buttons (add, receipt, invest, retirement)'], ['today', 'Stocks and funds today'], ['shortcuts', 'Shortcuts'], ['lowbal', 'Low balance warning'],
-  ['recent', 'Recent activity'], ['attention', 'Needs attention']];
-function homeLayout() {
-  const saved = LS.get('homeLayout', null), ids = HOME_SECTIONS.map(x => x[0]);
-  if (!Array.isArray(saved)) return ids.map(id => ({ id, on: true }));
-  const out = saved.filter(x => ids.includes(x.id));
-  ids.forEach(id => { if (!out.some(x => x.id === id)) out.push({ id, on: true }); });       // new sections appear at the end
-  return out;
-}
-function viewHomeEdit() {
-  const L = homeLayout(), name = Object.fromEntries(HOME_SECTIONS);
-  return `<section class="card"><h2 style="margin-top:0">Customise Home</h2>
-    <p class="small muted" style="margin:0 0 10px">Tick what you want on Home and move it up or down. Reminders (missing statements, card bills to match, token expiry) always show.</p>
-    <div class="group" style="padding:2px 12px">${L.map((x, i) => `<div class="he-row"><label class="tick" style="flex:1;margin:0"><input type="checkbox" data-he-on="${i}" ${x.on ? 'checked' : ''}> ${esc(name[x.id])}</label>
-      <button class="he-mv" data-he-up="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Move up">▲</button><button class="he-mv" data-he-dn="${i}" ${i === L.length - 1 ? 'disabled' : ''} aria-label="Move down">▼</button></div>`).join('')}</div>
-    <button class="primary" data-gotab="home">Done</button>
-    <button class="secondary" id="he-reset">Back to the standard layout</button></section>`;
-}
-function bindHomeEdit() {
-  const L = homeLayout(), save = () => { LS.set('homeLayout', L); render(); };
-  document.querySelectorAll('[data-he-on]').forEach(c => c.onchange = () => { L[Number(c.dataset.heOn)].on = c.checked; save(); });
-  document.querySelectorAll('[data-he-up]').forEach(b => b.onclick = () => { const i = Number(b.dataset.heUp); [L[i - 1], L[i]] = [L[i], L[i - 1]]; save(); });
-  document.querySelectorAll('[data-he-dn]').forEach(b => b.onclick = () => { const i = Number(b.dataset.heDn); [L[i + 1], L[i]] = [L[i], L[i + 1]]; save(); });
-  const r = document.getElementById('he-reset'); if (r) r.onclick = () => { LS.set('homeLayout', null); render(); };
-}
+
+
+
 
 let _txMemo = null;                          // allTx() is asked for many times per screen – rebuild only when something changed
 function allTx() {
@@ -3367,17 +3277,7 @@ function monthReview() {
   if (sugg.length < 3 && n(k.loans_owed) > 0) sugg.push(`Loans still owed: ${inr(k.loans_owed)}. Even a small prepayment saves interest (Money → Loans).`);
   return { ym, mrow, limit, spent: Number(mrow.Spending) || n(k.spending_month) || 0, over, sugg: sugg.slice(0, 3), rate, target };
 }
-function viewReview() {
-  const r = monthReview(), d = pDate(r.ym + '-01');
-  return `<section class="hero"><p class="hero-k" style="margin-top:0">${d ? MONF[d.getMonth()] + ' ' + d.getFullYear() : 'Last month'} in review</p>
-      <h2 class="hero-v num">${inr(r.spent)}<span style="font-size:16px;font-weight:500"> spent</span></h2>
-      <p class="hero-s" style="margin:0">${r.limit != null ? (r.spent > r.limit ? `${inr(r.spent - r.limit)} over your net-pay limit of ${inr(r.limit)}` : `${inr(r.limit - r.spent)} under your net-pay limit`) : ''}</p>
-      <div class="hero-tiles"><div><span>Income</span><b class="num">${inr(r.mrow.Income)}</b></div><div><span>Saved</span><b class="num">${inr(r.mrow.Saved)} · ${Math.round(r.rate * 100)}%</b></div></div></section>
-    <section class="sec box"><div class="sec-h"><h3>Three things to change</h3></div>
-      ${r.sugg.map((s, i) => `<div class="kv" style="justify-content:flex-start"><span class="sugg-n">${i + 1}</span><span>${esc(s)}</span></div>`).join('') || '<p class="small muted">Nothing stands out – a good month.</p>'}</section>
-    ${r.over.length ? `<section class="sec"><div class="group"><button class="navrow" data-gotab="whyover"><span class="nt">${r.over.length} categor${r.over.length === 1 ? 'y' : 'ies'} over the plan<br><span class="small muted">see why, one-offs and suggested limits</span></span><span class="chev">›</span></button></div></section>` : '<p class="small good" style="margin:4px">Every category stayed within plan ✓</p>'}
-    <button class="secondary" data-gotab="budget">Change the plan</button>`;
-}
+
 
 /* ======================================================================
    Sort "UPI – Other": group by payee, give each payee a real category
@@ -3618,16 +3518,8 @@ function homeRoutineCard() {
   const it = routineItems(), ok = it.filter(x => x.ok).length; if (ok === it.length) return '';
   return `<button class="strip" data-gotab="routine"><span class="strip-i">✅</span><span class="strip-t"><span>Monthly money routine</span><b>${ok} of ${it.length} done</b></span><span class="strip-a">Open ›</span></button>`;
 }
-function viewRoutine() {
-  const it = routineItems(), ok = it.filter(x => x.ok).length;
-  return `<section class="hero"><p class="hero-k" style="margin-top:0">Monthly money routine</p><h2 class="hero-v">${ok} of ${it.length}</h2>
-      <p class="hero-s" style="margin:-6px 0 0">${ok === it.length ? 'All done for this month 🎉' : 'About 5 minutes, once a month'}</p></section>
-    <section class="sec box">${it.map(x => `<div class="rt-row"><span class="rt-c ${x.ok ? 'on' : ''}">${x.ok ? '✓' : ''}</span><span class="rt-t">${esc(x.t)}${x.hint && !x.ok ? `<br><span class="small muted">${esc(x.hint)}</span>` : ''}<br><span class="small muted">${x.auto ? 'Ticks itself when done' : 'Tick when done'}</span></span>
-      <span class="rt-a">${x.auto ? '' : `<button class="secondary" data-rt-tick="${x.id}" style="margin:0;width:auto;padding:6px 12px">${x.ok ? 'Undo' : 'Done'}</button>`}<button class="edit-btn sm" data-gotab="${x.tab}">Go</button></span></div>`).join('')}</section>`;
-}
-function bindRoutine() {
-  document.querySelectorAll('[data-rt-tick]').forEach(b => b.onclick = () => { const ym = isoToday().slice(0, 7), all = LS.get('routine', {}), m = all[ym] || (all[ym] = {}); m[b.dataset.rtTick] = !m[b.dataset.rtTick]; LS.set('routine', all); render(); });
-}
+
+
 
 /* ======================================================================
    New payees: UPI payees paid for the first time last month or this month, still in "UPI – Other"
@@ -3929,38 +3821,8 @@ function excelInputs() {
   return out;
 }
 function inputsPending() { const d = state.inputsDoc || LS.get('inputsDoc', null); return d && Array.isArray(d.items) ? d.items : []; }
-function viewInputs() {
-  const all = excelInputs(), pend = inputsPending(), q = (state.inQ || '').toLowerCase(), ed = state.inEdit;
-  if (!all.length) return '<div class="empty">Excel hasn’t sent its sheets yet.</div>';
-  const shown = all.filter(x => !q || (x.label + ' ' + x.sheet + ' ' + x.note).toLowerCase().includes(q)), by = {};
-  shown.forEach(x => (by[x.sheet] = by[x.sheet] || []).push(x));
-  const raw = x => x.kind === 'pct' ? x.value.replace('%', '') : x.kind === 'num' ? x.value.replace(/[₹,×\s]|yrs?|mo(nths?)?/g, '') : x.value;
-  return `<section class="card"><p class="small muted" style="margin:0 0 8px">Every value Excel marks as an input. Change one here and Excel writes it in the next time it opens on the PC.</p>
-      <input class="inp" id="in-q" placeholder="Search, e.g. premium, PPF, retirement" value="${esc(state.inQ || '')}"></section>
-    ${Object.entries(by).map(([sh, l]) => `<section class="sec box"><div class="sec-h"><h3>${esc(sh)}</h3><span class="small muted">${l.length}</span></div>
-      ${l.map(x => { const key = x.sheet + '|' + x.label, p = pend.find(y => y.sheet === x.sheet && y.label === x.label);
-        if (ed === key) return `<div class="py-edit"><label class="f" for="in-v">${esc(x.label)}</label><div class="row" style="gap:8px"><input class="inp" id="in-v" value="${esc(p ? p.value : raw(x))}" ${x.kind === 'num' || x.kind === 'pct' ? 'inputmode="decimal"' : ''} placeholder="${x.kind === 'date' ? 'e.g. 17 Nov 2026' : ''}">${x.kind === 'pct' ? '<span>%</span>' : ''}<button class="chip" id="in-save">Save</button><button class="chip" id="in-cancel">Cancel</button></div>
-          <p class="small muted" style="margin:6px 0 0">${esc(x.note)}</p></div>`;
-        return `<div class="kv"><span>${esc(x.label)}<br><span class="small muted">${esc(x.note.slice(0, 90))}</span>${p ? `<br><span class="small warn">→ ${esc(p.value)}${x.kind === 'pct' ? '%' : ''} · waiting for Excel</span>` : ''}</span>
-          <span style="text-align:right"><b class="num">${esc(x.value || '–')}</b><br><button class="edit-btn sm" data-in="${esc(key)}">Edit</button></span></div>`; }).join('')}</section>`).join('') || '<p class="small muted">Nothing matches.</p>'}`;
-}
-function bindInputs() {
-  const q = document.getElementById('in-q'); if (q) q.oninput = () => { state.inQ = q.value; const pos = q.selectionStart; render(); const n = document.getElementById('in-q'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
-  document.querySelectorAll('[data-in]').forEach(b => b.onclick = () => { state.inEdit = b.dataset.in; render(); const i = document.getElementById('in-v'); if (i) i.focus(); });
-  const c = document.getElementById('in-cancel'); if (c) c.onclick = () => { state.inEdit = null; render(); };
-  const s = document.getElementById('in-save'); if (s) s.onclick = async () => {
-    const x = excelInputs().find(y => y.sheet + '|' + y.label === state.inEdit); if (!x) return;
-    const v = document.getElementById('in-v').value.trim();
-    if ((x.kind === 'num' || x.kind === 'pct') && v && !isFinite(Number(v.replace(/,/g, '')))) { toast('Type a number'); return; }
-    if (x.kind === 'date' && v && !/^(\d{1,2} )?[A-Za-z]{3}[a-z]*( \d{4})?$/.test(v)) { toast('Type a date like 17 Nov 2026 or Jul 2026'); return; }
-    const items = inputsPending().filter(y => !(y.sheet === x.sheet && y.label === x.label));
-    items.push({ sheet: x.sheet, label: x.label, value: v.replace(/,/g, x.kind === 'text' || x.kind === 'date' ? ',' : ''), kind: x.kind });
-    const doc = { id: uid('in'), items, savedAt: new Date().toISOString() };
-    s.disabled = true; s.textContent = 'Saving…';
-    try { await GH.putJson('settings/inputs.json', doc, `Excel input: ${x.label}`); state.inputsDoc = doc; LS.set('inputsDoc', doc); state.inEdit = null; toast('Saved – Excel updates it next time it opens'); render(); }
-    catch (e) { toast(e.message || 'Couldn’t reach GitHub'); s.disabled = false; s.textContent = 'Save'; }
-  };
-}
+
+
 
 /* ======================================================================
    Shared expenses: who owes whom (app/shared.json)
@@ -4048,34 +3910,8 @@ function applySpoken(txt) {
 /* ======================================================================
    Year in review
    ====================================================================== */
-function viewYear() {
-  const years = [...new Set(tbl('AppRecent').map(t => String(t.Date).slice(0, 4)))].filter(y => /^\d{4}$/.test(y)).sort().reverse();
-  const y = state.yearPick && years.includes(state.yearPick) ? state.yearPick : years[0];
-  const tx = tbl('AppRecent').filter(t => String(t.Date).startsWith(y));
-  const sum = ty => tx.filter(t => t.Type === ty).reduce((s, t) => s + Math.abs(n(t.Amount)), 0);
-  const inc = sum('Income'), sp = sum('Expenses'), sv = sum('Savings');
-  const cats = {}; tx.filter(t => t.Type === 'Expenses').forEach(t => { cats[t.Category] = (cats[t.Category] || 0) + Math.abs(n(t.Amount)); });
-  const top = Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 5), maxC = top.length ? top[0][1] : 1;
-  const months = {}; tx.filter(t => t.Type === 'Expenses').forEach(t => { const m = String(t.Date).slice(5, 7); months[m] = (months[m] || 0) + Math.abs(n(t.Amount)); });
-  const mm = Object.entries(months).sort((a, b) => b[1] - a[1]);
-  const big = tx.filter(t => t.Type === 'Expenses' && !/Loans|Credit Card|Housing/i.test(t.Category)).sort((a, b) => Math.abs(n(b.Amount)) - Math.abs(n(a.Amount))).slice(0, 3);
-  const payees = {}; tx.filter(t => t.Type === 'Expenses').forEach(t => { const p = upiParts(t.Details).payee; if (p) payees[p.toUpperCase()] = (payees[p.toUpperCase()] || 0) + 1; });
-  const fav = Object.entries(payees).sort((a, b) => b[1] - a[1])[0];
-  const nw = ((state.history && state.history.nw) || []).filter(p => p.d.startsWith(y));
-  return `<div class="chips" style="padding-top:0">${years.slice(0, 5).map(x => `<button class="chip ${x === y ? 'on' : ''}" data-yr="${x}">${x}</button>`).join('')}</div>
-    <section class="hero"><p class="hero-k" style="margin-top:0">${y} in review</p><h2 class="hero-v num">${inr(inc)}<span style="font-size:16px;font-weight:500"> came in</span></h2>
-      <div class="hero-tiles"><div><span>Spent</span><b class="num">${inr(sp)}</b></div><div><span>Saved & invested</span><b class="num">${inr(sv)} · ${inc ? Math.round(sv / inc * 100) : 0}%</b></div></div></section>
-    <section class="sec box"><div class="sec-h"><h3>Where it went</h3></div>${top.map(([c, v]) => `<div class="brow"><div class="row"><span>${esc(c)}</span><b class="num">${inr(v)}</b></div><div class="meter thin"><i style="width:${(v / maxC * 100).toFixed(1)}%"></i></div></div>`).join('')}</section>
-    <section class="sec box"><div class="sec-h"><h3>Highlights</h3></div>
-      ${mm.length ? `<div class="kv"><span>Biggest spending month</span><span>${MONF[Number(mm[0][0]) - 1]} · <b class="num">${inr(mm[0][1])}</b></span></div>
-      <div class="kv"><span>Lightest month</span><span>${MONF[Number(mm[mm.length - 1][0]) - 1]} · <b class="num">${inr(mm[mm.length - 1][1])}</b></span></div>` : ''}
-      ${fav ? `<div class="kv"><span>Paid most often</span><span>${esc(fav[0])} · ${fav[1]} times</span></div>` : ''}
-      <div class="kv"><span>Transactions</span><span class="num">${tx.length.toLocaleString('en-IN')}</span></div>
-      ${nw.length > 1 ? `<div class="kv"><span>Net worth change (tracked days)</span><span class="num ${nw[nw.length - 1].v >= nw[0].v ? 'good' : 'bad'}">${inr(nw[nw.length - 1].v - nw[0].v)}</span></div>` : ''}</section>
-    ${big.length ? `<section class="sec box"><div class="sec-h"><h3>Biggest single spends</h3></div>${big.map(t => `<div class="kv"><span>${esc(describe(t).title)}<br><span class="small muted">${esc(fDay(pDate(t.Date)))} · ${esc(t.Category)}</span></span><span class="num">${inr(Math.abs(n(t.Amount)))}</span></div>`).join('')}</section>` : ''}
-    <button class="secondary noprint" onclick="window.print()">Save as PDF</button>`;
-}
-function bindYear() { document.querySelectorAll('[data-yr]').forEach(b => b.onclick = () => { state.yearPick = b.dataset.yr; render(); }); }
+
+
 
 /* ======================================================================
    Family view: view-only phones, limited to the screens you choose (app/family.json)
@@ -4083,34 +3919,8 @@ function bindYear() { document.querySelectorAll('[data-yr]').forEach(b => b.oncl
 const FAMILY_SCREENS = [['home', 'Home'], ['worth', 'Net worth'], ['salary', 'Salary'], ['money', 'Money'], ['invest', 'Invest'], ['future', 'Retire'], ['goals', 'Goals'], ['bills', 'Bills'], ['tx', 'Transactions'], ['emergency', 'Emergency info'], ['documents', 'Documents']];
 function isViewer() { return !!(state.cfg && state.cfg.viewOnly); }
 function famAllowed() { const f = state.docs.family || {}; return Array.isArray(f.screens) && f.screens.length ? f.screens : ['home', 'money', 'future', 'goals']; }
-function viewFamily() {
-  if (isViewer()) return `<section class="card"><h2 style="margin-top:0">Family view</h2><p class="small muted">This phone is view-only. Ask the owner to change what you can see.</p>
-    <button class="secondary" id="fam-leave" style="color:var(--bad)">Stop view-only on this phone</button></section>`;
-  const allowed = new Set(famAllowed()), site = location.origin + location.pathname.replace(/index\.html$/, '');
-  const link = `${site}#family=${encodeURIComponent(state.cfg.owner)}/${encodeURIComponent(state.cfg.repo)}`;
-  return `<section class="card"><h2 style="margin-top:0">Family view</h2>
-      <p class="small muted" style="margin:0 0 8px">Let your spouse or family see your finances on their phone – read-only, with their own PIN, and only the screens you tick.</p>
-      ${FAMILY_SCREENS.map(([k, l]) => `<label class="tick"><input type="checkbox" data-fam="${k}" ${allowed.has(k) ? 'checked' : ''}> ${l}</label>`).join('')}
-      <button class="primary" id="fam-save">Save screens</button></section>
-    <section class="card"><h2 style="margin-top:0">Set up their phone</h2>
-      <ol class="steps small">
-        <li>On GitHub, make a <b>new fine-grained token</b> for them: only your data repo, <b>Contents: Read-only</b>. A read-only token means their phone can’t change anything, even by mistake.</li>
-        <li>Send them this link and open it on their phone:<br><code class="linkbox" id="fam-link">${esc(link)}</code><button class="secondary" id="fam-copy">Copy link</button></li>
-        <li>They paste the read-only token, tap Save, then set their own PIN in More → Lock.</li>
-      </ol></section>`;
-}
-function bindFamily() {
-  const $ = id => document.getElementById(id);
-  if ($('fam-leave')) $('fam-leave').onclick = () => { if (!confirmInline($('fam-leave'))) return; state.cfg.viewOnly = false; LS.set('cfg', state.cfg); state.tab = 'home'; render(); };
-  if ($('fam-copy')) $('fam-copy').onclick = () => { navigator.clipboard.writeText($('fam-link').textContent).then(() => toast('Link copied'), () => toast('Copy it by pressing on the link')); };
-  if ($('fam-save')) $('fam-save').onclick = async () => {
-    const screens = [...document.querySelectorAll('[data-fam]')].filter(i => i.checked).map(i => i.dataset.fam);
-    if (!screens.length) { toast('Tick at least one screen'); return; }
-    const old = state.docs.family; state.docs.family = { screens };
-    try { await saveDoc('family', 'Family view screens'); toast('Saved'); } catch (e) { state.docs.family = old; toast(e.message || 'Couldn’t reach GitHub'); }
-    render();
-  };
-}
+
+
 /* opened from the family link: owner/repo filled in, view-only */
 function handleFamilyLink() {
   const m = location.hash.match(/^#family=([^/]+)\/(.+)$/); if (!m) return;
@@ -4212,13 +4022,7 @@ function bindSideIncome() {
     catch (err) { toast(err.message || 'Couldn’t reach GitHub – try again'); s.disabled = false; s.textContent = 'Save'; }
   };
 }
-function viewSheetsList() {
-  const list = sheetList(), at = state.sheets && state.sheets.exportedAt ? new Date(state.sheets.exportedAt) : null;
-  const row = (attrs, title) => `<button class="navrow" ${attrs}><span class="nt">${title}</span><span class="chev">›</span></button>`;
-  return `<p class="small muted" style="margin:0 0 8px">Every sheet as Excel shows it${at ? `, sent ${fDay(at)}` : ''}. The app’s own screens already use the figures from these.</p>
-    ${list.length ? `<div class="group">${list.map(s => row(`data-sheet="${esc(s.name)}"`, esc(s.name) + (s.hidden ? ' <span class="small muted">(hidden in Excel)</span>' : ''))).join('')}</div>`
-      : `<p class="small muted">No sheets yet. Run AppLinkNow in Excel, then tap ⟳.</p>`}`;
-}
+
 
 /* ======================================================================
    Round 5: investments (dividends, XIRR, day change, alerts, mix, other investments),
@@ -4409,20 +4213,8 @@ function viewNoSpend() {
 }
 function bindNoSpend() { document.querySelectorAll('[data-ns]').forEach(b => b.onclick = () => { state.nsMonth = b.dataset.ns; render(); }); }
 /* price of a habit */
-function viewHabits() {
-  const months = 3, since = new Date(); since.setMonth(since.getMonth() - months);
-  const end = bankEnd() || new Date(), from = new Date(end); from.setMonth(from.getMonth() - months);
-  const by = {}; for (const t of tbl('AppRecent')) { const d = pDate(t.Date); if (t.Type !== 'Expenses' || !d || d < from || d > end || FIXED.has(t.Category) || /Credit Card|Investments|Loans|Medical|Education/i.test(t.Category)) continue; by[t.Category] = (by[t.Category] || 0) + Math.abs(n(t.Amount)); }
-  const daysN = Math.max(1, (end - from) / DAY), r = 0.12 / 12, fv = pm => pm * (Math.pow(1 + r, 120) - 1) / r * (1 + r);
-  const list = Object.entries(by).map(([c, v]) => ({ c, day: v / daysN, month: v / daysN * 30.4 })).filter(x => x.month >= 300).sort((a, b) => b.month - a.month).slice(0, 8);
-  const cut = Number(state.habitCut ?? 50) / 100;
-  return `<p class="small muted" style="margin:0 0 10px">Your day-to-day spending over the last 3 months, and what it would grow to if invested instead (12% a year, 10 years).</p>
-    <label class="f" for="hb-cut">If I cut it by <b id="hb-cv">${Math.round(cut * 100)}%</b></label><input type="range" id="hb-cut" min="10" max="100" step="10" value="${Math.round(cut * 100)}">
-    ${list.map(x => `<section class="sec box"><div class="sec-h"><h3>${esc(x.c)}</h3><span class="small num">${inr(x.day)}/day</span></div>
-      <div class="kv"><span>A year</span><span class="num">${inr(x.month * 12)}</span></div>
-      <div class="kv"><span>Cutting ${Math.round(cut * 100)}% and investing it</span><span class="num good">${inr(fv(x.month * cut))}<span class="small muted"> in 10 yrs</span></span></div></section>`).join('') || '<p class="small muted">Not enough spending data yet.</p>'}`;
-}
-function bindHabits() { const i = document.getElementById('hb-cut'); if (i) i.oninput = () => { state.habitCut = Number(i.value); const y = window.scrollY; render(); window.scrollTo(0, y); }; }
+
+
 /* duplicates */
 function findDupes() {
   const rows = allTx().filter(t => t.Type === 'Expenses' || t.Type === 'Income'), out = [], seen = new Set();
@@ -4690,40 +4482,21 @@ function bindEduCalc() {
   };
 }
 /* glance: one small screen with the essentials */
-function viewGlance() {
-  const k = kpis(), bal = bankAccounts().reduce((s, a) => s + a.bal, 0), next = statuses('bills').concat(statuses('sips')).filter(x => x.st.s === 'due').sort((a, b) => a.st.due - b.st.due)[0];
-  const today = portfolioToday(), net = netPay(), plan = activePlan(), lim = spendLimit(net, plan), spent = budgetSpent();
-  return `<div class="glance">
-    <div><span>In your banks</span><b class="num">${inr(bal)}</b></div>
-    <div><span>Spent this month</span><b class="num">${inr(spent)}</b>${lim ? `<i class="${spent > lim ? 'bad' : 'good'}">${spent > lim ? 'over by ' + inr(spent - lim) : inr(lim - spent) + ' left'}</i>` : ''}</div>
-    <div><span>Next payment</span><b>${next ? esc(next.it.name) : '–'}</b>${next ? `<i>${Number(next.it.amount) > 0 ? inr(next.it.amount) + ' · ' : ''}${esc(next.st.txt)}</i>` : ''}</div>
-    <div><span>Stocks & funds today</span><b class="num ${today && today.d < 0 ? 'bad' : 'good'}">${today ? (today.d >= 0 ? '+' : '−') + inr(Math.abs(today.d)) : '–'}</b>${today ? `<i>${pctTxt(today.pct, 2)}</i>` : ''}</div>
-    <div><span>Net worth</span><b class="num">${inr(k.net_worth)}</b></div>
-  </div><button class="secondary" data-gotab="home">Open the full app</button>`;
-}
+
 /* all tools on one screen */
 function viewTools() {
   const g = (title, items) => `<section class="sec tl-sec"><div class="sec-h"><h3>${title}</h3></div><div class="shortcuts">${items.map(([t, i, l]) => `<button class="sc" data-gotab="${t}" data-q="${esc((l + ' ' + (TITLES[t] || '') + ' ' + t + ' ' + title).toLowerCase())}"><span class="sc-i" aria-hidden="true">${i}</span><span>${l}</span></button>`).join('')}</div></section>`;
-  return `<input class="inp" id="tl-q" type="search" placeholder="Search tools – rent, car, fund, tax…" autocomplete="off" style="margin:0 0 12px"><p class="small muted" id="tl-none" style="display:none;margin:0 4px 12px">No tool matches.</p>` + g('Spending', [['balance', '📉', 'Bank balance ahead'], ['mplan', '🧭', 'Money plan'], ['moneyin', '💸', 'Money in'], ['subplan', '📺', 'Subscription plan'], ['subcheck', '🔍', 'Subscriptions found'], ['nospend', '🗓', 'No-spend'], ['habits', '☕', 'Habits'], ['cards', '💳', 'Card offers'], ['dupes', '👯', 'Duplicates'], ['shared', '🤝', 'Shared'], ['sort', '🗂', 'Sort UPI'], ['spends', '🏪', 'Top payees'], ['afford', '🤔', 'Afford it?']])
-    + g('Investments', [['stockwatch', '🚩', 'Stock watch'], ['specstocks', '🎲', 'Speculative stocks'], ['sipgrow', '🪜', 'SIP step-up planner'], ['crash', '📉', 'Market crash test'], ['lockins', '🔓', 'When your money is free'], ['mix', '⚖️', 'Rebalance'], ['alerts', '🔔', 'Price alerts'], ['gains', '📑', 'Capital gains'], ['overlap', '🧩', 'Fund overlap'], ['divs', '💸', 'Dividends'], ['others', '🏦', 'FD / NPS / SGB'], ['tax', '🧮', 'Tax & 80C'], ['import', '📥', 'Import']])
-    + g('Look back', [['wallet', '👛', 'Wallet Score & life stage'], ['yearplan', '🗓️', 'Year money plan'], ['hike', '📈', 'Hike splitter'], ['rules', '📏', 'Money rules'], ['ask', '💬', 'Ask your money'], ['whyover', '🔍', 'Why over the limit?'], ['wrapped', '🎁', 'Money Wrapped'], ['creep', '📈', 'Spending creep'], ['extrapat', '💰', 'Bonus & class pattern']])
-    + g('Safety', [['nosalary', '⛑', 'If salary stops'], ['rentplan', '🏠', 'Rent planner'], ['warranty', '🧾', 'Warranty vault']])
-    + g('Plan ahead', [['holidays', '🏖️', 'Holidays & leave planner'], ['moneydate', '☕', 'Money date'], ['sinking', '🎯', 'Sinking funds'], ['paycal', '🗓', 'Bill-pay calendar'], ['jars', '🫙', 'Money jars'], ['whatif', '🎚', 'What if…'], ['car', '🚗', 'Car planner'], ['homeloan', '🏠', 'Home loan'], ['fundrev', '🔎', 'Fund review'], ['dips', '📉', 'Price-drop watch']])
+  return `<input class="inp" id="tl-q" type="search" placeholder="Search tools – rent, car, fund, tax…" autocomplete="off" style="margin:0 0 12px"><p class="small muted" id="tl-none" style="display:none;margin:0 4px 12px">No tool matches.</p>` + g('Spending', [['balance', '📉', 'Bank balance ahead'], ['mplan', '🧭', 'Money plan'], ['moneyin', '💸', 'Money in'], ['subplan', '📺', 'Subscription plan'], ['subcheck', '🔍', 'Subscriptions found'], ['nospend', '🗓', 'No-spend'],   ['dupes', '👯', 'Duplicates'], ['shared', '🤝', 'Shared'], ['sort', '🗂', 'Sort UPI'], ['spends', '🏪', 'Top payees'], ['afford', '🤔', 'Afford it?']])
+    + g('Investments', [['stockwatch', '🚩', 'Stock watch'], ['specstocks', '🎲', 'Speculative stocks'], ['sipgrow', '🪜', 'SIP step-up planner'],   ['mix', '⚖️', 'Rebalance'], ['alerts', '🔔', 'Price alerts'], ['gains', '📑', 'Capital gains'], ['overlap', '🧩', 'Fund overlap'], ['divs', '💸', 'Dividends'], ['others', '🏦', 'FD / NPS / SGB'], ['tax', '🧮', 'Tax & 80C'], ['import', '📥', 'Import']])
+    + g('Look back', [['wallet', '👛', 'Wallet Score & life stage'], ['yearplan', '🗓️', 'Year money plan'],   ['ask', '💬', 'Ask your money'], ['whyover', '🔍', 'Why over the limit?'], ['wrapped', '🎁', 'Money Wrapped'],  ])
+    + g('Safety', [ ['rentplan', '🏠', 'Rent planner'], ])
+    + g('Plan ahead', [['holidays', '🏖️', 'Holidays & leave planner'], ['moneydate', '☕', 'Money date'],  ['paycal', '🗓', 'Bill-pay calendar'],  ['whatif', '🎚', 'What if…'], ['car', '🚗', 'Car planner'], ['homeloan', '🏠', 'Home loan'], ['fundrev', '🔎', 'Fund review'], ['dips', '📉', 'Price-drop watch']])
     + g('Salary', [['earned', '📊', 'Salary to date'], ['salary', '💼', 'Payslips'], ['famtx', '👨‍👩‍👧', 'Family money']])
     + g('Tax', [['yearend', '📆', 'Year-end checklist'], ['moneyin', '💸', 'Money in'], ['rent', '🧾', 'Rent receipts'], ['regime', '⚖', 'Tax regime']])
-    + g('Life', [['credit', '📈', 'Credit score'], ['lic', '🛡', 'LIC worth it?'], ['emergency', '🆘', 'Emergency info'], ['documents', '📁', 'Documents'], ['goals', '🎯', 'Goals'], ['cover', '☂️', 'Insurance'], ['family', '👪', 'Family']])
-    + g('App', [['alertset', '🔔', 'Phone alerts'], ['inputs', '🎛', 'Excel inputs'], ['tidy', '🧹', 'Tidy rules'], ['restore', '🗄', 'Backups'], ['coverage', '📅', 'Statements'], ['check', '🩺', 'Data check'], ['glance', '👀', 'At a glance'], ['report', '📄', 'Report'], ['telegram', '✈️', 'Telegram']]);
+    + g('Life', [['credit', '📈', 'Credit score'], ['lic', '🛡', 'LIC worth it?'], ['emergency', '🆘', 'Emergency info'], ['documents', '📁', 'Documents'], ['goals', '🎯', 'Goals'], ['cover', '☂️', 'Insurance'], ])
+    + g('App', [['alertset', '🔔', 'Phone alerts'],  ['tidy', '🧹', 'Tidy rules'], ['restore', '🗄', 'Backups'], ['coverage', '📅', 'Statements'], ['check', '🩺', 'Data check'],  ['report', '📄', 'Report'], ]);
 }
-function viewTelegram() {
-  return `<section class="card"><h2 style="margin-top:0">Get summaries in Telegram</h2>
-    <p class="small muted" style="margin:0 0 8px">Your weekly summary, monthly review and alerts can also go to a Telegram chat. WhatsApp isn’t possible without a paid business account, so Telegram is the free option.</p>
-    <ol class="steps small">
-      <li>In Telegram, open <b>@BotFather</b>, send <code>/newbot</code>, give it any name. Copy the <b>token</b> it gives you.</li>
-      <li>Open your new bot and send it “hi”. Then open <b>@userinfobot</b> and copy your <b>Id</b> (a number).</li>
-      <li>On GitHub, open your data repo → <b>Settings → Secrets and variables → Actions → New repository secret</b>. Add <code>TELEGRAM_TOKEN</code> (the token) and <code>TELEGRAM_CHAT</code> (your Id).</li>
-      <li>Done – the next notification also arrives in Telegram. Remove the secrets to stop.</li>
-    </ol><p class="small muted">Never paste the token in this app or in a chat – only in GitHub’s secrets page.</p></section>`;
-}
+
 
 
 /* ======================================================================
@@ -5179,48 +4952,7 @@ function viewMore() {
 }
 
 const NUMISH = /^[-−+▲▼(]?\s?₹?\s?-?[\d,]+(\.\d+)?\)?\s?(%|×|Cr|L|mo|yrs)?$/;
-function viewSheet() {
-  const sh = sheetList().find(s => s.name === state.sheet);
-  if (!sh) { state.tab = 'more'; return viewMore(); }
-  const names = new Set(sheetList().map(s => s.name));
-  const q = state.sheetQ.trim().toLowerCase();
-  const chs = sh.choices || [];
-  let picked = state.choice[sh.name], src = sh.rows || [];
-  if (picked) {
-    const ch = chs.find(x => x.label === picked.label), o = ch && ch.options.find(x => x.v === picked.v);
-    if (o) src = o.rows; else picked = null;
-  }
-  const chips = chs.map(ch => {
-    const cur = picked && picked.label === ch.label ? picked.v : ch.current;
-    return `<div class="small muted" style="margin:2px 2px 0">${esc(ch.label)}</div><div class="chips">${ch.options.map(o =>
-      `<button class="chip ${o.v === cur ? 'on' : ''}" data-chl="${esc(ch.label)}" data-chv="${esc(o.v)}">${esc(o.v)}</button>`).join('')}</div>`;
-  }).join('');
-  const rows = src.filter(r => !q || r.c.join(' ').toLowerCase().includes(q));
-  const width = Math.max(1, ...src.map(r => r.c.length));
-  const cell = (t, bold) => {
-    if (!t) return '<td></td>';
-    const m = t.match(/^→\s*(.+?)(\s+for details)?$/);
-    if (m && names.has(m[1].trim())) return `<td><button class="xl-link" data-sheet="${esc(m[1].trim())}">→ ${esc(m[1].trim())}</button></td>`;
-    const cls = [NUMISH.test(t) ? 'n' : '', tone(t), bold ? 'b' : '', t.length > 38 ? 'long' : ''].filter(Boolean).join(' ');
-    return `<td${cls ? ` class="${cls}"` : ''}>${esc(t)}</td>`;
-  };
-  const top = `<div class="row" style="gap:8px;margin-bottom:10px"><button class="secondary back" data-go="more">‹ Sheets</button>
-      <input class="search" id="sheet-q" type="search" placeholder="Find in ${esc(sh.name)}" value="${esc(state.sheetQ)}" autocomplete="off" style="flex:1"></div>
-    <div class="chips" id="sheet-mode" style="padding-top:0">${Object.entries(SHEET_VIEWS).map(([k, v]) => `<button class="chip ${state.sheetMode === k ? 'on' : ''}" data-m="${k}">${v[0]}</button>`).join('')}<button class="chip ${state.sheetMode === 'table' ? 'on' : ''}" data-m="table">Excel grid</button></div>`;
-  if (state.sheetMode !== 'table') return top + chips + sheetBody(sh, rows, names);
-  return top + chips + `${sh.hidden ? '<p class="small muted" style="margin:0 0 8px">This sheet is hidden in Excel.</p>' : ''}
-    <div class="xl-wrap"><table class="xl"><tbody>${rows.map(r => {
-      const b = new Set(r.b || []);
-      const c = r.c.concat(Array(width - r.c.length).fill(''));
-      let run = 1; while (run < width && !c[run]) run++;           // empty cells right of the first one
-      if (c[0] && c[0].length > 24 && run > 1) {                   // titles & notes stretch across them
-        const first = `<td colspan="${run}" class="span ${b.has(0) ? 'b' : ''} ${tone(c[0])}"><div>${esc(c[0])}</div></td>`;
-        return `<tr>${first}${c.slice(run).map((t, i) => cell(t, b.has(i + run))).join('')}</tr>`;
-      }
-      return `<tr>${c.map((t, i) => cell(t, b.has(i))).join('')}</tr>`; }).join('')}</tbody></table></div>
-    ${!rows.length ? '<div class="empty">Nothing matches.</div>' : ''}
-    <p class="small muted" style="margin:10px 2px 0">Swipe sideways for more columns. Read-only – change things in Excel.</p>`;
-}
+
 const PRIMARY_HDR = /(used|now|owed|current|value|total|balance|net|amount|spent|left|corpus|worth)/i;
 const isNum = t => NUMISH.test(String(t || '').trim());
 const isStatus = t => /^[✓✅⚠ℹ🟡🔴]/.test(String(t || '').trim());
@@ -5778,20 +5510,7 @@ function homeHealthStrip() {
   if (!state.data) return ''; const h = healthFor(healthMonths().pop()), b = healthBand(h.score);
   return `<button class="strip" data-gotab="health"><span class="strip-i ${b[1]}">🩺</span><span class="strip-t"><span>Money health, ${esc(MON[Number(h.ym.slice(5)) - 1])}</span><b class="num">${h.score}/100 · ${esc(b[0])}</b></span><span class="chev">›</span></button>`;
 }
-function viewHealth() {
-  if (!state.data) return '<div class="empty">Sync Excel first.</div>';
-  const ms = healthMonths(), hs = ms.map(healthFor), h = hs[hs.length - 1], prev = hs[hs.length - 2], b = healthBand(h.score);
-  const worst = h.parts.slice().sort((x, y) => (x.got / x.max) - (y.got / y.max)).filter(q => q.got < q.max).slice(0, 2);
-  return `<section class="hero"><p class="hero-k" style="margin-top:0">Money health · ${esc(MONF[Number(h.ym.slice(5)) - 1])}</p><h2 class="hero-v num">${h.score}<small style="font-size:.45em">/100</small></h2>
-      <p class="hero-s" style="margin:0">${esc(b[0])}${prev ? ` · ${h.score - prev.score >= 0 ? '+' : ''}${h.score - prev.score} vs ${esc(MON[Number(prev.ym.slice(5)) - 1])}` : ''}</p></section>
-    <section class="sec box"><div class="sec-h"><h3>What makes the score</h3></div>
-      ${h.parts.map(q => `<div class="brow"><div class="row"><span>${esc(q.l)}<br><span class="small muted">${esc(q.v)}</span></span><b class="num ${q.got >= q.max * .8 ? 'good' : q.got >= q.max * .4 ? 'warn' : 'bad'}">${q.got}/${q.max}</b></div>
-        <div class="meter thin"><i style="width:${(q.got / q.max * 100).toFixed(0)}%"></i></div></div>`).join('')}</section>
-    ${worst.length ? `<section class="sec box"><div class="sec-h"><h3>Fix first</h3></div>${worst.map(q => `<p class="small" style="margin:0 0 6px">• <b>${esc(q.l)}</b> – ${esc(q.fix)}</p>`).join('')}</section>` : ''}
-    <section class="sec box"><div class="sec-h"><h3>Last 6 months</h3></div>
-      ${hs.map(x => `<div class="kv"><span>${esc(MONF[Number(x.ym.slice(5)) - 1])} ${esc(x.ym.slice(0, 4))}</span><b class="num ${healthBand(x.score)[1]}">${x.score}</b></div>`).join('')}
-      <p class="small muted" style="margin:8px 0 0">Savings rate: investments + LIC ÷ salary. Spending: against your plan limit (family money is counted separately). Emergency fund uses today’s bank money for every month.</p></section>`;
-}
+
 
 /* ======================================================================
    Family money: monthly cap (plan "Family & Transfers"), who received how much
@@ -6077,25 +5796,7 @@ function bindDips() { const $ = id => document.getElementById(id);
 /* ======================================================================
    Money jars: emergency fund, car down payment, next-month buffer, tax set aside – each with its own progress
    ====================================================================== */
-function viewJars() {
-  if (!state.data) return '<div class="empty">Sync Excel first.</div>';
-  const P = efPlanGet(), efGoal = efMonths() * (num(P.base) || 0), joint = bankAccounts().filter(a => a.manual).reduce((a, x) => a + x.bal, 0) + efLiquid();
-  const g = (state.docs.goals || []).find(x => /car/i.test(x.id + ' ' + x.name)), gc = g ? goalCalc(g) : null, carHave = g ? (Number(g.saved) || 0) + linkedValue(g) : 0;
-  const c = cushion(), buffer = Math.max(0, c.have - c.still);
-  const ic = incomeCredits(), done = incomeDone(), taxDue = ic.filter(x => !done.has(x.key)).reduce((a, x) => a + x.keep, 0), taxAll = ic.reduce((a, x) => a + x.keep, 0);
-  const jars = [
-    { i: '🛟', n: 'Emergency fund', where: 'Joint IDFC account', have: joint, goal: efGoal, note: `${efMonths()} months × ${inr(num(P.base) || 0)} · adding ${inr(num(P.monthly) || 0)} a month`, tab: 'worth' },
-    g ? { i: '🚗', n: 'Car down payment', where: 'RD / liquid fund (keep it safe)', have: carHave, goal: Number(g.target) || 0, note: `by ${monthsLabel(gc.months)} · ${inr(g.monthly)} a month${g.from ? ' from ' + g.from : ''}`, tab: 'car' } : null,
-    { i: '📅', n: 'Next month’s money', where: 'Your salary account', have: buffer, goal: c.planned, note: `${MONF[c.nx.getMonth()]} plan ${inr(c.planned)} – the salary at month end fills it`, tab: 'mplan' },
-    (state.docs.sinking || []).length ? { i: '🎯', n: 'Sinking funds', where: 'A separate savings pot', have: (state.docs.sinking || []).reduce((a, f) => a + (Number(f.saved) || 0), 0), goal: (state.docs.sinking || []).reduce((a, f) => a + (Number(f.target) || 0), 0), note: `${(state.docs.sinking || []).length} funds – Diwali, gifts, trips…`, tab: 'sinking' } : null,
-    { i: '🧾', n: 'Tax set aside', where: 'A separate savings account', have: Math.max(0, taxAll - taxDue), goal: taxAll, note: taxDue ? `${inr(taxDue)} from bonus / class money not moved yet` : 'all moved ✓', tab: 'moneyin' },
-  ].filter(Boolean);
-  return `<section class="hero"><p class="hero-k" style="margin-top:0">Money jars</p><h2 class="hero-v num">${inr(jars.reduce((a, j) => a + j.have, 0))}</h2><p class="hero-s" style="margin:0">set aside for ${jars.length} jobs – keep each in its own place so it isn’t spent</p></section>
-    ${jars.map(j => { const pc = j.goal ? Math.min(100, j.have / j.goal * 100) : 0; return `<button class="sec box" data-gotab="${j.tab}" style="display:block;width:100%;text-align:left">
-      <div class="sec-h"><h3>${j.i} ${esc(j.n)}</h3><span class="small num ${pc >= 100 ? 'good' : ''}">${Math.round(pc)}%</span></div>
-      <div style="display:flex;gap:12px;align-items:center">${cJar(pc / 100, j.tab)}<div style="flex:1"><div><b class="num">${inr(j.have)}</b> of ${inr(j.goal)}</div><div class="small muted">${esc(j.note)}</div><div class="small muted" style="margin-top:4px">📍 ${esc(j.where)}</div></div></div></button>`; }).join('')}
-    <p class="note">Tip: open a second savings account (or use sweep-in FDs) for the tax jar, and an RD for the car jar, so each jar is a real place.</p>`;
-}
+
 
 /* ======================================================================
    Home loan readiness: how big a loan banks would give, what you can afford, down payment and when
@@ -6140,35 +5841,8 @@ function bindHomeLoan() { const $ = id => document.getElementById(id); if (!$('h
 /* ======================================================================
    If salary stops: how long the money lasts on essentials only, and what to cut first
    ====================================================================== */
-function viewNoSalary() {
-  if (!state.data) return '<div class="empty">Sync Excel first.</div>';
-  const o = Object.assign({ food: 12000, family: 5000, sellFunds: false }, LS.get('nsOpt', {})), lim = activePlan().limits || {};
-  const banks = bankAccounts().reduce((a, x) => a + x.bal, 0) + efLiquid(), funds = invHoldings().filter(h => h.units > 1e-6).reduce((a, h) => a + (Number(h.value) || 0), 0) * 0.9;
-  const fixedCard = (state.docs.ccards || []).reduce((a, c) => a + cardFixed(c).reduce((x, f) => x + f.amt, 0), 0);
-  const loans = allLoans().filter(l => !l.cleared && l.left > 0 && l.emi > 0);
-  const ess = [['Rent', Number(lim.Housing) || 0], ['Insurance (LIC, term, health)', Number(lim.Insurance) || 0], ['Electricity, Wi-Fi, mobile', fixedCard], ['Food & groceries', o.food], ['Family (minimum)', o.family]];
-  const base = ess.reduce((a, [, v]) => a + v, 0), cash = banks + (o.sellFunds ? funds : 0);
-  let left = cash, m = 0; while (left > 0 && m < 120) { const d = m; const emi = loans.filter(l => d < l.left).reduce((a, l) => a + l.emi, 0); if (left < base + emi) break; left -= base + emi; m++; }
-  const part = Math.round((left / base) * 10) / 10, months = m + Math.max(0, part);
-  const cuts = [['SIPs – pause (don’t sell)', Object.values(sipPlanGet()).reduce((a, v) => a + (Number(v) || 0), 0)], ['PPF – drop to ₹500 a year', (state.docs.sips || []).filter(x => /PPF/i.test(x.name)).reduce((a, x) => a + (Number(x.amount) || 0), 0)],
-    ['Card spending beyond bills', Math.max(0, (Number(lim['Credit Card Bills']) || 0) - fixedCard)], ['Family above the minimum', Math.max(0, (Number(lim['Family & Transfers']) || 0) - o.family)], ['Subscriptions', (state.docs.subplan || []).reduce((a, s2) => a + (s2.every === 'Monthly' ? Number(s2.cost) || 0 : (Number(s2.cost) || 0) / 12), 0)]].filter(x => x[1] > 0);
-  return `<section class="hero"><p class="hero-k" style="margin-top:0">If salary stopped today</p><h2 class="hero-v num ${months < 6 ? 'bad' : months < 12 ? 'warn' : 'good'}">${months.toFixed(1)} months</h2>
-      <p class="hero-s" style="margin:0">${inr(cash)} ${o.sellFunds ? 'incl. funds (after ~10% fall)' : 'in banks + emergency fund'} ÷ ${inr(base)} a month of essentials${loans.length ? ' + EMIs' : ''}</p></section>
-    <section class="sec box"><div class="sec-h"><h3>Essentials a month</h3></div>
-      ${ess.map(([l, v]) => `<div class="kv"><span>${esc(l)}</span><span class="num">${inr(v)}</span></div>`).join('')}
-      ${loans.map(l => `<div class="kv"><span>${esc(l.name)} EMI<br><span class="small muted">${l.left} left</span></span><span class="num">${inr(l.emi)}</span></div>`).join('')}
-      <div class="row2" style="margin-top:6px"><div><label class="f" for="ns-food">Food & groceries (₹)</label><input class="inp num" id="ns-food" inputmode="numeric" value="${o.food}"></div><div><label class="f" for="ns-fam">Family minimum (₹)</label><input class="inp num" id="ns-fam" inputmode="numeric" value="${o.family}"></div></div>
-      <label class="tick"><input type="checkbox" id="ns-sell" ${o.sellFunds ? 'checked' : ''}> Also count mutual funds and stocks (${inr(funds)}, sold in a bad market)</label></section>
-    <section class="sec box"><div class="sec-h"><h3>Cut these first</h3><span class="small num">${inr(cuts.reduce((a, c) => a + c[1], 0))} / month</span></div>
-      ${cuts.map(([l, v], i) => `<div class="kv"><span>${i + 1}. ${esc(l)}</span><span class="num good">${inr(v)}</span></div>`).join('')}
-      <p class="small muted" style="margin:8px 0 0">Then: tell lenders early, use the notice-period pay for 1–2 months, and claim any gratuity / leave encashment. Goal: 6 months now, 12 months by the target in your emergency plan.</p></section>`;
-}
-function bindNoSalary() { const $ = id => document.getElementById(id), set = p => { LS.set('nsOpt', Object.assign({ food: 12000, family: 5000, sellFunds: false }, LS.get('nsOpt', {}), p)); render(); };
-  if ($('ns-food')) $('ns-food').onchange = () => set({ food: Number($('ns-food').value.replace(/\D/g, '')) || 0 });
-  if ($('ns-fam')) $('ns-fam').onchange = () => set({ family: Number($('ns-fam').value.replace(/\D/g, '')) || 0 });
-  if ($('ns-sell')) $('ns-sell').onchange = () => set({ sellFunds: $('ns-sell').checked });
-  const keep = p => LS.set('nsOpt', Object.assign({ food: 12000, family: 5000, sellFunds: false }, LS.get('nsOpt', {}), p));
-  liveType('ns-food', v => keep({ food: numOf(v) })); liveType('ns-fam', v => keep({ family: numOf(v) })); }
+
+
 
 /* ======================================================================
    Spending creep: last 6 months vs the 6 before, against how much take-home grew
@@ -6186,19 +5860,7 @@ function creepData() {
 }
 function homeCreepStrip() { if (!state.data) return ''; const c = creepData(); if (!c.creep) return '';
   return `<button class="strip" data-gotab="creep"><span class="strip-i warn">📈</span><span class="strip-t"><span>Spending grew faster than pay</span><b class="num">+${Math.round(c.grow * 100)}% vs pay +${Math.round(c.payGrow * 100)}%</b></span><span class="chev">›</span></button>`; }
-function viewCreep() {
-  if (!state.data) return '<div class="empty">Sync Excel first.</div>';
-  const c = creepData(), lab = l => `${MON[Number(l[5].slice(5)) - 1]} ${l[5].slice(2, 4)}–${MON[Number(l[0].slice(5)) - 1]} ${l[0].slice(2, 4)}`;
-  return `<section class="hero"><p class="hero-k" style="margin-top:0">Spending vs pay, last 6 months vs the 6 before</p><h2 class="hero-v num ${c.creep ? 'bad' : 'good'}">${c.grow >= 0 ? '+' : ''}${Math.round(c.grow * 100)}%</h2>
-      <p class="hero-s" style="margin:0">Take-home ${c.payGrow >= 0 ? '+' : ''}${Math.round(c.payGrow * 100)}% · ${c.creep ? 'spending is creeping up faster than pay' : 'spending is growing slower than pay ✓'}</p></section>
-    <section class="sec box"><div class="sec-h"><h3>Monthly average</h3></div>
-      <div class="kv"><span>Spending, ${esc(lab(c.B))}</span><span class="num">${inr(c.sB)}</span></div><div class="kv"><span>Spending, ${esc(lab(c.A))}</span><span class="num">${inr(c.sA)}</span></div>
-      <div class="kv"><span>Take-home, ${esc(lab(c.B))}</span><span class="num">${inr(c.pB)}</span></div><div class="kv"><span>Take-home, ${esc(lab(c.A))}</span><span class="num">${inr(c.pA)}</span></div>
-      <p class="small muted" style="margin:6px 0 0">EMIs, family money and one-off payments are left out – they aren’t lifestyle spending.</p></section>
-    <section class="sec box"><div class="sec-h"><h3>What grew the most</h3></div>
-      ${c.drivers.filter(d => d[1] > 300).slice(0, 6).map(([cat, dv, a, b]) => `<div class="kv"><span>${esc(cat)}<br><span class="small muted">${inr(b)} → ${inr(a)} a month</span></span><b class="num bad">+${inr(dv)}</b></div>`).join('') || '<p class="small muted" style="margin:0">Nothing grew much.</p>'}
-      ${c.drivers.filter(d => d[1] < -300).length ? `<p class="small" style="margin:8px 0 0">Came down: ${c.drivers.filter(d => d[1] < -300).slice(-3).map(([cat, dv]) => `${esc(cat)} ${inr(-dv)}`).join(' · ')}</p>` : ''}</section>`;
-}
+
 
 /* ======================================================================
    Money Wrapped – by financial year (April–March), with a picture to share
@@ -6252,23 +5914,7 @@ function bindWrapped() { const $ = id => document.getElementById(id);
 /* ======================================================================
    Bonus & class money pattern: which months it arrives, how much, what to expect next
    ====================================================================== */
-function viewExtraPat() {
-  if (!state.data) return '<div class="empty">Sync Excel first.</div>';
-  const kw = sideKeywords(), a = t => Math.abs(n(t.Amount) || 0), d0 = new Date(), months = []; for (let k = 23; k >= 0; k--) months.push(ymKey(new Date(d0.getFullYear(), d0.getMonth() - k, 1)));
-  const B = {}, C = {}; for (const t of allTx()) { if (t.Type !== 'Income') continue; const k = String(t.Date).slice(0, 7); if (!months.includes(k)) continue;
-    if (/Project Bonus/i.test(t.Category || '')) B[k] = (B[k] || 0) + a(t); else if (kw.some(w => String(t.Details || '').toUpperCase().includes(w))) C[k] = (C[k] || 0) + a(t); }
-  const max = Math.max(1, ...months.map(k => (B[k] || 0) + (C[k] || 0))), last12 = months.slice(-12), sum = (o, l) => l.reduce((x, k) => x + (o[k] || 0), 0);
-  const bMonths = last12.filter(k => B[k]).length, cMonths = last12.filter(k => C[k]).length, cal = Array(12).fill(0); months.forEach(k => { cal[Number(k.slice(5)) - 1] += (B[k] || 0) + (C[k] || 0); });
-  const bars = months.map((k, i) => { const b = B[k] || 0, c = C[k] || 0, hb = b / max * 90, hc = c / max * 90; return `<g><rect x="${i * 12.5 + 2}" y="${100 - hb - hc}" width="9" height="${hc}" fill="var(--good)"/><rect x="${i * 12.5 + 2}" y="${100 - hb}" width="9" height="${hb}" fill="var(--blue1)"/></g>`; }).join('');
-  return `<section class="hero"><p class="hero-k" style="margin-top:0">Extra money, last 12 months</p><h2 class="hero-v num">${inr(sum(B, last12) + sum(C, last12))}</h2>
-      <p class="hero-s" style="margin:0">bonus ${inr(sum(B, last12))} in ${bMonths} months · classes ${inr(sum(C, last12))} in ${cMonths} months · about ${inr((sum(B, last12) + sum(C, last12)) / 12)} a month</p></section>
-    <section class="sec box"><div class="sec-h"><h3>Month by month (24 months)</h3></div>
-      <svg viewBox="0 0 300 112" width="100%">${bars}<text x="2" y="111" font-size="7" fill="currentColor">${MON[Number(months[0].slice(5)) - 1]} ${months[0].slice(2, 4)}</text><text x="270" y="111" font-size="7" fill="currentColor">${MON[Number(months[23].slice(5)) - 1]} ${months[23].slice(2, 4)}</text></svg>
-      <p class="small muted" style="margin:4px 0 0"><i style="display:inline-block;width:8px;height:8px;background:var(--blue1)"></i> project bonus &nbsp; <i style="display:inline-block;width:8px;height:8px;background:var(--good)"></i> class money</p></section>
-    <section class="sec box"><div class="sec-h"><h3>Usual months</h3></div>
-      ${cal.map((v, i) => [i, v]).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]).slice(0, 5).map(([i, v]) => `<div class="kv"><span>${MONF[i]}</span><span class="num">${inr(v)} <span class="small muted">over 2 years</span></span></div>`).join('') || '<p class="small muted" style="margin:0">Not enough history yet.</p>'}
-      <p class="small muted" style="margin:8px 0 0">Plan extra investments, trips or the car fund around the months money usually arrives – and never count on it for the monthly budget.</p></section>`;
-}
+
 
 /* ======================================================================
    Rent planner: agreement renewal, what a hike does to the plan, payment record this FY
@@ -6303,55 +5949,18 @@ function bindRentPlan() { const $ = id => document.getElementById(id); if (!$('r
    Warranty vault: bills of phones, laptop, appliances – photo in the private repo, alert before the warranty ends
    ====================================================================== */
 function wEnd(w) { const b = pDate(w.bought); return b ? new Date(b.getFullYear(), b.getMonth() + (Number(w.months) || 12), b.getDate()) : null; }
-function viewWarranty() {
-  const list = (state.docs.warranty || []).slice().sort((a, b) => (wEnd(a) || 0) - (wEnd(b) || 0)), e = state.wEdit;
-  if (e) return `<section class="card"><h2 style="margin-top:0">${e.isNew ? 'Add an item' : 'Edit'}</h2>
-      <label class="f" for="w-name">Item</label><input class="inp" id="w-name" value="${esc(e.it.name || '')}" placeholder="e.g. iPhone 15, LG fridge">
-      <div class="row2"><div><label class="f" for="w-bought">Bought on</label><input class="inp" id="w-bought" type="date" value="${esc(e.it.bought || '')}"></div><div><label class="f" for="w-months">Warranty (months)</label><input class="inp num" id="w-months" inputmode="numeric" value="${esc(e.it.months ?? 12)}"></div></div>
-      <div class="row2"><div><label class="f" for="w-price">Price (₹)</label><input class="inp num" id="w-price" inputmode="numeric" value="${esc(e.it.price ?? '')}"></div><div><label class="f" for="w-store">Bought from</label><input class="inp" id="w-store" value="${esc(e.it.store || '')}" placeholder="Amazon, Croma…"></div></div>
-      <label class="f" for="w-note">Service number / serial (optional)</label><input class="inp" id="w-note" value="${esc(e.it.note || '')}">
-      <label class="secondary" style="display:block;text-align:center">📷 ${e.it.photo ? 'Replace bill photo' : 'Add bill photo'}<input type="file" id="w-photo" accept="image/*" hidden></label>${state.wBusy ? `<p class="small">${esc(state.wBusy)}</p>` : ''}
-      <button class="primary" id="w-save">Save</button>${e.isNew ? '' : '<button class="secondary" id="w-del" style="color:var(--bad)">Delete</button>'}<button class="secondary" id="w-cancel">Cancel</button></section>`;
-  return `<section class="hero"><p class="hero-k" style="margin-top:0">Warranty vault</p><h2 class="hero-v num">${list.length} item${list.length === 1 ? '' : 's'}</h2><p class="hero-s" style="margin:0">${inr(list.reduce((a, w) => a + (Number(w.price) || 0), 0))} of things · reminder 30 and 7 days before a warranty ends</p></section>
-    <button class="primary" id="w-add">＋ Add an item</button>
-    ${list.map(w => { const end = wEnd(w), dl = end ? Math.round((end - dayOnly(new Date())) / DAY) : null; return `<section class="sec box"><div class="sec-h"><h3>${esc(w.name)}</h3><button class="edit-btn" data-w-edit="${esc(w.id)}">Edit</button></div>
-      <div class="kv"><span>${w.bought ? 'Bought ' + esc(fDay(pDate(w.bought))) : ''}${w.store ? ' · ' + esc(w.store) : ''}${w.price ? ' · ' + inr(w.price) : ''}</span><span class="small ${dl == null ? 'muted' : dl < 0 ? 'muted' : dl <= 30 ? 'bad' : 'good'}">${dl == null ? '' : dl < 0 ? 'warranty over' : `until ${fDay(end)}`}</span></div>
-      ${w.note ? `<p class="small muted" style="margin:2px 0">${esc(w.note)}</p>` : ''}${w.photo ? `<button class="linkbtn" data-w-photo="${esc(w.photo)}">📄 View bill</button>` : ''}</section>`; }).join('') || '<div class="empty">Add your phone, laptop, TV, fridge… with a photo of the bill.</div>'}
-    <p class="note">Bill photos are stored in your private data repo, not in the app code.</p>`;
-}
+
 async function photoB64(file) {
   const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = URL.createObjectURL(file); });
   const sc = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.72).split(',')[1];
 }
-function bindWarranty() {
-  const $ = id => document.getElementById(id), list = state.docs.warranty || (state.docs.warranty = []);
-  if ($('w-add')) $('w-add').onclick = () => { state.wEdit = { isNew: true, it: { id: uid('w'), months: 12 } }; render(); };
-  document.querySelectorAll('[data-w-edit]').forEach(b => b.onclick = () => { const it = list.find(x => x.id === b.dataset.wEdit); state.wEdit = { isNew: false, it: { ...it } }; render(); });
-  document.querySelectorAll('[data-w-photo]').forEach(b => b.onclick = async () => { try { const r = await GH.call('GET', b.dataset.wPhoto, { raw: true }); if (!r.ok) throw new Error('Couldn’t load the photo'); window.open(URL.createObjectURL(await r.blob()), '_blank'); } catch (e) { toast(e.message); } });
-  if ($('w-cancel')) $('w-cancel').onclick = () => { state.wEdit = null; render(); };
-  if ($('w-photo')) $('w-photo').onchange = async () => { const f = $('w-photo').files[0]; if (!f) return; const e = state.wEdit; state.wBusy = 'Uploading the photo…'; render();
-    try { const path = `warranty/${e.it.id}.jpg`, sha = await GH.sha(path), r = await GH.call('PUT', path, { body: { message: 'Warranty bill photo', branch: state.cfg.branch || 'main', content: await photoB64(f), ...(sha ? { sha } : {}) } });
-      if (!r.ok) throw httpError(r.status); e.it.photo = path; state.wBusy = 'Photo added – press Save.'; } catch (err) { state.wBusy = err.message || 'Couldn’t upload'; } render(); };
-  if ($('w-save')) $('w-save').onclick = async () => { const e = state.wEdit, it = e.it; it.name = $('w-name').value.trim(); it.bought = $('w-bought').value; it.months = Number($('w-months').value) || 12; it.price = Number($('w-price').value.replace(/\D/g, '')) || null; it.store = $('w-store').value.trim(); it.note = $('w-note').value.trim();
-    if (!it.name) { toast('Enter the item'); return; } const old = list.slice(); if (e.isNew) list.push(it); else list[list.findIndex(x => x.id === it.id)] = it;
-    try { await saveDoc('warranty', `Warranty: ${it.name}`); state.wEdit = null; state.wBusy = ''; toast('Saved'); render(); } catch (err) { state.docs.warranty = old; toast(err.message || 'Couldn’t reach GitHub'); } };
-  if ($('w-del')) $('w-del').onclick = async () => { if (!confirmInline($('w-del'))) { $('w-del').textContent = 'Tap again to delete'; return; } const id = state.wEdit.it.id, old = list.slice(); state.docs.warranty = list.filter(x => x.id !== id);
-    try { await saveDoc('warranty', 'Warranty: delete'); if (state.wEdit.it.photo) await GH.remove(state.wEdit.it.photo, 'Warranty: delete photo'); state.wEdit = null; render(); } catch (err) { state.docs.warranty = old; toast(err.message || 'Couldn’t reach GitHub'); } };
-}
+
 
 /* ======================================================================
    Home "Today": everything that wants attention, in order – the top 3 open, the rest one tap away
    ====================================================================== */
-function homeToday() {
-  const items = [
-    () => homeMoneyDateCard(), () => homeMoneyInCard(), () => famOver() ? viewFamCard() : '', () => homeSafeCard(), () => homeBalanceStrip(), () => homeRulesStrip(), () => homeCreepStrip(), () => homeUnusualStrip(), () => viewStepUp(),
-    () => homeLastMonthCard(), () => homeRoutineCard() || homeMissingCard(), () => [0, 1].includes(new Date().getDay()) ? viewWeek() : '', () => homeForecastCard()];
-  const out = []; for (const f of items) { try { const h = f(); if (h && h.trim()) out.push(h); } catch (e) { /* one broken card never blocks Home */ } }
-  if (!out.length) return '<section class="sec box"><p class="small muted" style="margin:0">✓ Nothing needs you today.</p></section>';
-  const open = out.slice(0, 3), more = out.slice(3);
-  return open.join('') + (more.length ? `<details class="today-more"><summary class="linkbtn" style="display:block;margin:0 4px 12px;cursor:pointer">${more.length} more for today</summary>${more.join('')}</details>` : '');
-}
+
 
 function bindToolsSearch() {
   const q = document.getElementById('tl-q'); if (!q) return;
@@ -6418,42 +6027,8 @@ function bindCoverGap() { const $ = id => document.getElementById(id); if (!$('c
 const SINK_IDEAS = [['Diwali & festivals', 25000, 10], ['Birthdays & gifts', 15000, 12], ['Trip', 40000, 5], ['Phone / gadget', 30000, 9], ['Vehicle service & insurance', 15000, 7]];
 function sinkCalc(f) { const d = pDate(f.due), now = new Date(); let m = d ? (d.getFullYear() - now.getFullYear()) * 12 + d.getMonth() - now.getMonth() : 12; if (m < 1) m = 1;
   const left = Math.max(0, (Number(f.target) || 0) - (Number(f.saved) || 0)); return { m, left, monthly: Math.ceil(left / m / 100) * 100, pct: f.target ? Math.min(1, (Number(f.saved) || 0) / f.target) : 0, d }; }
-function viewSinking() {
-  const list = state.docs.sinking || [], e = state.skEdit, tot = list.reduce((a, f) => a + sinkCalc(f).monthly, 0);
-  if (e) return `<section class="card"><h2 style="margin-top:0">${e.isNew ? 'New fund' : 'Edit fund'}</h2>
-      <label class="f" for="sk-name">For</label><input class="inp" id="sk-name" value="${esc(e.it.name || '')}" placeholder="Diwali, trip to Goa…">
-      <div class="row2"><div><label class="f" for="sk-target">Amount needed (₹)</label><input class="inp num" id="sk-target" inputmode="numeric" value="${esc(e.it.target ?? '')}"></div><div><label class="f" for="sk-due">Needed by</label><input class="inp" id="sk-due" type="month" value="${esc(String(e.it.due || '').slice(0, 7))}"></div></div>
-      <label class="f" for="sk-saved">Saved so far (₹)</label><input class="inp num" id="sk-saved" inputmode="numeric" value="${esc(e.it.saved ?? 0)}">
-      <label class="tick"><input type="checkbox" id="sk-yearly" ${e.it.yearly ? 'checked' : ''}> Comes every year (start again after it’s used)</label>
-      <button class="primary" id="sk-save">Save</button>${e.isNew ? '' : '<button class="secondary" id="sk-del" style="color:var(--bad)">Delete</button>'}<button class="secondary" id="sk-cancel">Cancel</button></section>`;
-  const nowM = new Date().getMonth();
-  return `<section class="hero"><p class="hero-k" style="margin-top:0">Put aside each month</p><h2 class="hero-v num">${inr(tot)}</h2><p class="hero-s" style="margin:0">${list.length} fund${list.length === 1 ? '' : 's'} · ${inr(list.reduce((a, f) => a + (Number(f.saved) || 0), 0))} saved of ${inr(list.reduce((a, f) => a + (Number(f.target) || 0), 0))}</p></section>
-    <button class="primary" id="sk-add">＋ New fund</button>
-    ${list.map(f => { const c = sinkCalc(f); return `<section class="sec box"><div class="sec-h"><h3>${esc(f.name)}</h3><button class="edit-btn" data-sk-edit="${esc(f.id)}">Edit</button></div>
-      <div class="meter thin ${c.pct >= 1 ? 'inc' : ''}"><i style="width:${(c.pct * 100).toFixed(0)}%"></i></div>
-      <div class="kv"><span>${inr(f.saved || 0)} of ${inr(f.target)}${c.d ? ` · by ${MON[c.d.getMonth()]} ${c.d.getFullYear()}` : ''}${f.every ? ` · every ${f.every} months` : f.yearly ? ' · yearly' : ''}${f.note ? `<br><span class="small muted">${esc(f.note)}</span>` : ''}</span><b class="num">${c.left ? inr(c.monthly) + ' / month' : 'ready ✓'}</b></div>
-      <div class="row2"><input class="inp num" data-sk-amt="${esc(f.id)}" inputmode="numeric" placeholder="₹ added"><button class="secondary" data-sk-add="${esc(f.id)}" style="margin:0">Add</button></div>
-      ${c.left === 0 || (c.d && c.d <= new Date()) ? `<button class="linkbtn" data-sk-used="${esc(f.id)}">Spent it – ${f.every ? 'start the next one' : f.yearly ? 'start next year' : 'remove'}</button>` : ''}</section>`; }).join('')}
-    ${list.length < 3 ? `<section class="sec box"><div class="sec-h"><h3>Ideas</h3></div>${SINK_IDEAS.filter(([n2]) => !list.some(f => f.name === n2)).map(([n2, t, mo]) => `<button class="linkbtn" data-sk-idea="${esc(n2)}|${t}|${mo}" style="display:block;margin:4px 0">＋ ${esc(n2)} – ${inr(t)} by ${MON[mo - 1]}</button>`).join('')}</section>` : ''}
-    <p class="note">Pay these from salary like a bill (or from bonus money) into a separate savings pot – then the festival or trip doesn’t break the monthly budget.</p>`;
-}
-function bindSinking() {
-  const $ = id => document.getElementById(id), list = () => state.docs.sinking || (state.docs.sinking = []);
-  const save = async (msg, old) => { try { await saveDoc('sinking', msg); toast('Saved'); } catch (e) { state.docs.sinking = old; toast(e.message || 'Couldn’t reach GitHub'); } render(); };
-  if ($('sk-add')) $('sk-add').onclick = () => { state.skEdit = { isNew: true, it: { id: uid('sk'), saved: 0 } }; render(); };
-  document.querySelectorAll('[data-sk-idea]').forEach(b => b.onclick = () => { const [nm, t, mo] = b.dataset.skIdea.split('|'), now = new Date(), y = Number(mo) - 1 > now.getMonth() ? now.getFullYear() : now.getFullYear() + 1;
-    state.skEdit = { isNew: true, it: { id: uid('sk'), name: nm, target: Number(t), due: `${y}-${String(mo).padStart(2, '0')}`, saved: 0, yearly: !/Phone|Trip/.test(nm) } }; render(); });
-  document.querySelectorAll('[data-sk-edit]').forEach(b => b.onclick = () => { state.skEdit = { isNew: false, it: { ...list().find(x => x.id === b.dataset.skEdit) } }; render(); });
-  document.querySelectorAll('[data-sk-add]').forEach(b => b.onclick = () => { const inp = document.querySelector(`[data-sk-amt="${b.dataset.skAdd}"]`), v = Number(String(inp.value).replace(/\D/g, '')) || 0; if (!v) return;
-    const old = list().map(x => ({ ...x })), f = list().find(x => x.id === b.dataset.skAdd); f.saved = (Number(f.saved) || 0) + v; save(`Sinking fund: +${v} ${f.name}`, old); });
-  document.querySelectorAll('[data-sk-used]').forEach(b => b.onclick = () => { const old = list().map(x => ({ ...x })), f = list().find(x => x.id === b.dataset.skUsed);
-    if (f.every) { const d = pDate(f.due) || new Date(), nd = new Date(d.getFullYear(), d.getMonth() + Number(f.every), 1); f.due = `${nd.getFullYear()}-${String(nd.getMonth() + 1).padStart(2, '0')}`; f.saved = 0; }
-    else if (f.yearly) { const d = pDate(f.due) || new Date(); f.due = `${d.getFullYear() + 1}-${String(d.getMonth() + 1).padStart(2, '0')}`; f.saved = 0; } else state.docs.sinking = list().filter(x => x.id !== f.id); save(`Sinking fund used: ${f.name}`, old); });
-  if ($('sk-cancel')) $('sk-cancel').onclick = () => { state.skEdit = null; render(); };
-  if ($('sk-save')) $('sk-save').onclick = () => { const e = state.skEdit, it = e.it; it.name = $('sk-name').value.trim(); it.target = Number($('sk-target').value.replace(/\D/g, '')) || 0; it.due = $('sk-due').value; it.saved = Number($('sk-saved').value.replace(/\D/g, '')) || 0; it.yearly = $('sk-yearly').checked;
-    if (!it.name || !it.target) { toast('Enter what it’s for and the amount'); return; } const old = list().map(x => ({ ...x })); if (e.isNew) list().push(it); else state.docs.sinking = list().map(x => x.id === it.id ? it : x); state.skEdit = null; save(`Sinking fund: ${it.name}`, old); };
-  if ($('sk-del')) $('sk-del').onclick = () => { if (!confirmInline($('sk-del'))) { $('sk-del').textContent = 'Tap again to delete'; return; } const old = list().map(x => ({ ...x })); state.docs.sinking = list().filter(x => x.id !== state.skEdit.it.id); state.skEdit = null; save('Sinking fund: delete', old); };
-}
+
+
 
 /* ======================================================================
    Monthly money date: a 10-minute guided review on the 1st, one step at a time
@@ -6498,18 +6073,18 @@ function bindMoneyDate() {
 const SEARCH_WORDS = {
   loans: 'emi loan credit saison foreclose prepay', credit: 'cibil score credit report', pfedit: 'pf epf ppf passbook eps', moneyin: 'bonus class remitly extra income split tds',
   subplan: 'netflix prime hotstar crunchyroll zee5 ott subscription renew', subcheck: 'subscription app store play charges', ccards: 'card credit card hsbc icici coral amazon limit statement due',
-  cards: 'card offers cashback reward', tax: 'tax 80c 80d deduction', regime: 'advance tax old new regime itr', gains: 'capital gains stcg ltcg sell profit', rent: 'rent receipt hra',
-  rentplan: 'rent landlord agreement hike renewal', car: 'car xuv vehicle down payment', homeloan: 'house home flat property home loan', jars: 'jar emergency fund pots',
-  nosalary: 'job loss layoff salary stops survive', goals: 'goal target', sips: 'sip mutual fund monthly invest', holdings: 'fund stock share portfolio groww holdings gain',
+   tax: 'tax 80c 80d deduction', regime: 'advance tax old new regime itr', gains: 'capital gains stcg ltcg sell profit', rent: 'rent receipt hra',
+  rentplan: 'rent landlord agreement hike renewal', car: 'car xuv vehicle down payment', homeloan: 'house home flat property home loan', 
+   goals: 'goal target', sips: 'sip mutual fund monthly invest', holdings: 'fund stock share portfolio groww holdings gain',
   dips: 'dip fall crash drop market', fundrev: 'fund review switch performance returns', wrapped: 'year summary fy wrapped recap', report: 'pdf report monthly email',
-  paycal: 'calendar due dates bills dates', famtx: 'family parents transfer mother father', whatif: 'simulate what if slider', warranty: 'warranty bill phone laptop tv fridge',
+  paycal: 'calendar due dates bills dates', famtx: 'family parents transfer mother father', whatif: 'simulate what if slider', 
   salary: 'payslip salary pay', earned: 'lifetime earnings total salary', worth: 'net worth assets total', tx: 'transactions payments search history', add: 'add expense spend cash entry',
-  sort: 'upi categorise category', newpay: 'new payee upi', cover: 'insurance term health cover mediclaim', lic: 'lic policy endowment maturity', sinking: 'diwali trip birthday festival gift travel',
+  sort: 'upi categorise category', newpay: 'new payee upi', cover: 'insurance term health cover mediclaim', lic: 'lic policy endowment maturity', 
   moneydate: 'monthly review checklist money date', mplan: 'safe to spend today daily plan budget next month cushion spare', budget: 'limits budget plan', future: 'retirement retire corpus age fire',
   coaching: 'classes coaching receipts part time', documents: 'passport documents aadhaar pan', emergency: 'emergency info nominee family', bills: 'bills electricity wifi mobile recharge',
-  wallet: 'wallet score indwallet life stage 50 30 20 needs wants savings rate band pillar', yearplan: 'year plan 2027 targets goals scorecard resolution', specstocks: 'speculative penny stocks loss alstone hathway franklin axita sell tax loss', sipgrow: 'sip step up stepup increase every april 10% grow plan', holidays: 'holidays holiday list leave plan vacation festival screenshot calendar reminder sankranti', hike: 'hike raise increment appraisal salary increase split', stockwatch: 'stock watch suspended penny warning red flag fall', rules: 'money rules scorecard check thumb emi emergency sip cover penny', crash: 'market crash fall test stress risk', lockins: 'lock in lockin ppf withdrawal loan maturity lic surrender epf free money', ask: 'ask question how much spent on payee search answer', balance: 'bank balance low cash flow forecast dip salary day by day', whyover: 'why over limit overspent budget one-off double payment plan', creep: 'spending growth lifestyle creep', extrapat: 'bonus pattern class months', invest: 'investments overview nifty', mix: 'rebalance allocation large mid small',
-  dupes: 'duplicate double', shared: 'owe owed split friends', nospend: 'no spend streak', habits: 'habits coffee save', afford: 'afford buy emi purchase', money: 'spending expenses categories',
-  review: 'monthly review', year: 'year review', restore: 'backup restore', check: 'data health problems', coverage: 'statements missing upload drive', settings: 'settings token github notifications',
+  wallet: 'wallet score indwallet life stage 50 30 20 needs wants savings rate band pillar', yearplan: 'year plan 2027 targets goals scorecard resolution', specstocks: 'speculative penny stocks loss alstone hathway franklin axita sell tax loss', sipgrow: 'sip step up stepup increase every april 10% grow plan', holidays: 'holidays holiday list leave plan vacation festival screenshot calendar reminder sankranti',  stockwatch: 'stock watch suspended penny warning red flag fall',    ask: 'ask question how much spent on payee search answer', balance: 'bank balance low cash flow forecast dip salary day by day', whyover: 'why over limit overspent budget one-off double payment plan',   invest: 'investments overview nifty', mix: 'rebalance allocation large mid small',
+  dupes: 'duplicate double', shared: 'owe owed split friends', nospend: 'no spend streak',  afford: 'afford buy emi purchase', money: 'spending expenses categories',
+    restore: 'backup restore', check: 'data health problems', coverage: 'statements missing upload drive', settings: 'settings token github notifications',
   divs: 'dividend', overlap: 'overlap common stocks', alerts: 'price alert', others: 'fd nps sgb gold fixed deposit joint account idfc balance emergency savings account', trade: 'buy sell redeem', import: 'import groww file', yearend: 'march year end checklist' };
 function searchScreens(q) {
   const w = String(q || '').toLowerCase().trim().split(/\s+/).filter(Boolean); if (!w.length) return [];
@@ -6539,7 +6114,7 @@ function bindHomeSearch() {
   q.onkeydown = e => { if (e.key === 'Escape' && state.searchOpen) { state.searchOpen = false; render(); return; } if (e.key === 'Enter') { e.preventDefault(); if (askLooksLike(q.value)) { state.askQ = q.value; go('ask'); return; } const h = searchScreens(q.value); if (h.length) go(h[0].t); } };
 }
 
-const HELP = {"specstocks": ["Shares under ₹20 or down more than 60%: what you put in, what they are worth, the loss you would book if you sold, and what the money could earn in a dividend stock instead."], "sipgrow": ["See what raising your SIP every April does over the years compared with keeping it the same. Change the amount, the yearly raise, years and return, then Save. A reminder comes on 5 April."], "holidays": ["Connect Google Calendar once and each saved holiday gets its reminder there by itself. Pick a screenshot of your office holiday list – the dates are read on the phone and you check them before saving. The picture isn’t kept, and adding the same list again doesn’t make copies. Each holiday shows the long-weekend tip and its reminder date; the phone is notified 60 days before. Tap 📅 to add the reminder to Google Calendar, or download all reminders as one file to import."], "home": ["Money in your banks, this month's budget and spending, the four wallets and your Wallet Score, and a short “Today” list of only the 2–3 things that need you now (money to move, next month’s cushion, routine). Everything else folds under “more for today”.", "Open the app each morning. Tap any card to jump to its screen. Pull down or tap ⟳ to fetch the latest data from Excel/GitHub."], "worth": ["Everything you own minus what you owe: banks, EPF, PPF, funds, stocks, FDs, loans and card dues. Also the emergency-fund meter and plan, milestones, net-worth chart, savings rate and the 5-year forecast.", "Check once a week. Use the forecast switches (fund return, SIP step-up, bonus saving) to see where you could be in 1, 3 and 5 years."], "salary": ["Each payslip month by month: gross, deductions, net take-home, and every earning and deduction line.", "Pick the year and month at the top. Share a payslip summary with the share button."], "earned": ["All take-home pay since your first payslip, by financial year, how much of it you kept (funds, PPF, LIC, banks) and your 6-month average spend by category.", "A once-in-a-while reality check of earned vs kept."], "health": ["One score out of 100 for each finished month: savings rate, spending vs plan, emergency fund, card bills and loan EMIs – with the two things to fix first and a 6-month trend.", "Aim for 80+. Fix the lowest bar first."], "glance": ["A one-screen summary for a quick look or to show family: banks, spent this month, next payment, net worth.", "Good for the family view."], "tools": ["Every screen in the app grouped (Spending, Investments, Salary, Look back, Safety, Plan ahead, Tax, Life, App) with a search box.", "Type “rent”, “car”, “fund”… to jump straight to a tool."], "homeedit": ["Choose which blocks appear on Home and their order.", "Tick, untick and move blocks up/down."], "money": ["This month’s income and expenses by category with bars, against your plan.", "Switch Income / Expenses at the top; tap a category to see its payments."], "mplan": ["Next-month cushion (is next month already paid for?), this week’s spending, family money, then every bucket of the month: rent, insurance, EMI, cards, other spending, SIPs, PPF, emergency fund – planned vs done.", "Your main monthly page. Salary of month M pays for month M+1."], "budget": ["Your monthly limits per category and savings target, worked out from take-home pay.", "Tap Change to edit limits; the app and Excel both use them."], "moneyin": ["Project bonus and class payments: how much to keep for tax, how much goes to the emergency fund, how much to invest, and what’s free – with a “moved” tick per payment.", "When a payment arrives you also get a phone alert with the split. Tick “I’ve moved it” after moving the money."], "tx": ["Every bank, card and phone entry with search and filters by type, year, month and category.", "Tap a row to change its category."], "add": ["Add a cash or card spend on the phone: type it, paste a bank SMS, or say it.", "Phone entries go to Excel the next time it opens."], "spends": ["Who you paid the most in a month.", "Pick a month; tap a payee to see each payment."], "review": ["The month in review: spent, over/under the net-pay limit, biggest categories and changes.", "Read it on the 1st (part of the Money date)."], "bills": ["Monthly and yearly bills with paid / due status, matched automatically against the bank.", "Add a bill with its day and bank keyword; it ticks itself when paid."], "subcheck": ["Your ad-free subscription plan (Netflix, Prime, Hotstar, Crunchyroll…) and subscriptions found in the bank.", "Edit the plan in Subscription plan; you get a reminder 7 days before yearly renewals."], "subplan": ["Each service, plan, cost, renewal date and the card it’s paid on.", "Keep it up to date to get renewal reminders."], "nospend": ["A calendar of days with no day-to-day spending and your current streak.", "Try to beat last month’s count."], "habits": ["Your day-to-day spending over 3 months and what it would grow to if invested instead.", "Pick one habit to trim."], "shared": ["Who owes you and whom you owe.", "Add an item when you pay for others; settle it when paid back."], "sort": ["UPI payments still in “UPI – Other”: pick categories for all of them and save once. Small UPI (≤ ₹3,000) goes to Utilities automatically.", "Payments over ₹3,000 send a phone alert to choose a category."], "recat": ["Move any transaction to another category; the change is sent to Excel.", "Use filters to find the row."], "dupes": ["Pairs with the same amount within 2 days where one is a phone entry.", "Delete the extra one."], "loans": ["Every loan with EMI, EMIs left and amount owed; early-closure calculator.", "Enter the interest rate and foreclosure fee to see if closing early is worth it."], "ccards": ["Each card’s limit, monthly spending limit, fixed bills on it, tips, due date and card use for your credit score (keep under 10% on the statement day).", "Add statement days to get a reminder 2 days before each statement."], "cards": ["Which card gives which offer.", "The app suggests the best card when you add a card spend."], "famtx": ["This month’s family transfers against your limit, and who received how much (6-month average).", "Set a limit you can keep; you get one alert a month if you go over."], "afford": ["Pay now vs EMI for a planned purchase, and what it does to the month.", "Enter the price and options."], "wallet": ["INDwallet’s Wallet Score from your real data: Income, Spend, Invest and Grow pillars, two measures each (75+ is a Wealth Builder). Below it: your last 3 months split into needs, wants and savings against 50/30/20, and the checklist for your life stage.", "Tap a life stage to switch the checklist; it’s saved for every phone."], "yearplan": ["A handful of targets for the year – net worth, emergency fund, savings rate, CIBIL, monthly spending and risky stocks to exit – pre-filled from your forecast. Each shows on track or behind as the year goes; December turns it into a scorecard."], "hike": ["Type your new take-home after a raise. Choose how much goes to SIPs and the emergency fund; the rest is yours. Apply updates the SIP plan and emergency-fund saving in one go."], "stockwatch": ["Every stock you hold, checked for no trades (suspended), price under ₹10, or more than 40% below what you paid. A phone alert every Sunday if any are flagged."], "rules": ["The money rules of thumb – EMIs, emergency fund, SIP %, cover, card use, cheap shares, number of funds, savings rate and last month’s limit – checked against your own data.", "A broken rule shows on Home with what to do."], "crash": ["Move the slider to see what a market fall does to your net worth, each goal and the emergency fund, and how long recovery takes."], "lockins": ["When each piece of money becomes usable: PPF loan and withdrawal dates, LIC surrender and maturity, EPF, other schemes, and funds that are free any time."], "ask": ["Type a question like “how much on swiggy in october” or “card bills this year vs last year”. It finds the payee or category and the time, then shows the total, a monthly chart, who got it and the latest payments.", "Also works from the search box on Home. It runs on your phone – nothing is sent anywhere."], "balance": ["Your bank balance for every day until a week after the next salary: rent, SIPs, bills, EMI and card bills on their dates, plus your usual day-to-day spending. Shows the lowest point.", "If it dips under ₹5,000 you also see it on Home. Keep “You owe now” on each card up to date for the best picture."], "whyover": ["Which categories went past your plan this month, which payments were one-offs (big and unusual, or paid twice), and what you'd have spent without them.", "Tap Mark one-off or It's regular to correct it. One-offs still count against the limit but are left out of the weekly check and spending creep."], "creep": ["Last 6 months vs the 6 before, compared with take-home growth, and which categories grew most.", "A line appears on Home only if spending grows clearly faster than pay."], "extrapat": ["24 months of project bonus and class income, the usual months it arrives and the monthly average.", "Plan extra investments around these months; never budget on them."], "invest": ["All investments, gain/loss, investing per month, SIP plan, fund mix by company size and your return vs Nifty 50.", "The starting point for investments."], "holdings": ["Each holding: invested (oldest-first / FIFO cost, like Groww), value today and unrealised gain.", "Prices update automatically several times a day."], "sips": ["SIPs and PPF each month with paid / due status matched from the bank.", "Edit an SIP’s amount, day and bank keyword."], "trade": ["Record a fund or stock buy or sell, including bonus/split shares.", "It is added to Excel’s buy/sell log next time Excel opens."], "pfedit": ["EPF + EPS and PPF balances from your passbook.", "Update after checking the EPFO / bank passbook."], "others": ["Anything not in other lists: FDs, NPS, gold bonds, typed savings accounts (e.g. the joint emergency account).", "You get reminders before maturity and a monthly nudge to update typed balances."], "mix": ["Equity funds by company size against a target mix.", "Direct new SIP money to the under-weight part instead of selling."], "alerts": ["Long-term gain watch and your own price alerts.", "Add an alert to get a push when a price crosses it."], "dips": ["How far each fund is below its 3-month high, against your lines (watch −7%, buy extra −10%). (Screenshot uses sample prices.)", "At −10% the app suggests one extra month’s SIP from bonus money; phone alerts after ~3 weeks of price history."], "fundrev": ["Each fund’s 1, 3 and 5-year return vs a matching index fund, with Keep / Watch / Switch candidate. (Screenshot uses sample prices.)", "Run every 6 months (reminder on 5 Jan and 5 Jul). Switch only after 3 years of lagging."], "gains": ["Realised gains per financial year, short and long term, printable.", "Use for ITR."], "overlap": ["Shared stocks between your funds (updated every Monday).", "Too much overlap = you own the same shares twice."], "divs": ["Dividends received by year and company.", ""], "import": ["Bring in a Groww holdings file.", "Download holdings from Groww and pick the file."], "tax": ["80C, 80D, interest and dividends for the year.", ""], "regime": ["Old vs new regime for this year and the advance-tax schedule.", ""], "rent": ["Monthly rent receipts for HRA, printable.", ""], "yearend": ["Advance tax, PPF minimum, tax-free gains, papers to keep – with days left to 31 March.", "A reminder arrives on 1 March."], "future": ["Projection to 60, corpus needed, path chart and the retirement age check (earliest age to stop working, and with ₹5k/₹10k more SIP).", "Change the plan under Adjust your plan."], "goals": ["Each goal (car, emergency fund…) with target, date, monthly amount and whether you’ll make it.", "Use what-if to try a different monthly amount."], "jars": ["Emergency fund, car down payment, next month’s money and tax set aside – each with its own progress bar.", "Keep each jar in its own account so it isn’t spent."], "sinking": ["Small pots for known costs (Diwali, birthdays, trips, phone, vehicle service) with the monthly amount for each.", "Tap an idea to add it; record money as you put it aside."], "whatif": ["Sliders for salary hike, rent, SIPs, family money, card spending and extra money saved – see spare money, savings rate and net worth change.", "A playground: nothing is saved."], "car": ["XUV 3XO: EMI, interest, down-payment goal, affordability rules (20/4/10), running cost and when to buy.", "Edit price, down payment, rate and fuel."], "homeloan": ["How big a home loan banks would give in your buying year, the EMI room after the car, and cash needed for a target price.", "Edit price, year, rate, pay rise and EMI limit."], "nosalary": ["How many months your money lasts on essentials only, and what to cut first.", "Goal: 6 months now, 12 later."], "cover": ["Life and health cover from Excel against what you need today, with a child and with a home loan.", "A yearly reminder to re-check."], "lic": ["Premiums, maturity and the real return of the LIC policy.", "Add the maturity amount from the bond for a full answer."], "credit": ["CIBIL history, next free check, old loans showing Closed, card use per card.", "Add each new score; reminder every 6 months."], "rentplan": ["Rent, agreement renewal, effect of a 5/10/15% hike, and rent paid this financial year.", "Add the renewal date for reminders 30 and 7 days before."], "warranty": ["Items with purchase date, warranty end and a photo of the bill (stored in your private data repo).", "Reminders 30 and 7 days before a warranty ends."], "emergency": ["What your family needs if something happens: banks, policies, investments, contacts (last 4 digits only).", ""], "documents": ["Where each important document is kept and when it expires.", "Reminder 30 days before expiry."], "moneydate": ["A 10-minute guided review in 7 steps on the 1st: report, health score, extra money, jars, cards & family, dates, one change.", "Reminder on the 1st; ticks are saved for every phone."], "routine": ["Upload statements, open Excel, update card dues and other monthly chores – most tick themselves.", ""], "paycal": ["Every due date of the month on one grid: rent, SIPs, PPF, bills, cards, EMI, subscriptions, salary.", "Use ‹ › to see other months."], "report": ["A printable report of any month, plus the PDFs emailed on the 1st.", "Save as PDF or open an emailed report."], "wrapped": ["Your April–March year: earned, spent, saved, savings rate, lightest/heaviest month, top spends and payees.", "Share picture makes an image; full year arrives on 1 April."], "year": ["Calendar-year summary of income, spending and saving.", ""], "coaching": ["Part-time jobs: expected vs received, months paid, this financial year.", "Edit jobs and bank keywords here."], "coverage": ["Which months have every bank statement and payslip.", "Upload anything missing to Drive."], "check": ["Things to fix in the data: missing prices, uncategorised spending, old statements.", ""], "sheets": ["Every Excel sheet as Excel shows it, on the phone.", ""], "inputs": ["Every value Excel marks as an input; change it here and Excel writes it next time it opens.", ""], "restore": ["Back up lists, cards, loans, plans and settings; restore from a dated backup.", "A full backup runs every Sunday; the last 8 are kept."], "family": ["Let your spouse or family see chosen screens read-only, with their own PIN.", ""], "more": ["Coaching receipts and links to the planning screens.", ""]};
+const HELP = {"specstocks": ["Shares under ₹20 or down more than 60%: what you put in, what they are worth, the loss you would book if you sold, and what the money could earn in a dividend stock instead."], "sipgrow": ["See what raising your SIP every April does over the years compared with keeping it the same."], "holidays": ["Connect Google Calendar once and each saved holiday gets its reminder there by itself."], "home": ["Money in your banks, this month's budget and spending, the four wallets and your Wallet Score, and a short “Today” list of only the 2–3 things that need you now (money to move, next month’s cushion, routine)."], "worth": ["Everything you own minus what you owe: banks, EPF, PPF, funds, stocks, FDs, loans and card dues."], "salary": ["Each payslip month by month: gross, deductions, net take-home, and every earning and deduction line."], "earned": ["All take-home pay since your first payslip, by financial year, how much of it you kept (funds, PPF, LIC, banks) and your 6-month average spend by category."], "tools": ["Every screen in the app grouped (Spending, Investments, Salary, Look back, Safety, Plan ahead, Tax, Life, App) with a search box."], "money": ["This month’s income and expenses by category with bars, against your plan."], "mplan": ["Next-month cushion (is next month already paid for?), this week’s spending, family money, then every bucket of the month: rent, insurance, EMI, cards, other spending, SIPs, PPF, emergency fund – planned vs done."], "budget": ["Your monthly limits per category and savings target, worked out from take-home pay."], "moneyin": ["Project bonus and class payments: how much to keep for tax, how much goes to the emergency fund, how much to invest, and what’s free – with a “moved” tick per payment."], "tx": ["Every bank, card and phone entry with search and filters by type, year, month and category."], "add": ["Add a cash or card spend on the phone: type it, paste a bank SMS, or say it."], "spends": ["Who you paid the most in a month."], "bills": ["Monthly and yearly bills with paid / due status, matched automatically against the bank."], "subcheck": ["Your ad-free subscription plan (Netflix, Prime, Hotstar, Crunchyroll…) and subscriptions found in the bank."], "subplan": ["Each service, plan, cost, renewal date and the card it’s paid on."], "nospend": ["A calendar of days with no day-to-day spending and your current streak."], "shared": ["Who owes you and whom you owe."], "sort": ["UPI payments still in “UPI – Other”: pick categories for all of them and save once."], "recat": ["Move any transaction to another category; the change is sent to Excel."], "dupes": ["Pairs with the same amount within 2 days where one is a phone entry."], "loans": ["Every loan with EMI, EMIs left and amount owed; early-closure calculator."], "ccards": ["Each card’s limit, monthly spending limit, fixed bills on it, tips, due date and card use for your credit score (keep under 10% on the statement day)."], "famtx": ["This month’s family transfers against your limit, and who received how much (6-month average)."], "afford": ["Pay now vs EMI for a planned purchase, and what it does to the month."], "wallet": ["INDwallet’s Wallet Score from your real data: Income, Spend, Invest and Grow pillars, two measures each (75+ is a Wealth Builder)."], "yearplan": ["A handful of targets for the year – net worth, emergency fund, savings rate, CIBIL, monthly spending and risky stocks to exit – pre-filled from your forecast."], "stockwatch": ["Every stock you hold, checked for no trades (suspended), price under ₹10, or more than 40% below what you paid."], "ask": ["Type a question like “how much on swiggy in october” or “card bills this year vs last year”."], "balance": ["Your bank balance for every day until a week after the next salary: rent, SIPs, bills, EMI and card bills on their dates, plus your usual day-to-day spending."], "whyover": ["Which categories went past your plan this month, which payments were one-offs (big and unusual, or paid twice), and what you'd have spent without them."], "invest": ["All investments, gain/loss, investing per month, SIP plan, fund mix by company size and your return vs Nifty 50."], "holdings": ["Each holding: invested (oldest-first / FIFO cost, like Groww), value today and unrealised gain."], "sips": ["SIPs and PPF each month with paid / due status matched from the bank."], "trade": ["Record a fund or stock buy or sell, including bonus/split shares."], "pfedit": ["EPF + EPS and PPF balances from your passbook."], "others": ["Anything not in other lists: FDs, NPS, gold bonds, typed savings accounts (e.g."], "mix": ["Equity funds by company size against a target mix."], "alerts": ["Long-term gain watch and your own price alerts."], "dips": ["How far each fund is below its 3-month high, against your lines (watch −7%, buy extra −10%)."], "fundrev": ["Each fund’s 1, 3 and 5-year return vs a matching index fund, with Keep / Watch / Switch candidate."], "gains": ["Realised gains per financial year, short and long term, printable."], "overlap": ["Shared stocks between your funds (updated every Monday)."], "divs": ["Dividends received by year and company."], "import": ["Bring in a Groww holdings file."], "tax": ["80C, 80D, interest and dividends for the year."], "regime": ["Old vs new regime for this year and the advance-tax schedule."], "rent": ["Monthly rent receipts for HRA, printable."], "yearend": ["Advance tax, PPF minimum, tax-free gains, papers to keep – with days left to 31 March."], "future": ["Projection to 60, corpus needed, path chart and the retirement age check (earliest age to stop working, and with ₹5k/₹10k more SIP)."], "goals": ["Each goal (car, emergency fund…) with target, date, monthly amount and whether you’ll make it."], "whatif": ["Sliders for salary hike, rent, SIPs, family money, card spending and extra money saved – see spare money, savings rate and net worth change."], "car": ["XUV 3XO: EMI, interest, down-payment goal, affordability rules (20/4/10), running cost and when to buy."], "homeloan": ["How big a home loan banks would give in your buying year, the EMI room after the car, and cash needed for a target price."], "cover": ["Life and health cover from Excel against what you need today, with a child and with a home loan."], "lic": ["Premiums, maturity and the real return of the LIC policy."], "credit": ["CIBIL history, next free check, old loans showing Closed, card use per card."], "rentplan": ["Rent, agreement renewal, effect of a 5/10/15% hike, and rent paid this financial year."], "emergency": ["What your family needs if something happens: banks, policies, investments, contacts (last 4 digits only)."], "documents": ["Where each important document is kept and when it expires."], "moneydate": ["A 10-minute guided review in 7 steps on the 1st: report, health score, extra money, jars, cards & family, dates, one change."], "paycal": ["Every due date of the month on one grid: rent, SIPs, PPF, bills, cards, EMI, subscriptions, salary."], "report": ["A printable report of any month, plus the PDFs emailed on the 1st."], "wrapped": ["Your April–March year: earned, spent, saved, savings rate, lightest/heaviest month, top spends and payees."], "coaching": ["Part-time jobs: expected vs received, months paid, this financial year."], "coverage": ["Which months have every bank statement and payslip."], "check": ["Things to fix in the data: missing prices, uncategorised spending, old statements."], "restore": ["Back up lists, cards, loans, plans and settings; restore from a dated backup."], "more": ["Coaching receipts and links to the planning screens."]};
 
 Object.assign(HELP, { subs: HELP.subcheck, newpay: HELP.sort, review: ['The month in review: spent, over/under the limit, biggest categories and changes.', 'Also reachable from Monthly report.'], routine: HELP.routine || ['Monthly chores – most tick themselves.', ''], alertset: ['Choose which phone alerts you get, and quiet hours when nothing is sent (alerts wait until the morning).', 'Untick a type to stop it.'] });
 function helpPanel() {
@@ -6663,8 +6238,7 @@ const CHARTS = {
   earned: () => { const ys = payslipYears(); if (!ys.length) return ''; const T = ys.reduce((a, y) => a + y.net, 0), hs = invHoldings().filter(h => h.units > 1e-6), invAmt = hs.reduce((a, h) => a + (Number(h.invested) || 0), 0);
     const ppf = Number(((inv() || {}).ppf || {}).balance) || 0, licC = sheetRowCells('LIC', 'Paid so far'), lic = licC ? num(licC[1]) || 0 : 0, own = bankAccounts().filter(a => !a.manual).reduce((a, x) => a + x.bal, 0), joint = bankAccounts().filter(a => a.manual).reduce((a, x) => a + x.bal, 0);
     const kept = invAmt + ppf + lic + own + joint; return cbox('Where your take-home went', cDonut([['Funds & stocks', invAmt], ['PPF', ppf], ['LIC', lic], ['Your banks', own], ['Joint emergency', joint], ['Spent', Math.max(0, T - kept), '#5b6676']], kfmt(T), 'take-home')); },
-  health: () => { if (!state.data) return ''; const hs = healthMonths().map(healthFor), h = hs[hs.length - 1];
-    return cbox('Score parts', cRadar(h.parts.map(q => [q.l.replace('Spending vs plan', 'Plan').replace('Emergency fund', 'Emergency').replace('Savings rate', 'Savings').replace('Card bills', 'Cards').replace('Loan EMIs', 'EMIs'), q.got / q.max])), 'The fuller the shape, the healthier.') + cbox('Score, last 6 months', cBars(hs.map(x => mLab(x.ym)), [['Score', hs.map(x => x.score), 'var(--blue1)']], { line: 80, lineLabel: 'strong 80' })); },
+  
   money: () => { if (!state.data) return ''; const ym = budgetYm(), SK = /^(Credit Card Bills)$/; const cur = topN(expBy(ym), 6), ms = monthsBack(6, ym), cats = topN(expBy(ym), 5).map(x => x[0]).filter(c => c !== 'Other');
     const ser = cats.map((c, j) => [c, ms.map(m => expBy(m)[c] || 0), CPAL[j]]).concat([['Other', ms.map(m => { const o = expBy(m); return Object.entries(o).filter(([c]) => !cats.includes(c)).reduce((a, x) => a + x[1], 0); }), '#5b6676']]);
     const unu = unusualCats(ym), curF = cur.map(x => unu[x[0]] ? [`${x[0]} ⚠ ${unu[x[0]].label}`, x[1]].concat(x.slice(2)) : x);
@@ -6716,11 +6290,7 @@ const CHARTS = {
   cover: () => { if (!state.data) return ''; const p = state.docs.profile || {}, xc = excelCover(), L = lifeGet(), net = netPay(), yearly = isFinite(net) ? net * 12 : 0, loansNow = n(kpis().loans_owed) || 0;
     const dr = state.coverDraft || {}, life = (dr.life != null ? dr.life : Number(p.lifeCover)) || (xc && xc.life) || 0, health = (dr.health != null ? dr.health : Number(p.healthCover)) || (xc && xc.health) || 0, needs = [['Today', yearly * 10 + loansNow, 500000], ['With a child', yearly * 10 + loansNow + L.edu * L.kids, 1000000], ['With a home loan', yearly * 10 + L.homeLoan + L.carLoan + L.edu * L.kids, 1000000]];
     return cbox('Life cover vs need', cHBars([['You have', life, 'var(--good)'], ...needs.map(x => [`Need – ${x[0]}`, x[1], '#9aa7b8'])], { fmt: kfmt })) + cbox('Health cover vs need', cHBars([['You have', health, 'var(--good)'], ...needs.map(x => [`Need – ${x[0]}`, x[2], '#9aa7b8'])], { fmt: kfmt })); },
-  nosalary: () => { if (!state.data) return ''; const o = Object.assign({ food: 12000, family: 5000, sellFunds: false }, LS.get('nsOpt', {})), lim = activePlan().limits || {};
-    const banks = bankAccounts().reduce((a, x) => a + x.bal, 0) + efLiquid(), funds = invHoldings().filter(h => h.units > 1e-6).reduce((a, h) => a + (Number(h.value) || 0), 0) * 0.9, fixedCard = (state.docs.ccards || []).reduce((a, c) => a + cardFixed(c).reduce((x2, f) => x2 + f.amt, 0), 0);
-    const base = (Number(lim.Housing) || 0) + (Number(lim.Insurance) || 0) + fixedCard + o.food + o.family, emi = allLoans().filter(l => !l.cleared && l.left > 0).reduce((a, l) => a + l.emi, 0), m = (banks + (o.sellFunds ? funds : 0)) / (base + emi * 0.5);
-    const W = 280, x = v => 10 + Math.min(v, 12) / 12 * W;
-    return cbox('Runway if salary stops', `<svg viewBox="0 0 300 58" width="100%"><rect x="10" y="14" width="${W}" height="18" rx="9" fill="currentColor" opacity=".1"/><rect x="10" y="14" width="${(x(m) - 10).toFixed(1)}" height="18" rx="9" fill="${m < 6 ? 'var(--bad)' : m < 12 ? 'var(--warn)' : 'var(--good)'}"/>${[6, 12].map(t => `<line x1="${x(t)}" x2="${x(t)}" y1="8" y2="38" stroke="currentColor" stroke-dasharray="3 2"/><text x="${x(t)}" y="50" text-anchor="${t === 12 ? 'end' : 'middle'}" font-size="8" fill="currentColor">${t} months${t === 6 ? ' (now)' : ' (target)'}</text>`).join('')}<text x="${Math.max(30, x(m) - 4)}" y="27" text-anchor="end" font-size="9" font-weight="700" fill="#fff">${m.toFixed(1)} mo</text></svg>`); },
+  
   car: () => { const c = carGet(), loan = Math.max(0, c.price - c.down), emi = emiOf(loan, c.rate, c.years * 12), interest = emi * c.years * 12 - loan, net = netPay(), run = c.fuel + c.insYear / 12 + c.serviceYear / 12;
     return cbox('What the car costs', cDonut([['Down payment', c.down, '#4b7fbf'], ['Loan principal', loan, '#e0a43a'], ['Interest', interest, '#e06a6a']], kfmt(c.price + interest), 'total')) + (isFinite(net) ? cbox('Car costs as share of take-home', cStack([['EMI', emi, '#e0a43a'], ['Fuel, insurance, service', run, '#e06a6a'], ['Rest of take-home', Math.max(0, net - emi - run), 'rgba(127,127,127,.25)']], net), `Rule of thumb: under 10–15% (${Math.round((emi + run) / net * 100)}% now).`) : ''); },
   homeloan: () => { const h = homeGet(), loan = h.price * 0.8, emi = emiOf(loan, h.rate, h.years * 12), interest = emi * h.years * 12 - loan, net0 = netPay(), net = isFinite(net0) ? net0 * Math.pow(1 + h.hike / 100, Math.max(0, h.year - new Date().getFullYear())) : 0;
@@ -6729,8 +6299,7 @@ const CHARTS = {
     const inc = ms.map(m => allTx().filter(t => t.Type === 'Income' && String(t.Date).startsWith(m) && !/Loan Received|Unrecorded/i.test(t.Category || '')).reduce((s2, t) => s2 + a(t), 0)), sp = ms.map(m => allTx().filter(t => t.Type === 'Expenses' && String(t.Date).startsWith(m)).reduce((s2, t) => s2 + a(t), 0));
     const cats = {}; allTx().filter(t => t.Type === 'Expenses' && ms.includes(String(t.Date).slice(0, 7))).forEach(t => { cats[t.Category] = (cats[t.Category] || 0) + a(t); });
     return cbox(`FY ${fy}-${String(fy + 1).slice(2)}: money in vs out`, cBars(ms.map(mLab), [['In', inc, '#3fb68b'], ['Spent', sp, '#e06a6a']])) + cbox('Top spending', cDonut(topN(cats, 5), kfmt(Object.values(cats).reduce((s2, v) => s2 + v, 0)), 'spent')); },
-  year: () => { const y = state.yearPick || String(new Date().getFullYear()), ms = [...Array(12).keys()].map(i => `${y}-${String(i + 1).padStart(2, '0')}`), a = t => Math.abs(n(t.Amount) || 0);
-    return cbox(`${y}: money in vs out`, cBars(ms.map(mLab), [['In', ms.map(m => allTx().filter(t => t.Type === 'Income' && String(t.Date).startsWith(m) && !/Loan Received|Unrecorded/i.test(t.Category || '')).reduce((s2, t) => s2 + a(t), 0)), '#3fb68b'], ['Spent', ms.map(m => allTx().filter(t => t.Type === 'Expenses' && String(t.Date).startsWith(m)).reduce((s2, t) => s2 + a(t), 0)), '#e06a6a']])); },
+  
   overlap: () => { const o = overlapData(); if (!o || !o.pairs.length) return ''; const sh = x => String(x).replace(/\s+(Fund|Direct|Growth|Plan).*$/i, '').replace(/^(ICICI Prudential|Nippon India|Invesco India|Motilal Oswal|Kotak|Axis|SBI)\s+/i, m => m.split(' ')[0] + ' ');
     const names = [...new Set(o.pairs.flatMap(p => [p.a, p.b]))].filter(a => o.pairs.some(p => (p.a === a || p.b === a) && p.ov > 0)), N = names.length, ov = (a, b) => { const p = o.pairs.find(q => (q.a === a && q.b === b) || (q.a === b && q.b === a)); return p ? p.ov : null; };
     const C = 24, L = 96, col = v => v == null ? 'rgba(127,127,127,.1)' : v >= 40 ? `rgba(224,106,106,${(.35 + Math.min(v, 80) / 130).toFixed(2)})` : v >= 20 ? `rgba(224,164,58,${(.3 + v / 100).toFixed(2)})` : `rgba(63,182,139,${(.2 + v / 60).toFixed(2)})`;
@@ -6748,8 +6317,7 @@ const CHARTS = {
       + cbox('Off target by', gap, 'Centre line = on target. Right = too much, left = too little. Green = within 5 points.')
       + cbox(`Next ${inr(add)}: where to put it`, cStack(K.map(([k, l, c]) => [l, Math.round(add * need[k] / ns / 100) * 100, c]), add), 'Buying the part that is short brings the mix back without selling anything.')
 ; },
-  creep: () => { if (!state.data) return ''; const c = creepData(), ds = c.drivers.filter(d => d[2] + d[3] > 1000).sort((a, b) => (b[2] + b[3]) - (a[2] + a[3])).slice(0, 7);
-    return ds.length ? cbox('Before vs after (monthly average)', cBars(ds.map(d => String(d[0]).split(/[ /]/)[0].slice(0, 8)), [['6 months before', ds.map(d => d[3]), '#9aa7b8'], ['Last 6 months', ds.map(d => d[2]), 'var(--blue1)']])) : ''; },
+  
 };
 function chartBlock(tab) { const f = CHARTS[tab]; if (!f || state.docEdit || state.planEdit || state.ccEdit || state.wEdit || state.miEdit) return ''; try { return f() || ''; } catch (e) { console.warn('chart', tab, e); return ''; } }
 function homeSpendRing() {
@@ -7104,14 +6672,7 @@ function moneyRules() {
   if (isFinite(D.limit) && D.limit > 0) add(`Spending within the limit in ${MONF[pDate(prev + '-01').getMonth()]}`, D.spent <= D.limit, inr(D.spent), `≤ ${inr(D.limit)}`, 'Give the ₹0 categories a limit in Plan so the limit is real.', 'whyover');
   return out;
 }
-function viewRules() {
-  const R = moneyRules(); if (!R.length) return '<div class="empty">Sync Excel first.</div>';
-  const ok = R.filter(r => r.ok).length;
-  return `<section class="hero"><p class="hero-k" style="margin-top:0">Money rules kept</p><h2 class="hero-v num ${ok === R.length ? 'good' : ok >= R.length * 0.7 ? '' : 'warn'}">${ok} of ${R.length}</h2>
-      <div class="meter thin ${ok === R.length ? 'inc' : ''}"><i style="width:${(ok / R.length * 100).toFixed(0)}%"></i></div></section>
-    <section class="sec box">${R.slice().sort((a, b) => a.ok - b.ok).map(r => `<div class="kv" style="align-items:flex-start"><span><b class="${r.ok ? 'good' : 'bad'}">${r.ok ? '✓' : '✗'}</b> ${esc(r.name)}<br><span class="small muted">now ${esc(r.now)} · rule ${esc(r.want)}</span>${r.ok ? '' : `<br><span class="small">${esc(r.fix)} <button class="linkbtn" data-gotab="${r.tab}" style="padding:0;font-size:12px">Open ›</button></span>`}</span></div>`).join('')}
-      <p class="small muted" style="margin:8px 0 0">Rules of thumb, not advice – checked against your latest data every time you open the app.</p></section>`;
-}
+
 function homeRulesStrip() { const R = moneyRules(), bad = R.filter(r => !r.ok); if (!R.length || !bad.length) return '';
   return `<button class="strip" data-gotab="rules"><span class="strip-i warn">📏</span><span class="strip-t"><span>Money rules: ${R.length - bad.length} of ${R.length} kept</span><b class="num">${esc(bad[0].name)}</b></span><span class="strip-a">See ›</span></button>`; }
 
@@ -7148,13 +6709,7 @@ function crashRun(f) {
   const P = efPlanGet(), efHave = w.banks.reduce((a, x) => a + x.bal, 0) + efLiquid();
   return { f, net: w.net, after: w.net - loss, eqV, loss, goals, efHave, efTgt: efMonths() * (num(P.base) || 0), years: Math.log(1 / (1 - f)) / Math.log(1.12) };
 }
-function viewCrash() {
-  if (!state.data) return '<div class="empty">Sync Excel first.</div>';
-  const f = state.crashF != null ? state.crashF : 30;
-  return `<section class="sec box"><div class="sec-h"><h3>If shares and equity funds fall by</h3><b class="num" id="cr-v">${f}%</b></div>
-      <input type="range" id="cr-f" min="10" max="60" step="5" value="${f}" style="width:100%"><p class="small muted" style="margin:4px 0 0">2008 fell about 60%, 2020 about 38%, 2022 about 15%. Debt funds, PPF, EPF and bank money don’t fall.</p></section>
-    <div id="cr-out">${crashOut(f)}</div>`;
-}
+
 function crashOut(f) {
   const C = crashRun(f / 100);
   return `<section class="hero"><p class="hero-k" style="margin-top:0">Net worth after a ${f}% fall</p><h2 class="hero-v num">${inr(C.after)}</h2>
@@ -7194,16 +6749,7 @@ function lockins() {
   for (const h of hs.filter(stuck)) out.push({ name: h.name, v: Number(h.value) || 0, free: null, now: `stuck – no trading since ${fDay(pDate(h.priceDate))} (suspended), can’t be sold for now`, steps: [] });
   return out;
 }
-function viewLockins() {
-  if (!state.data) return '<div class="empty">Sync Excel first.</div>';
-  const L = lockins(), free = L.filter(x => /free any time/.test(x.now) && !x.inBanks).reduce((a, x) => a + x.v, 0), banks = worthNow().banks.reduce((a, x) => a + x.bal, 0);
-  return `<section class="hero"><p class="hero-k" style="margin-top:0">Money you can use within a week</p><h2 class="hero-v num">${inr(free + banks)}</h2>
-      <p class="hero-s" style="margin:0">banks (incl. the joint emergency account) ${inr(banks)} + funds, stocks and other free savings ${inr(free)}</p></section>
-    ${L.map(x => `<section class="sec box"><div class="sec-h"><h3>${esc(x.name)}</h3><span class="num small">${inr(x.v)}${x.vLab ? ' ' + esc(x.vLab) : ''}</span></div>
-      <p class="small ${/free|allowed/.test(x.now) ? 'good' : 'muted'}" style="margin:0 0 4px">Now: ${esc(x.now)}</p>
-      ${x.steps.map(s => `<div class="kv"><span class="small">${s[0] ? esc(fDay(s[0])) : '·'}</span><span class="small" style="text-align:right">${esc(s[1])}${s[0] && s[0] <= dayOnly(new Date()) ? ' ✓' : ''}</span></div>`).join('')}</section>`).join('')}
-    <p class="small muted" style="margin:4px">Dates come from your Excel Savings Schemes and LIC sheets and from Other investments. PPF rules: loan from the 3rd financial year, part withdrawal from the 7th, maturity after 15 full years.</p>`;
-}
+
 
 /* ======================================================================
    Safe to spend today: what's left of this month's limit after the fixed payments still to come, per day
@@ -7355,16 +6901,7 @@ function hikeCalc(H) {
   const newPlan = Object.fromEntries(Object.entries(plan).map(([k, v]) => [k, Math.round(((Number(v) || 0) + (tot ? sip * (Number(v) || 0) / tot : 0)) / 100) * 100]));
   return { now, inc, sip, ef, fun, plan, newPlan, tot, newTot: Object.values(newPlan).reduce((a, v) => a + v, 0), efNow: num(efPlanGet().monthly) || 0 };
 }
-function viewHike() {
-  if (!state.data) return '<div class="empty">Sync Excel first.</div>';
-  const now = netPay(), H = state.hike || (state.hike = { nw: isFinite(now) ? Math.round(now * 1.1 / 1000) * 1000 : 0, sip: 50, ef: 20 });
-  return `<section class="sec box"><div class="sec-h"><h3>Your raise</h3></div>
-      <div class="kv"><span>Take-home now</span><b class="num">${inr(now)}</b></div>
-      <label class="f" for="hk-new">New monthly take-home (₹)</label><input class="inp num" id="hk-new" inputmode="numeric" value="${esc(H.nw)}">
-      <label class="f" for="hk-sip">To SIPs: <b id="hk-sipv">${H.sip}%</b></label><input type="range" id="hk-sip" min="0" max="100" step="5" value="${H.sip}" style="width:100%">
-      <label class="f" for="hk-ef">To the emergency fund: <b id="hk-efv">${H.ef}%</b></label><input type="range" id="hk-ef" min="0" max="100" step="5" value="${H.ef}" style="width:100%"></section>
-    <div id="hk-out">${hikeOut(H)}</div>`;
-}
+
 function hikeOut(H) {
   const C = hikeCalc(H); if (!C.inc) return '<p class="small muted" style="margin:4px">Type a take-home higher than now to see the split.</p>';
   return `<section class="hero"><p class="hero-k" style="margin-top:0">Extra each month</p><h2 class="hero-v num">+${inr(C.inc)}</h2>
@@ -7544,12 +7081,7 @@ function homeWalletGrid() {
       return `<button class="box" data-gotab="${tab}" style="text-align:left;padding:10px;border-radius:12px;cursor:pointer;font:inherit;color:inherit"><div style="display:flex;justify-content:space-between"><span>${ic} <b>${nm}</b></span><b class="num small ${col(s)}">${s}</b></div>
         <div class="small muted">${sub}</div><div class="num" style="font-weight:600;margin-top:4px">${big}</div><div class="small muted">${small}</div></button>`; }).join('')}</div></section>`;
 }
-function walletHeader(tab) {
-  const key = WALLET_KEY[tab]; if (!key || !state.data) return ''; const S = score6(); if (!S) return '';
-  const s = S.wallets[key], B = band6(s), parts = key === 'wealth' ? ['liquidity', 'wealth', 'protection'] : [key], low = parts.map(p => [p, S.parts[p]]).sort((a, b) => a[1].score - b[1].score)[0][1];
-  return `<section class="sec box" style="margin-top:6px"><div class="kv" style="margin:0"><span><b>${WALLET_NAME[key]} wallet</b> <span class="small muted">${B[1].toLowerCase()}</span></span><button class="linkbtn num ${B[0]}" data-gotab="wallet" style="padding:0;font-weight:700">${s}/100 ›</button></div>
-    <div class="meter thin"><i style="width:${s}%"></i></div><p class="small" style="margin:4px 0 0">→ ${esc(low.act)}</p></section>`;
-}
+
 /* Income wallet: salary, side income, bonuses */
 function viewIncome() {
   if (!state.data) return '<div class="empty">Sync Excel first.</div>';
@@ -8047,13 +7579,11 @@ function viewHomeSimple() {
     ${al.map(([c, h]) => `<div class="home-alert ${c}">${h}</div>`).join('')}
     <button class="strip" data-gotab="worth"><span class="strip-i">₹</span><span class="strip-t"><span>Net worth</span><b class="num">${inr(worthNow().net)}</b></span><span class="strip-a">Plan ›</span></button>
     ${td ? `<button class="strip" data-gotab="invest"><span class="strip-i">${td.d >= 0 ? '▲' : '▼'}</span><span class="strip-t"><span>Stocks & funds today</span><b class="num ${td.d >= 0 ? 'good' : 'bad'}">${td.d >= 0 ? '+' : '−'}${inr(Math.abs(td.d))} · ${pctTxt(td.pct, 2)}</b></span><span class="strip-a">Invest ›</span></button>` : ''}
-    <button class="secondary" data-homefull style="margin:16px 0">Show the full overview</button>`;
+    <div style="height:16px"></div>`;
 }
-{ const oldHome = viewHome;
-  viewHome = function () { return state.homeFull ? `<button class="secondary" data-homefull style="margin:12px 0">‹ Back to the simple Home</button>` + oldHome() : viewHomeSimple(); }; }
+
 homeWalletGrid = (orig => function () { return state.homeFull ? orig() : ''; })(homeWalletGrid);
 staleBanner = (orig => function () { return state.tab === 'home' && !state.homeFull ? '' : orig(); })(staleBanner);
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-homefull]'); if (b) { state.homeFull = !state.homeFull; window.scrollTo(0, 0); render(); } });
 // More: the things that used to be bottom tabs
 { const oldMore = viewMore;
   viewMore = function () { return `<section class="sec box"><div class="sec-h"><h3>Go to</h3></div>
@@ -8100,6 +7630,11 @@ goalPaceTag = (orig => function (g) {
 
 
 function appGoalsOut() { return (state.docs.goals || []).filter(g => Number(g.target) > 0 && /^\d{4}/.test(g.date || '') && !/retire/i.test(g.name || '')).map(g => ({ year: Number(String(g.date).slice(0, 4)), cost: Number(g.target), short: String(g.name).split(/[(–-]/)[0].trim() })); }
+
+/* v143: screens that were merged or removed open their replacement */
+const GONE = { health: 'wallet', rules: 'wallet', review: 'moneydate', routine: 'moneydate', year: 'wrapped', glance: 'home', jars: 'goals', sinking: 'goals', creep: 'money', habits: 'money', homeedit: 'home', sheet: 'home', sheets: 'home', inputs: 'more', telegram: 'more', hike: 'income', nosalary: 'income', extrapat: 'income', crash: 'worth', lockins: 'worth', cards: 'ccards', warranty: 'more', family: 'more' };
+render = (orig => function () { if (GONE[state.tab]) state.tab = GONE[state.tab]; return orig.apply(this, arguments); })(render);
+TITLES.moneydate = 'Monthly check';
 
 /* ======================================================================
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw

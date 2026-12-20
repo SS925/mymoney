@@ -584,3 +584,5 @@ html.sky .home-alert.bad{background:#FDE7E2}
 html.sky .hero svg circle:first-of-type{stroke:rgba(15,26,26,.12)}
 html.sky .hero svg circle+circle{stroke:#0F1A1A}
 html.sky .hero svg text{fill:#0F1A1A}
+/* v143: Excel sheet links removed */
+[data-sheet-open],[data-sheet]{display:none!important}
