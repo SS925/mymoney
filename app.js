@@ -447,7 +447,7 @@ function render() {
       document.getElementById('rqv-invest').textContent = inr(t.x.invest);
       document.getElementById('rt-card').innerHTML = retireCard(t.x, t.b);
       { const rp = document.getElementById('rt-path'); if (rp) rp.innerHTML = retirePathChart(t.x, t.b); }
-      const base = { ...retireInputs().x, invest: Math.round(sipTotalNow()) || retireInputs().x.invest, ...(state.retireSaved && state.retireSaved.values ? state.retireSaved.values : {}) };
+      const base = { ...retireInputs().x, invest: Math.round(sipTotalNow(true)) || retireInputs().x.invest, ...(state.retireSaved && state.retireSaved.values ? state.retireSaved.values : {}) };
       document.getElementById('rq-save').hidden = t.x.retire === base.retire;
     });
     const qs = document.getElementById('rq-save');
@@ -971,7 +971,7 @@ function viewFuture0() {
   const ageR = n(k.retire_age) || 60;
   const pick = rows.filter((r, i) => i === 0 || n(r.Age) % 5 === 0 || n(r.Age) === ageR);
   const ea = n(k.earliest_retire_age);
-  const ri = retireInputs(), base = { ...ri.x, invest: Math.round(sipTotalNow()) || ri.x.invest, ...(state.retireSaved && state.retireSaved.values ? state.retireSaved.values : {}) };
+  const ri = retireInputs(), base = { ...ri.x, invest: Math.round(sipTotalNow(true)) || ri.x.invest, ...(state.retireSaved && state.retireSaved.values ? state.retireSaved.values : {}) };
   const tx = state.retireTry || (state.retireTry = { x: { ...base }, b: ri.b });
   const changed = tx.x.retire !== base.retire;
   const ep = sheetRowRaw('Savings Schemes', 'EPF'), pp = sheetRowRaw('Savings Schemes', 'PPF'), fd = sheetRowRaw('Savings Schemes', 'Fixed deposits');
@@ -1102,7 +1102,7 @@ function viewInvest() {
       <p class="hero-k" style="margin-top:0">All investments</p>
       <h2 class="hero-v num">${inr(tot)}</h2>
       <p class="hero-s" style="margin:-6px 0 0">Funds and stocks <b class="${gain >= 0 ? '' : ''}">${gain >= 0 ? '+' : '−'}${inr(Math.abs(gain))}</b>${td ? ` · today ${td.d >= 0 ? '+' : '−'}${inr(Math.abs(td.d))}` : ''}</p>
-      <div class="hero-tiles"><div><span>Investing a month</span><b class="num">${inr(k.invest_actual_month)}</b></div><div><span>SIPs + PPF a month</span><b class="num">${inr(sipTotalNow())}</b></div></div>
+      <div class="hero-tiles"><div><span>Investing a month</span><b class="num">${inr(k.invest_actual_month)}</b></div><div><span>SIPs, PPF & LIC a month</span><b class="num">${inr(sipTotalNow())}</b></div></div>
     </section>
     <section class="sec box">
       <div class="stack" style="margin:2px 0 12px">${parts.map(r => `<i style="width:${(r.v / (tot || 1) * 100).toFixed(1)}%;background:${COL[r.k]}"></i>`).join('')}</div>
@@ -4894,14 +4894,15 @@ function toastUndo(msg, undo) {
 
 /* Retirement: ring + projection, quick sliders, savings today (format from the reference) */
 function retireCard(x, b) {
-  const r = retirePlan(x, b), p = Math.max(0, Math.min(1, r.atPace / (r.corpus || 1))), R = 46, C = 2 * Math.PI * R, ok = r.gap <= 0;
+  const r = Object.assign({}, retirePlan(x, b)); try { retirePathChart(x, b); if (isFinite(state.rtAtR)) { r.atPace = state.rtAtR; r.gap = r.corpus - r.atPace; } } catch (e) {}
+  const p = Math.max(0, Math.min(1, r.atPace / (r.corpus || 1))), R = 46, C = 2 * Math.PI * R, ok = r.gap <= 0;
   return `<div class="rc"><svg viewBox="0 0 110 110" width="112" height="112" aria-label="${Math.round(p * 100)}% of goal">
       <circle cx="55" cy="55" r="${R}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10"/>
       <circle cx="55" cy="55" r="${R}" fill="none" stroke="#e6f1ff" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C * p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 55 55)"/>
       <text x="55" y="55" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">${Math.round(p * 100)}%</text>
       <text x="55" y="72" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.75)">of goal</text></svg>
     <div><p class="hero-k" style="margin:0">Projected at age ${x.retire}</p><h2 class="hero-v num" style="font-size:30px;margin:2px 0 4px">${cr(r.atPace)}</h2>
-      <p class="hero-s" style="margin:0">${ok ? 'On track for your goal' : `Need ${cr(r.corpus)}, short by ${cr(r.gap)}`}</p></div></div>`;
+      <p class="hero-s" style="margin:0">${ok ? 'On track' : `Need ${cr(r.corpus)}, short by ${cr(r.gap)}`}${state.rtGoals !== false ? ' · after paying your goals' : ''}</p></div></div>`;
 }
 
 /* ---------------- More: every Excel sheet ---------------- */
@@ -5727,10 +5728,12 @@ function payEvents(y, m) {
   const dim = new Date(y, m + 1, 0).getDate(), ev = [], add = (day, name, amt, kind) => { if (day) ev.push({ d: Math.min(dim, day), name, amt: Number(amt) || 0, kind }); };
   const lim = (activePlan().limits || {});
   add(lastDayOf(null, /^Housing$/) || 1, 'Rent', lim.Housing, 'fixed');
-  for (const x of state.docs.sips || []) add(Number(x.day), /PPF/i.test(x.name) ? 'PPF' : x.name.replace(/ Fund.*| Direct.*/i, ''), x.amount, 'save');
-  for (const x of [...(state.docs.bills || []), ...excelBills()]) { if (x.every === 'Yearly' && Number(x.month) !== m + 1) continue; add(Number(x.day), x.name, x.amount, 'bill'); }
-  for (const c of state.docs.ccards || []) { const dd = cardDueDay(c); if (dd) add(dd, c.name + ' bill due', c.budget, 'card'); if (Number(c.stmt)) add(Number(c.stmt), c.name + ' statement', 0, 'stmt'); }
-  { const d = lastDayOf(/LIC OF INDIA|NACH\/LIC/i); if (d && ![...(state.docs.bills || []), ...excelBills()].some(b => /\bLIC\b/i.test(b.name))) add(d, 'LIC premium', 10219, 'bill'); }
+  const ymE = `${y}-${String(m + 1).padStart(2, '0')}`;
+  for (const x of state.docs.sips || []) add(Number(x.day), /PPF/i.test(x.name) ? 'PPF' : x.name.replace(/ Fund.*| Direct.*/i, ''), sipAmtAt(x, ymE), 'save');
+  const licSip = (state.docs.sips || []).some(x => /\bLIC\b/i.test(x.name));
+  for (const x of [...(state.docs.bills || []), ...excelBills()]) { if (x.every === 'Yearly' && Number(x.month) !== m + 1) continue; if (licSip && /\bLIC\b/i.test(x.name)) continue; add(Number(x.day), x.name, x.amount, 'bill'); }
+  for (const c of state.docs.ccards || []) { const dd = cardDueDay(c); if (dd) add(dd, c.name + ' bill due', Number(c.outstanding) > 0 && c.dueDate && c.dueDate.slice(0, 7) === ymE ? c.outstanding : c.budget, 'card'); if (Number(c.stmt)) add(Number(c.stmt), c.name + ' statement', 0, 'stmt'); }
+  { const d = lastDayOf(/LIC OF INDIA|NACH\/LIC/i); if (d && ![...(state.docs.bills || []), ...excelBills(), ...(state.docs.sips || [])].some(b => /\bLIC\b/i.test(b.name))) add(d, 'LIC premium', 10219, 'bill'); }
   for (const l of allLoans().filter(l => !l.cleared && l.left > 0 && l.emi > 0)) add(lastDayOf(new RegExp(({ 'credit saison': 'credit ?saison|kisetsu|ksfpl' })[l.name.toLowerCase()] || l.name.split(/[\s(]/)[0].replace(/[^A-Za-z]/g, ''), 'i'), /Loans/i) || lastDayOf(null, /Loans/i) || 5, l.name + ' EMI', l.emi, 'loan');
   for (const sp of state.docs.subplan || []) { const r = pDate(sp.renew); if (r && (sp.every === 'Monthly' || r.getMonth() === m)) add(r.getDate(), sp.name, sp.cost, 'sub'); }
   add(dim, 'Salary (for next month)', netPay(), 'in');
@@ -7609,7 +7612,7 @@ function sipStepNote(x) {
   return (nw ? nw + ' · then ' : '') + `+${x.stepPct}% every ${Number(x.stepEvery) === 6 ? '6 months' : 'year'} · next ${MON[m - 1]} ${y} → ${inr(sipAmtAt(x, x.stepNext))}${Number(x.amount) >= (Number(x.stepMax) || Infinity) ? ' (at its limit)' : ''}`;
 }
 
-function sipTotalNow() { const l = (state.docs.sips || []).filter(x => x && Number(x.amount) > 0); return l.length ? l.reduce((a, x) => a + Number(x.amount), 0) : n(kpis().invest_plan_month) || 0; }
+function sipTotalNow(marketOnly) { const l = (state.docs.sips || []).filter(x => x && Number(x.amount) > 0 && !(marketOnly && /\bLIC\b/i.test(x.name))); return l.length ? l.reduce((a, x) => a + Number(x.amount), 0) : n(kpis().invest_plan_month) || 0; }
 
 /* Goals after tax: equity funds – 12.5% LTCG (+4% cess) on gains above ₹1.25 L a financial year, 0.005% stamp duty on buys, 0.001% STT on selling */
 const TAX = { ltcg: 0.125, cess: 0.04, free: 125000, stamp: 0.00005, stt: 0.00001 };
@@ -7746,7 +7749,7 @@ function retirePathChart(x, b) {
     if (a < x.retire) { pot = pot * (1 + x.rb) + (x.invest || 0) * 12 * Math.pow(1 + x.step, y); epf = epf * (1 + b.epfRate) + (b.epfMonthly || 0) * 12; need.push(null); }
     else { const spend = r.costR * 12 * Math.pow(1 + x.inf, a - x.retire); pot = (pot + epf) * (1 + x.ra) - spend; epf = 0; need.push(null); }
   }
-  const atR = have[Math.max(0, x.retire - x.age)], ok = atR >= r.corpus, lastsTo = (() => { const i = have.findIndex((v, k) => k > x.retire - x.age && v <= 0); return i < 0 ? x.until : x.age + i; })();
+  const atR = have[Math.max(0, x.retire - x.age)]; state.rtAtR = atR; const ok = atR >= r.corpus, lastsTo = (() => { const i = have.findIndex((v, k) => k > x.retire - x.age && v <= 0); return i < 0 ? x.until : x.age + i; })();
   const proj = {}; tbl('AppProjection').forEach(q => { const a = n(q.Age); if (isFinite(a)) proj[a] = n(q.NetWorth); });
   const ex = ages.map(a => proj[Number(a)] != null && isFinite(proj[Number(a)]) ? proj[Number(a)] : null), hasEx = ex.some(v => v != null);
   const line = cLine([['Your money (this screen)', have, ok ? 'var(--good)' : 'var(--warn)'], ['Needed at ' + x.retire, ages.map((a, i) => i <= x.retire - x.age ? r.corpus : null), '#9aa7b8', true]], ages);
