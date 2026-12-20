@@ -372,7 +372,7 @@ function render() {
   document.body.dataset.tab = state.tab;
   const views = { home: viewHomeSimple, specstocks: viewSpecStocks, sipgrow: viewSipGrow, holidays: viewHolidays, income: viewIncome, wallet: viewWallet, yearplan: viewYearPlan,  stockwatch: viewStockWatch,    ask: viewAsk, balance: viewBalance, whyover: viewWhyOver, alertset: viewAlertSet,  moneydate: viewMoneyDate,   wrapped: viewWrapped,  rentplan: viewRentPlan,  paycal: viewPayCal, dips: viewDips,  homeloan: viewHomeLoan, car: viewCar, whatif: viewWhatIf, fundrev: viewFundRev,  famtx: viewFamTx, earned: viewEarned, credit: viewCredit, yearend: viewYearEnd, moneyin: viewMoneyIn, mplan: viewMoneyPlan, subplan: () => viewDocKind('subplan'),  tidy: viewTidy, lic: viewLic, subcheck: viewSubsAll, newpay: viewSort, spends: viewSpends, afford: viewAfford, rent: viewRent,  worth: viewWorth, salary: viewSalary, money: viewMoney, invest: viewInvest, tx: viewTx, add: viewAdd, budget: viewBudget, future: viewFuture, more: viewMore,  trade: viewTrade, pfedit: viewPfEdit, sips: viewSips, bills: viewBills, goals: viewGoals, tax: viewTax, report: viewReport, coaching: viewCoaching, import: viewImport, lockset: viewLockSettings, recat: viewRecat, loans: viewLoans, cover: viewCover,  sort: viewSort, shared: viewShared,    subs: viewSubsAll, nospend: viewNoSpend,   dupes: viewDupes, check: viewCheck,  gains: viewGains, overlap: viewOverlap, divs: viewDivs, restore: viewRestore, ccards: viewCards, holdings: viewHoldings, pcode: viewPcode, coverage: viewCoverage,
     mix: viewMix, alerts: () => viewLongTerm() + viewDocKind('alerts'), others: () => viewInvestFds() + viewDocKind('others'), regime: viewRegime, emergency: viewEmergency, efund: () => viewEfMerged(worthNow()), documents: () => viewDocKind('documents'),  tools: viewTools,  };
-  v.innerHTML = (state.searchOpen && state.tab !== 'home' ? homeSearchBox() : '') + helpPanel() + (state.tab === 'home' ? staleBanner() : '') + subnav() + chartBlock(state.tab) + (state.tab === 'home' && !isViewer() ? (() => { try { return homeWalletGrid(); } catch (e) { return ''; } })() : '') + views[state.tab]();
+  v.innerHTML = (state.searchOpen ? homeSearchBox() : '') + helpPanel() + (state.tab === 'home' ? staleBanner() : '') + subnav() + chartBlock(state.tab) + (state.tab === 'home' && !isViewer() ? (() => { try { return homeWalletGrid(); } catch (e) { return ''; } })() : '') + views[state.tab]();
   { const hb = document.getElementById('btn-help'); if (hb) { hb.hidden = !HELP[state.tab]; hb.classList.toggle('on', !!state.helpOpen); } }
   if (state.tab === 'more' || state.tab === 'sheet' || state.tab === 'sheets') bindSheets();
   if (state.tab === 'tx') bindTx();
@@ -5276,8 +5276,8 @@ function toast(t) { const el = document.getElementById('toast'); el.textContent 
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => { state.tab = b.dataset.tab; window.scrollTo(0, 0); render(); });
 document.getElementById('btn-sync').onclick = () => sync({ toast: true });
 document.getElementById('btn-search').onclick = () => {          // search from any screen: the same box as on Home
-  state.searchOpen = state.tab === 'home' ? false : !state.searchOpen; window.scrollTo(0, 0); render();
-  const q = document.getElementById('hs-q'); if (q && (state.searchOpen || state.tab === 'home')) q.focus();
+  state.searchOpen = !state.searchOpen; window.scrollTo(0, 0); render();
+  const q = document.getElementById('hs-q'); if (q && state.searchOpen) q.focus();
 };
 { const hb = document.getElementById('btn-help'); if (hb) hb.onclick = () => { state.helpOpen = !state.helpOpen; window.scrollTo(0, 0); render(); }; }
 document.getElementById('btn-back').onclick = goBack;
@@ -7565,7 +7565,7 @@ function viewHomeSimple() {
   const S = safeToday(), net = netPay(), lim = S ? S.lim : spendLimit(net, activePlan()), spent = S ? S.spent : budgetSpent(), used = lim > 0 ? spent / lim : 0;
   const coming = homeComing(), al = homeAlerts2(), td = (() => { try { return portfolioToday(); } catch (e) { return null; } })();
   const dueIn = d => { const k = Math.round((d - dayOnly(new Date())) / DAY); return k <= 0 ? 'Today' : k === 1 ? 'Tomorrow' : `In ${k} days`; };
-  return homeSearchBox() + `<section class="hero">
+  return `<section class="hero">
       <p class="hero-k" style="margin-top:0">Safe to spend today</p>
       <h2 class="hero-v num">${S ? (S.left <= 0 ? '₹0' : inr(S.perDay)) : '–'}</h2>
       <p class="hero-s" style="margin:-6px 0 0">${S ? (S.left <= 0 ? 'Over this month’s limit – essentials only until salary' : `a day for ${S.daysLeft} day${S.daysLeft === 1 ? '' : 's'}, after rent, SIPs and card bills still to come`) : 'Set your monthly limits to see this'}</p>
