@@ -586,3 +586,12 @@ html.sky .hero svg circle+circle{stroke:#0F1A1A}
 html.sky .hero svg text{fill:#0F1A1A}
 /* v143: Excel sheet links removed */
 [data-sheet-open],[data-sheet]{display:none!important}
+/* v148 goals */
+.goal-chip{flex:none;font-size:13px;font-weight:700;padding:5px 10px;border-radius:14px;white-space:nowrap;background:var(--hair);color:var(--muted)}
+.goal-chip.ok{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+.goal-chip.short{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.goal-more{margin-top:10px;border-top:1px solid var(--hair);padding-top:8px}
+.goal-more summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--muted);list-style:none}
+.goal-more summary::after{content:' ›'}
+.goal-more[open] summary::after{content:' ⌄'}
+.goal-more .small{line-height:1.45}

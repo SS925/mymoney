@@ -7670,6 +7670,48 @@ SEARCH_WORDS.worth = (SEARCH_WORDS.worth || '') + ' bank balance correct fix hdf
 Object.assign(TITLES, { efund: 'Emergency fund', emergency: 'Emergency contacts' }); NAV_OF.efund = 'worth';
 SEARCH_WORDS.efund = 'emergency fund joint account idfc balance update months safety'; SEARCH_WORDS.emergency = 'emergency contacts nominee family info';
 
+/* v148: a calmer Goals page – one card per goal, the rest under "More" */
+const shortGoal = nm => String(nm || '').split(/\s[(–-]\s?|\(/)[0].trim();
+const lakh = v => (Math.abs(v) >= 1e7 ? '₹' + (v / 1e7).toFixed(2).replace(/\.?0+$/, '') + ' Cr' : Math.abs(v) >= 1e5 ? '₹' + (v / 1e5).toFixed(1).replace(/\.0$/, '') + ' L' : inr(v));
+function goalFundLine(g) {
+  const st = goalStepSips(g), ym = ymKey(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1));
+  if (!st.length) return `${inr(g.monthly || 0)} a month`;
+  const amt = st.reduce((a, x) => a + sipAmtAt(x, ym), 0), names = st.map(x => String(x.name).replace(/ (Prudential|India|Index|Nifty|Fund).*$/i, '').replace(/\s+/g, ' ').trim());
+  const steps = [...new Set(st.filter(x => x.stepPct).map(x => `+${x.stepPct}% every ${Number(x.stepEvery) === 6 ? '6 months' : 'year'}`))];
+  return `${inr(amt)} a month · ${esc(names.join(' + '))}${steps.length ? ' · ' + steps.join(', ') : ''}`;
+}
+viewGoals = function () {
+  if (state.docEdit) return viewDocForm('goals');
+  const gs = state.docs.goals || [], extra = state.goalExtra || {};
+  if (!gs.length) return `<section class="hero"><p class="hero-k" style="margin-top:0">Goals</p><h2 class="hero-v" style="font-size:24px">Plan for what’s next</h2><p class="hero-s" style="margin:0">A car, a house, your child’s studies – see what to put in each month.</p></section><button class="primary" data-doc-add="goals">＋ Add a goal</button>`;
+  const rows = gs.map(g => { let T = null; try { T = goalAfterTax(g); } catch (e) {} const c = goalCalc(g), tgt = Number(g.target) || 0, net = T ? T.net : c.atDate;
+    return { g, c, T, tgt, net, ok: net >= tgt, have: (Number(g.saved) || 0) + linkedValue(g) }; });
+  const real = rows.filter(r => !/retire/i.test(r.g.id + r.g.name)), okN = real.filter(r => r.ok).length;
+  return `<section class="hero"><p class="hero-k" style="margin-top:0">Your goals</p><h2 class="hero-v num">${okN} of ${real.length} on track</h2>
+      <p class="hero-s" style="margin:-6px 0 0">${inr(rows.reduce((a, r) => a + r.have, 0))} saved so far · judged after tax</p></section>
+    ${rows.map(({ g, c, T, tgt, net, ok, have }) => { const x = extra[g.id] || 0, pct = tgt ? Math.min(1, have / tgt) : 0;
+      return `<section class="sec box goal-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="min-width:0"><h3 style="margin:0;font-size:18px">${esc(shortGoal(g.name))}</h3>
+          <p class="small muted" style="margin:2px 0 0">${lakh(tgt)} by ${esc(fMon(pDate(g.date + '-01')))}</p></div>
+          ${/retire/i.test(g.id + g.name) && !ok ? '<span class="goal-chip">One part</span>' : `<span class="goal-chip ${ok ? 'ok' : 'short'}">${ok ? '✓ On track' : 'Short ' + lakh(tgt - net)}</span>`}</div>
+        <div class="meter" style="margin:12px 0 6px"><i style="width:${(pct * 100).toFixed(1)}%"></i></div>
+        <div class="row small"><span><b class="num">${inr(have)}</b> saved</span><span class="muted">${Math.round(pct * 100)}%</span></div>
+        <div class="kv" style="margin-top:8px"><span>Expected by then<br><span class="small muted">after tax, ~${Math.round((Number(g.ret) || 10))}% a year</span></span><b class="num ${ok ? 'good' : 'warn'}">${lakh(net)}</b></div>
+        <p class="small" style="margin:6px 0 0">${goalFundLine(g)}</p>
+        ${ok ? '' : /retire/i.test(g.id + g.name) ? `<p class="small muted" style="margin:6px 0 0">This fund is one part – EPF, PPF and your other savings make up the rest. <button class="linkbtn" data-gotab="future">See Retirement ›</button></p>` : `<p class="small warn" style="margin:6px 0 0">At this pace you reach it around ${esc(monthsLabel(c.reach))}.</p>`}
+        <details class="goal-more"><summary>More</summary>
+          ${T ? `<p class="small" style="margin:8px 0 0">Before tax ${lakh(T.gross)} · tax about ${inr(T.tax)} on ${lakh(T.gain)} gain${T.net2 > T.net + 500 ? ` · selling over 2 financial years saves ${inr(T.net2 - T.net)}` : ''}</p>` : ''}
+          ${goalGlideTag(g)}${goalInflTag(g)}
+          <label class="f" for="gx-${esc(g.id)}">What if I add more each month? <b class="num" id="gxv-${esc(g.id)}">+${inr(x)}</b></label>
+          <input type="range" id="gx-${esc(g.id)}" data-gx="${esc(g.id)}" min="0" max="${Math.max(5000, Math.ceil((c.need || 10000) * 2 / 1000) * 1000)}" step="500" value="${x}">
+          <p class="small muted" id="gxr-${esc(g.id)}" style="margin:4px 0 8px">${goalWhatIf(g, x)}</p>
+          <button class="secondary" data-doc-edit="goals:${esc(g.id)}" style="margin:0">Edit goal</button>
+        </details></section>`; }).join('')}
+    <button class="primary" data-doc-add="goals">＋ Add a goal</button>
+    ${viewEduCalc()}`;
+};
+CHARTS.goals = () => '';
+
 /* ======================================================================
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw
    ====================================================================== */
