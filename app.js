@@ -7636,6 +7636,38 @@ const GONE = { health: 'wallet', rules: 'wallet', review: 'moneydate', routine: 
 render = (orig => function () { if (GONE[state.tab]) state.tab = GONE[state.tab]; return orig.apply(this, arguments); })(render);
 TITLES.moneydate = 'Monthly check';
 
+/* Correct a bank balance in the app (profile.bankFix): used until Excel sends a statement dated after the correction */
+const BANK_DAY = s => { const m = String(s || '').match(/^(\d{1,2})[- ]([A-Za-z]{3})[- ](\d{2,4})/); if (m) { const mo = MON.findIndex(x => x.toLowerCase() === m[2].toLowerCase()); if (mo >= 0) { const y = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]); return `${y}-${String(mo + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`; } }
+  const d = pDate(s); return d && !isNaN(d) ? ymdOf(d) : ''; };
+bankAccounts = (orig => function () {
+  const fx = (state.docs && state.docs.profile && state.docs.profile.bankFix) || {};
+  return orig().map(a => { const f = fx[a.name]; if (!f || a.manual) return a; const xl = BANK_DAY(a.asOf);
+    return !xl || f.at >= xl ? Object.assign({}, a, { bal: Number(f.bal) || 0, asOf: fDay(pDate(f.at)) + ' (you)', fixed: true, xlBal: a.bal }) : a; });
+})(bankAccounts);
+function bankFixCard() {
+  const acc = bankAccounts().filter(a => !a.manual); if (!acc.length) return '';
+  const e = state.bankEdit;
+  return `<section class="sec box"><div class="sec-h"><h3>Bank balances</h3><span class="small muted">tap to correct</span></div>
+    ${acc.map(a => e === a.name ? `<div style="padding:8px 0;border-top:1px solid var(--hair)"><label class="f" for="bf-bal">${esc(a.name)} – balance right now (₹)</label><input class="inp num" id="bf-bal" inputmode="decimal" value="${Math.round(a.bal)}">
+        <div class="row2"><button class="secondary" id="bf-x" style="margin:0">Cancel</button><button class="primary" id="bf-save" style="margin:0">Save</button></div>${a.fixed ? `<button class="text-btn" id="bf-undo" style="margin-top:8px">Use Excel’s figure again (${inr(a.xlBal)})</button>` : ''}</div>`
+      : `<button class="navrow" data-bankedit="${esc(a.name)}"><span class="nt">${esc(a.name)}<br><span class="small muted">as of ${esc(a.asOf || '–')}</span></span><b class="num">${inr(a.bal)}</b><span class="chev">✎</span></button>`).join('')}
+    <p class="small muted" style="margin:8px 0 0">Your figure is used until Excel sends a newer statement for that account.</p></section>`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-bankedit]'), id = e.target && e.target.id;
+  if (b) { state.bankEdit = b.dataset.bankedit; render(); const i = document.getElementById('bf-bal'); if (i) { i.focus(); i.select(); } return; }
+  if (id === 'bf-x') { state.bankEdit = null; render(); return; }
+  if (id === 'bf-save' || id === 'bf-undo') {
+    const name = state.bankEdit, old = state.docs.profile, fx = Object.assign({}, (old && old.bankFix) || {});
+    if (id === 'bf-save') { const v = numOf(document.getElementById('bf-bal').value); if (!isFinite(v)) { toast('Type the balance'); return; } fx[name] = { bal: v, at: ymdOf(new Date()) }; } else delete fx[name];
+    state.docs.profile = Object.assign({}, old || {}, { bankFix: fx }); state.bankEdit = null; render();
+    try { await saveDoc('profile', 'Bank balance correction'); toast('Saved'); } catch (err) { state.docs.profile = old; toast(err.message || 'Couldn’t reach GitHub'); render(); }
+  }
+});
+{ const oldW2 = CHARTS.worth; CHARTS.worth = () => (oldW2 ? oldW2() : '') + bankFixCard(); }
+{ const oldB = CHARTS.balance; CHARTS.balance = () => bankFixCard() + (oldB ? oldB() : ''); }
+SEARCH_WORDS.worth = (SEARCH_WORDS.worth || '') + ' bank balance correct fix hdfc sbi icici account';
+
 /* ======================================================================
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw
    ====================================================================== */
