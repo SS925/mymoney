@@ -2391,14 +2391,32 @@ function viewLockSettings() {
     </section>
     ${viewPhoneCheck()}
     <section class="card"><h2 style="margin-top:0">Look</h2><div class="seg" id="theme-seg">${[['sky', 'Sky'], ['light', 'Light'], ['dark', 'Dark'], ['auto', 'Phone']].map(([k, l]) => `<button data-v="${k}" class="${theme === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-      ${theme === 'sky' ? `<p class="small muted" style="margin:14px 0 8px">Background – ${bgPin() ? 'kept on the one you picked' : 'a new one every Monday (this week: ' + (bgWeek() + 1) + ' of 12)'}</p>
-      <div class="bg-pick">${Array.from({ length: BG_N }, (_, i) => `<button data-bgpick="${i + 1}" class="${bgNow() === i + 1 ? 'on' : ''}" aria-label="Background ${i + 1}" style="background-image:url(bg/t${String(i + 1).padStart(2, '0')}.jpg?v=1)"></button>`).join('')}</div>
+      ${theme === 'sky' ? `<p class="small muted" style="margin:14px 0 8px">Background – ${bgPin() === 99 ? 'your own photo' : bgPin() ? 'kept on the one you picked' : 'a new one every Monday (this week: ' + (bgWeek() + 1) + ' of 12)'}</p>
+      <div class="bg-pick">${bgOwn() ? `<button data-bgpick="99" class="${bgPin() === 99 ? 'on' : ''}" aria-label="My photo" style="background-image:url(${bgOwn()})"></button>` : ''}${Array.from({ length: BG_N }, (_, i) => `<button data-bgpick="${i + 1}" class="${bgNow() === i + 1 ? 'on' : ''}" aria-label="Background ${i + 1}" style="background-image:url(bg/t${String(i + 1).padStart(2, '0')}.jpg?v=1)"></button>`).join('')}</div>
+      <label class="secondary" style="display:block;text-align:center;cursor:pointer">📷 ${bgOwn() ? 'Use a different photo of mine' : 'Use my own photo'}<input type="file" id="bg-own" accept="image/*" hidden></label>
+      ${bgOwn() ? '<button class="secondary" id="bg-own-del" style="color:var(--bad)">Remove my photo</button>' : ''}
+      <p class="small muted" style="margin:8px 0 0">Your photo stays on this phone only – it isn’t uploaded anywhere.</p>
       ${bgPin() ? '<button class="secondary" data-bgpick="0">Change every Monday again</button>' : '<p class="small muted" style="margin:8px 0 0">Tap one to keep it instead.</p>'}` : ''}</section>`;
 }
 function bindLockSettings() {
   const $ = id => document.getElementById(id);
   document.querySelectorAll('#theme-seg button').forEach(b => b.onclick = () => { LS.set('theme2', b.dataset.v); applyTheme(); render(); });
   document.querySelectorAll('[data-bgpick]').forEach(b => b.onclick = () => { const n = Number(b.dataset.bgpick); if (n) LS.set('bgPin', n); else LS.del('bgPin'); applyTheme(); render(); });
+  const own = document.getElementById('bg-own');
+  if (own) own.onchange = async () => {
+    const f = own.files && own.files[0]; if (!f) return;
+    try {
+      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(f); });
+      const k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
+      let q = 0.8, url = c.toDataURL('image/jpeg', q);
+      while (url.length > 900e3 && q > 0.4) { q -= 0.1; url = c.toDataURL('image/jpeg', q); }
+      localStorage.setItem('mm.bgOwn', url); LS.set('bgPin', 99); applyTheme(); toast('Background set'); render();
+    } catch (e) { toast('Couldn’t use that photo – try another one'); }
+  };
+  const del = document.getElementById('bg-own-del');
+  if (del) del.onclick = () => { localStorage.removeItem('mm.bgOwn'); if (bgPin() === 99) LS.del('bgPin'); applyTheme(); render(); };
   $('lk-save').onclick = async () => {
     const a = $('lk-new').value, b = $('lk-new2').value;
     if (!/^\d{4,6}$/.test(a)) { toast('PIN must be 4 to 6 digits'); return; }
@@ -2417,7 +2435,8 @@ function bgWeek(d = new Date()) {   // ISO week number, so the picture changes e
   const w = Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7);
   return (t.getUTCFullYear() * 53 + w) % BG_N;
 }
-function bgPin() { const n = Number(LS.get('bgPin', 0)); return n >= 1 && n <= BG_N ? n : 0; }
+function bgOwn() { try { return localStorage.getItem('mm.bgOwn') || ''; } catch (e) { return ''; } }
+function bgPin() { const n = Number(LS.get('bgPin', 0)); return n === 99 ? (bgOwn() ? 99 : 0) : n >= 1 && n <= BG_N ? n : 0; }
 function bgNow() { return bgPin() || bgWeek() + 1; }
 function applyTheme() {
   const t = LS.get('theme2', 'sky'), sky = t === 'sky',
@@ -2428,7 +2447,7 @@ function applyTheme() {
   let el = document.getElementById('sky-bg');
   if (sky) {
     if (!el) { el = document.createElement('div'); el.id = 'sky-bg'; el.setAttribute('aria-hidden', 'true'); document.body.prepend(el); }
-    el.style.backgroundImage = `url(bg/${String(bgNow()).padStart(2, '0')}.jpg?v=1)`;
+    el.style.backgroundImage = bgPin() === 99 ? `url(${bgOwn()})` : `url(bg/${String(bgNow()).padStart(2, '0')}.jpg?v=1)`;
   } else if (el) el.remove();
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = sky ? '#dce8ea' : light ? '#f4f6f9' : '#0d0f12';
 }
