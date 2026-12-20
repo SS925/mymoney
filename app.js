@@ -8112,6 +8112,20 @@ goalPaceTag = (orig => function (g) {
   return t + orig(g);
 })(goalPaceTag);
 
+/* Home-screen widget: a small summary (left to spend, limit, next payments) saved to app/widget.json when it changes; a daily task copies it to the widget */
+async function pushWidgetSummary() {
+  try {
+    if (!state.data || !state.cfg || !state.cfg.token || isViewer()) return;
+    const S = safeToday(), B = balanceRun(), t = dayOnly(new Date());
+    const bills = B ? B.ev.filter(e => e.amt < 0 && e.d >= t).sort((a, b) => a.d - b.d).slice(0, 6).map(e => ({ name: String(e.name).slice(0, 28), amt: Math.round(-e.amt), date: ymdOf(e.d) })) : [];
+    const body = { left: S ? Math.round(S.left) : null, limit: S ? Math.round(S.lim) : null, spent: S ? Math.round(S.spent) : null, end: S ? ymdOf(S.end) : null, bills, dataAt: (state.data.pushedAt || '').slice(0, 10) };
+    const sig = JSON.stringify(body); if (LS.get('wsum', '') === sig) return;
+    await GH.putJson('app/widget.json', Object.assign({ at: new Date().toISOString().slice(0, 19) + 'Z' }, body), 'Widget summary');
+    LS.set('wsum', sig);
+  } catch (e) { /* the widget can wait for the next open */ }
+}
+render = (orig => function () { const r = orig.apply(this, arguments); if (state.data && !state._wsDone) { state._wsDone = true; setTimeout(pushWidgetSummary, 4000); } return r; })(render);
+
 /* ======================================================================
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw
    ====================================================================== */
