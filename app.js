@@ -5408,7 +5408,9 @@ function viewEarned() {
    ====================================================================== */
 function forecastRun(o) {
   const w = worthNow(), hv = k => (w.have.find(r => r.k === k) || {}).v || 0;
-  const sip = o.sipM != null ? o.sipM : Object.values(sipPlanGet()).reduce((a, v) => a + (Number(v) || 0), 0), ppfM = (state.docs.sips || []).filter(x => /PPF/i.test(x.name)).reduce((a, x) => a + (Number(x.amount) || 0), 0);
+  const fundSips = (state.docs.sips || []).filter(x => !/PPF|\bLIC\b/i.test(x.name)), ymAt = m => ymKey(new Date(new Date().getFullYear(), new Date().getMonth() + m, 1));
+  const planned = fundSips.length && o.sipM == null && o.stepPct == null;
+  const sip = o.sipM != null ? o.sipM : fundSips.length ? fundSips.reduce((a, x) => a + sipAmtAt(x, ymAt(1)), 0) : Object.values(sipPlanGet()).reduce((a, v) => a + (Number(v) || 0), 0), ppfM = (state.docs.sips || []).filter(x => /PPF/i.test(x.name)).reduce((a, x) => a + (Number(x.amount) || 0), 0);
   const psh = sheetList().find(x => x.name === 'Payslips'), last = psh && psh.rows.length > 1 ? psh.rows[psh.rows.length - 1] : null, hd = psh ? psh.rows[0].c : [];
   const pf = last ? (num(last.c[hd.indexOf('PF (Employee)')]) || 0) + (num(last.c[hd.indexOf('PF (Employer)')]) || 0) : 0;
   const P = efPlanGet(), efM = o.efM != null ? o.efM : num(P.monthly) || 0, efGoal = efMonths() * (num(P.base) || 0);
@@ -5418,7 +5420,8 @@ function forecastRun(o) {
   let mf = hv('mf') + hv('st'), ppf = hv('ppf'), epf = hv('epf'), bank = w.banks.reduce((a, x) => a + x.bal, 0) + hv('fd') + hv('oth'), sipNow = sip;
   const r = { mf: o.ret / 1200, ppf: 7.1 / 1200, epf: 8.25 / 1200, bank: 3 / 1200 }, pts = [{ m: 0, v: w.net }], start = new Date();
   for (let m = 1; m <= 60; m++) {
-    { const sp = o.stepPct != null ? Number(o.stepPct) : (o.step ? 10 : 0); if (sp > 0 && m > 1 && (m - 1) % 12 === 0) sipNow = Math.round(sipNow * (1 + sp / 100)); }   // SIPs go up by your % every year
+    if (planned) sipNow = fundSips.reduce((a, x) => a + sipAmtAt(x, ymAt(m)), 0);   // each fund's own amount and step-ups
+    else { const sp = o.stepPct != null ? Number(o.stepPct) : (o.step ? 10 : 0); if (sp > 0 && m > 1 && (m - 1) % 12 === 0) sipNow = Math.round(sipNow * (1 + sp / 100)); }
     let freed = 0; loans.forEach(l => { if (l.left > 0) { l.left--; l.owed = Math.max(0, l.owed - l.emi); } else freed += l.emi; });
     mf = mf * (1 + r.mf) + sipNow; ppf = ppf * (1 + r.ppf) + ppfM; epf = epf * (1 + r.epf) + pf;
     let toEf = efM + freed + extra;                                            // emergency fund first; once full, the rest is invested
@@ -5427,11 +5430,11 @@ function forecastRun(o) {
     const owed = loans.reduce((a, l) => a + l.owed, 0);
     pts.push({ m, v: mf + ppf + epf + bank - owed - (w.cards || 0), mf, ppf, epf, bank });
   }
-  return { pts, sip, ppfM, pf, efM, extra, efGoal, start };
+  return { pts, sip, ppfM, pf, efM, extra, efGoal, start, planned };
 }
 function viewForecast() {
   if (!state.data) return '';
-  const o = Object.assign({ ret: 11, step: true, extra: true }, LS.get('fcOpt', {})); if (o.stepPct == null) o.stepPct = o.step ? 10 : 0; const f = forecastRun(o), at = y => f.pts[y * 12];
+  const o = Object.assign({ ret: 11, extra: false }, LS.get('fcOpt2', {})); const f = forecastRun(o), at = y => f.pts[y * 12];
   const now = f.pts[0].v, max = Math.max(...f.pts.map(p => p.v)), min = Math.min(0, ...f.pts.map(p => p.v));
   const X = i => (i / 60 * 290 + 5).toFixed(1), Y = v => (85 - (v - min) / (max - min || 1) * 78).toFixed(1);
   const lakh = v => v >= 1e7 ? (v / 1e7).toFixed(2) + ' Cr' : (v / 1e5).toFixed(1) + 'L';
@@ -5443,13 +5446,13 @@ function viewForecast() {
     ${[[0, 'Today'], [1, '1 year · ' + yr(1)], [3, '3 years · ' + yr(3)], [5, '5 years · ' + yr(5)]].map(([y, l]) => `<div class="kv"><span>${l}</span><b class="num">${inr(y ? at(y).v : now)}</b></div>`).join('')}
     <p class="small" style="margin:8px 0 0">${[1e6, 2.5e6, 5e6].map(g => { const h = hit(g); return h && now < g ? `₹${lakh(g)} around <b>${h}</b>` : ''; }).filter(Boolean).join(' · ') || ''}</p>
     <div class="row2" style="margin-top:8px"><div><label class="f" for="fc-ret">Fund return (a year)</label><select class="inp" id="fc-ret">${[8, 10, 11, 12, 14].map(v => `<option ${v === o.ret ? 'selected' : ''} value="${v}">${v}%</option>`).join('')}</select></div>
-      <div><label class="f">&nbsp;</label><label class="f" for="fc-stepPct" style="margin-top:0">SIP increase each year (%)</label><input class="inp num" id="fc-stepPct" inputmode="decimal" value="${o.stepPct}" style="margin-bottom:6px"><label class="tick"><input type="checkbox" id="fc-extra" ${o.extra ? 'checked' : ''}> Save bonus &amp; class money</label></div></div>
-    <p class="small muted" style="margin:8px 0 0">Each month: SIPs ${inr(f.sip)}${o.stepPct > 0 ? ` (+${o.stepPct}% a year)` : ' (no increase)'}, PPF ${inr(f.ppfM)} (7.1%), EPF ${inr(f.pf)} (8.25%), emergency fund ${inr(f.efM)} (3%)${f.extra ? `, plus ${inr(f.extra)} saved from bonus and class money (your last 6 months)` : ''}. Loan EMIs go to the emergency fund once a loan ends; when it reaches ${inr(f.efGoal)}, that money is invested. LIC isn’t counted until it matures. Returns are assumptions, not promises.</p></section>`;
+      <div><label class="f">&nbsp;</label><label class="tick" style="margin-top:8px"><input type="checkbox" id="fc-extra" ${o.extra ? 'checked' : ''}> Also save bonus &amp; class money</label></div></div>
+    <p class="small muted" style="margin:8px 0 0">Each month: SIPs ${inr(f.sip)}${f.planned ? ' (rising with each fund’s step-up)' : o.stepPct > 0 ? ` (+${o.stepPct}% a year)` : ''}, PPF ${inr(f.ppfM)} (7.1%), EPF ${inr(f.pf)} (8.25%), emergency fund ${inr(f.efM)} (3%)${f.extra ? `, plus ${inr(f.extra)} saved from bonus and class money (your last 6 months)` : ''}. Loan EMIs go to the emergency fund once a loan ends; when it reaches ${inr(f.efGoal)}, that money is invested. LIC isn’t counted until it matures. Returns are assumptions, not promises.</p></section>`;
 }
 function bindForecast() {
-  const $ = id => document.getElementById(id), set = patch => { LS.set('fcOpt', Object.assign({ ret: 11, step: true, extra: true }, LS.get('fcOpt', {}), patch)); render(); };
+  const $ = id => document.getElementById(id), set = patch => { LS.set('fcOpt2', Object.assign({ ret: 11, extra: false }, LS.get('fcOpt2', {}), patch)); render(); };
   if ($('fc-ret')) $('fc-ret').onchange = () => set({ ret: Number($('fc-ret').value) });
-  liveType('fc-stepPct', v => { const x = Math.max(0, Math.min(50, Number(String(v).replace(/[%\s]/g, '')) || 0)); LS.set('fcOpt', Object.assign({ ret: 11, step: true, extra: true }, LS.get('fcOpt', {}), { stepPct: x, step: x > 0 })); });
+  
   if ($('fc-extra')) $('fc-extra').onchange = () => set({ extra: $('fc-extra').checked });
 }
 
@@ -5579,7 +5582,7 @@ function viewCar() {
       <div class="kv"><span>New car costs<br><span class="small muted">minus the ${inr(c.oldFuel)} fuel you spend now</span></span><b class="num bad">+${inr(extraCost)}</b></div>
       <div class="kv"><span>Savings now</span><span class="num">${inr(sv)} · ${isFinite(net) ? Math.round(sv / net * 100) : 0}%</span></div>
       <div class="kv"><span>Savings if paid from today’s salary</span><span class="num ${sv - extraCost < sv * 0.6 ? 'bad' : 'warn'}">${inr(Math.max(0, sv - extraCost))} · ${isFinite(net) ? Math.round(Math.max(0, sv - extraCost) / net * 100) : 0}%</span></div>
-      <p class="small muted" style="margin:8px 0 0">By 2029 your salary should be higher – plan for the hike, not today’s pay, to cover the EMI so SIPs don’t stop.</p></section>
+      <p class="small muted" style="margin:8px 0 0">By ${(() => { const g = (state.docs.goals || []).find(x => /car/i.test(x.id + ' ' + x.name)); return g && g.date ? g.date.slice(0, 4) : 'then'; })()} your salary should be higher – plan for the hike, not today’s pay, to cover the EMI so SIPs don’t stop.</p></section>
     <section class="sec box"><div class="sec-h"><h3>When to buy</h3></div>
       <p class="small" style="margin:0">• <b>December</b>: biggest discounts (year-end stock), but the car counts as a year older at resale.<br>• <b>March</b>: dealers chase year-end targets – good for extra accessories / insurance deals.<br>• <b>Festive season</b> (Navratri–Diwali): offers, but less room to bargain.<br>• Get loan quotes from 2–3 banks (your salary bank first) on the same day – one hard enquiry window – and compare the on-road price including insurance from outside the dealer.</p></section>
     <section class="sec box"><div class="sec-h"><h3>Change the numbers</h3></div>
@@ -7171,8 +7174,9 @@ const inr2 = v => '₹' + (v >= 100 ? Math.round(v).toLocaleString('en-IN') : (M
 
 /* ---------------- SIP step-up planner ---------------- */
 function sipGrowGet() {
-  const tot = Object.values(sipPlanGet()).reduce((s, v) => s + (Number(v) || 0), 0) || 20000;
-  return Object.assign({ amt: tot, step: 10, years: 15, ret: 12 }, ((state.docs.profile || {}).sipGrow) || {}, state.sgDraft || {});
+  const fs = (state.docs.sips || []).filter(x => !/PPF|\bLIC\b/i.test(x.name)), nx = ymKey(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1));
+  const tot = (fs.length ? fs.reduce((a, x) => a + sipAmtAt(x, nx), 0) : Object.values(sipPlanGet()).reduce((s, v) => s + (Number(v) || 0), 0)) || 20000;
+  return Object.assign({ amt: tot, step: 15, years: 15, ret: 12 }, ((state.docs.profile || {}).sipGrow) || {}, state.sgDraft || {});
 }
 function sipGrowRun(o, step) {
   let v = 0, inv = 0, m = Number(o.amt) || 0; const r = (Number(o.ret) || 0) / 1200, yearly = [], sips = [];
