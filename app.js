@@ -7750,6 +7750,67 @@ viewGains = (orig => function () {
 TITLES.gains = 'Gains & tax harvesting';
 SEARCH_WORDS.gains = (SEARCH_WORDS.gains || '') + ' tax harvest harvesting loss booking set off ltcg stcg';
 
+/* v156: card spends – what you buy on a credit card, told by Siri or typed here (cardspends/*.json, Excel never reads them).
+   The bank only shows the bill payment; this shows what the bill was made of. Not added to spending totals (the bill already is). */
+const CS_CATS = ['Groceries', 'Food Online', 'Eating out', 'Shopping', 'Amazon', 'Travel', 'Fuel', 'Medical', 'Bills', 'Subscriptions', 'Other'];
+async function loadCardSpends(force) {
+  if (!state.cfg || !state.cfg.token || (state.csLoading && !force)) return; state.csLoading = true;
+  try {
+    const r = await GH.call('GET', 'cardspends'); let list = [];
+    if (r.ok) { const a = await r.json(); list = Array.isArray(a) ? a.filter(f => f.type === 'file' && /\.json$/.test(f.name)) : []; } else if (r.status !== 404) throw httpError(r.status);
+    const cache = LS.get('cardSpends', {}), next = {};
+    for (const f of list) {
+      if (cache[f.name] && cache[f.name].sha === f.sha) { next[f.name] = cache[f.name]; continue; }
+      try { const e = await GH.getEntry('cardspends/' + f.name); next[f.name] = { sha: f.sha, e }; } catch (err) { /* skip a broken file */ }
+    }
+    LS.set('cardSpends', next); state.cardSpends = Object.entries(next).map(([name, v]) => ({ name, sha: v.sha, ...v.e })).filter(x => Number(x.amount) > 0);
+    if (state.tab === 'ccards' || state.tab === 'home') render();
+  } catch (err) { /* offline: keep what we have */ } finally { state.csLoading = false; }
+}
+function cardSpendsIn(ym) {
+  if (!state.cardSpends) state.cardSpends = Object.entries(LS.get('cardSpends', {})).map(([name, v]) => ({ name, sha: v.sha, ...v.e })).filter(x => Number(x.amount) > 0);
+  return state.cardSpends.filter(x => String(x.date || '').startsWith(ym));
+}
+function cardKey(nm) { const v = String(nm || '').toLowerCase().replace(/\s+/g, ' ').trim(), c = v && (state.docs.ccards || []).find(c => { const n = c.name.toLowerCase(); return n === v || n.includes(v) || v.includes(n); }); return c ? c.name : (nm || 'Card'); }
+function cardSpendCard() {
+  const ym = ymKey(new Date()), L = cardSpendsIn(ym), cards = (state.docs.ccards || []).map(c => c.name), byCard = {}, byCat = {};
+  L.forEach(x => { const k = cardKey(x.card); byCard[k] = (byCard[k] || 0) + Number(x.amount); byCat[x.category || 'Other'] = (byCat[x.category || 'Other'] || 0) + Number(x.amount); });
+  const tot = L.reduce((a, x) => a + Number(x.amount), 0), f = state.csForm || {};
+  return `<section class="sec box"><div class="sec-h"><h3>Spent on cards · ${MON[new Date().getMonth()]}</h3><span class="small num"><b>${inr(tot)}</b></span></div>
+    ${cards.map(nm => { const c = (state.docs.ccards || []).find(x => x.name === nm), v = byCard[nm] || 0, b = Number(c && c.budget) || 0;
+      return `<div class="brow"><div class="row"><span>${esc(nm)}</span><span class="num small"><b>${inr(v)}</b>${b ? ` of ${inr(b)}` : ''}</span></div>${b ? `<div class="meter thin ${v > b ? 'over' : ''}"><i style="width:${Math.min(100, v / b * 100).toFixed(1)}%"></i></div>` : ''}</div>`; }).join('')}
+    ${Object.keys(byCat).length ? `<p class="small" style="margin:10px 0 0">${Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(k)} <b class="num">${inr(v)}</b>`).join(' · ')}</p>` : '<p class="small muted" style="margin:8px 0 0">Nothing yet this month. Say “Hey Siri, Card spend” or add one below.</p>'}
+    ${L.length ? `<div style="margin-top:8px">${L.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 6).map(x => `<div class="kv"><span>${esc(x.category || 'Other')}${x.note ? ' · ' + esc(String(x.note).slice(0, 30)) : ''}<br><span class="small muted">${esc(cardKey(x.card))} · ${esc(fDay(pDate(x.date)).replace(/ \d{4}$/, ''))}</span></span><span><b class="num">${inr(x.amount)}</b> <button class="linkbtn" data-csdel="${esc(x.name)}" aria-label="Delete this card spend">✕</button></span></div>`).join('')}</div>` : ''}
+    <details class="goal-more"><summary>Add a card spend</summary>
+      <div class="row2"><div><label class="f" for="cs-amt">Amount (₹)</label><input class="inp num" id="cs-amt" inputmode="decimal" value="${esc(f.amt || '')}"></div>
+        <div><label class="f" for="cs-card">Card</label><select class="inp" id="cs-card">${cards.map(n => `<option ${f.card === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div></div>
+      <label class="f" for="cs-cat">What for</label><select class="inp" id="cs-cat">${CS_CATS.map(c => `<option ${f.cat === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+      <label class="f" for="cs-note">Note (optional)</label><input class="inp" id="cs-note" value="${esc(f.note || '')}" placeholder="e.g. DMart">
+      <button class="primary" id="cs-save">Save card spend</button></details>
+    <p class="small muted" style="margin:8px 0 0">Only to see what your card bills are made of – these aren’t added to your spending again (the bill paid from the bank already is).</p></section>`;
+}
+document.addEventListener('click', async e => {
+  const t = e.target; if (!t) return;
+  if (t.id === 'cs-save') {
+    const v = numOf(document.getElementById('cs-amt').value); if (!(v > 0)) { toast('Type the amount'); return; }
+    const now = new Date(), id = now.toISOString().replace(/[-:]/g, '').slice(0, 15) + '-app', entry = { id, date: isoToday(), card: document.getElementById('cs-card').value, category: document.getElementById('cs-cat').value, amount: Math.round(v * 100) / 100, note: document.getElementById('cs-note').value.trim().slice(0, 60) };
+    t.disabled = true; t.textContent = 'Saving…';
+    try { await GH.putJson(`cardspends/${id}.json`, entry, 'Card spend'); state.csForm = { card: entry.card, cat: entry.category }; toast(`Saved ${inr(v)} on ${entry.card}`); await loadCardSpends(true); render(); }
+    catch (err) { toast(err.message || 'Couldn’t reach GitHub'); t.disabled = false; t.textContent = 'Save card spend'; }
+  }
+  const d = t.closest && t.closest('[data-csdel]');
+  if (d) {
+    if (!confirmInline(d)) { d.textContent = 'Delete?'; return; }
+    const x = (state.cardSpends || []).find(y => y.name === d.dataset.csdel); if (!x) return;
+    try { const r = await GH.call('DELETE', 'cardspends/' + x.name, { body: { message: 'Delete card spend', sha: x.sha, branch: state.cfg.branch || 'main' } }); if (!r.ok) throw httpError(r.status);
+      const c = LS.get('cardSpends', {}); delete c[x.name]; LS.set('cardSpends', c); state.cardSpends = state.cardSpends.filter(y => y.name !== x.name); toast('Deleted'); render(); }
+    catch (err) { toast(err.message || 'Couldn’t reach GitHub'); }
+  }
+});
+{ const oldC = CHARTS.ccards; CHARTS.ccards = () => cardSpendCard() + (oldC ? oldC() : ''); }
+render = (orig => function () { const r = orig.apply(this, arguments); if (state.cfg && !state._csDone) { state._csDone = true; setTimeout(() => loadCardSpends(), 3000); } return r; })(render);
+SEARCH_WORDS.ccards = (SEARCH_WORDS.ccards || '') + ' card spend spent groceries siri';
+
 /* ======================================================================
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw
    ====================================================================== */
