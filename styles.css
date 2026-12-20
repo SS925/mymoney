@@ -501,3 +501,61 @@ select.inp.picked{border-color:var(--good)}
 #screen-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:420px){.top .icon-btn{width:36px;height:36px;font-size:20px}}
 @media (max-width:420px){.top{gap:6px;padding-left:14px;padding-right:12px}}
+
+/* ===== Sky look: soft sky background (new one every Monday), frosted glass, white sheets, black buttons ===== */
+html.sky{
+  --bg:transparent; --surface:rgba(255,255,255,.66); --raised:rgba(255,255,255,.9); --line:rgba(15,26,26,.12); --hair:rgba(15,26,26,.08);
+  --text:#0F1A1A; --muted:#3E5154; --faint:#6F7E80;
+  --good:#127A4B; --bad:#B8331F; --warn:#9A5B00; --blue1:#0F1A1A; --blue2:#0F1A1A; --saffron:#0F1A1A;
+  font-family:"Urbanist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+html.sky body{background:#dce8ea}
+#sky-bg{position:fixed;inset:0;z-index:-1;background:#dce8ea center/cover no-repeat;transition:background-image .4s}
+html.sky .top{background:rgba(255,255,255,.28);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2)}
+html.sky .top h1{font-weight:600}
+html.sky .icon-btn{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.85);width:40px;height:40px;font-size:19px}
+html.sky #btn-settings{background:#0F1A1A;color:#fff;border-color:#0F1A1A}
+html.sky .box,html.sky .card,html.sky .group,html.sky .txcard,html.sky .vlist,html.sky .trio,html.sky .strip,html.sky .health-row,html.sky .glance>div,html.sky details.sms,html.sky .xl-wrap,html.sky .today-strip{
+  background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 24px rgba(40,70,80,.08)}
+html.sky table.xl td:first-child{background:#f4f8f8}
+/* the hero: frosted glass with a soft colour glow */
+html.sky .hero{background:rgba(255,255,255,.44);border:1px solid rgba(255,255,255,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 12px 32px rgba(40,70,80,.14);color:var(--text)}
+html.sky .hero::before{inset:auto;right:-70px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle at 35% 40%,rgba(255,165,190,.8),rgba(255,200,140,.55) 35%,rgba(170,210,255,.35) 60%,rgba(255,255,255,0) 72%);filter:blur(8px)}
+html.sky .hero>*{position:relative}
+html.sky .hero-top,html.sky .hero-k,html.sky .hero-s,html.sky .hero-v small,html.sky .hero-tiles span,html.sky .bank-row small{color:var(--muted)}
+html.sky .hero-v,html.sky .hero-v .good,html.sky .hero-v .bad,html.sky .hero-s b,html.sky .hero-tiles b,html.sky .hero .text-btn{color:var(--text)}
+html.sky .hero-v{font-weight:500}
+html.sky .hero .meter,html.sky .cc-bar{background:rgba(15,26,26,.12)}
+html.sky .hero .meter>i{background:#0F1A1A} html.sky .hero .meter.over>i{background:var(--bad)} html.sky .hero .meter .tick{background:#0F1A1A}
+html.sky .hero-tiles>div{background:rgba(255,255,255,.55)}
+html.sky .bank-list{border-top-color:var(--line)} html.sky .bank-row{border-bottom-color:var(--hair)}
+html.sky .meter>i,html.sky .brow .meter.thin>i{background:#0F1A1A}
+html.sky .brow .meter.thin.over>i,html.sky .meter.over>i{background:var(--bad)}
+/* buttons: black pills */
+html.sky .primary,html.sky .fab{background:#0F1A1A;color:#fff;box-shadow:0 8px 20px rgba(15,26,26,.22)}
+html.sky .secondary,html.sky .more,html.sky .act,html.sky .qa-i,html.sky .sc-i,html.sky .lk-pad button{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.95)}
+html.sky .chip,html.sky .sn{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.9);color:var(--text)}
+html.sky .chip.on,html.sky .sn.on{background:#0F1A1A;color:#fff;box-shadow:none}
+html.sky .chip.on::before{background:#fff}
+html.sky .seg{background:rgba(255,255,255,.6)}
+html.sky .seg button.on{background:#0F1A1A;color:#fff;box-shadow:none}
+html.sky .seg button.on::before{display:none}
+html.sky .inp,html.sky .search{background:rgba(255,255,255,.85);border-color:rgba(15,26,26,.08)}
+html.sky .inp:focus,html.sky .search:focus{border-color:#0F1A1A}
+html.sky .edit-btn,html.sky .sec-h .edit-btn{border:1px solid #0F1A1A;background:transparent;color:#0F1A1A}
+html.sky .banner{background:rgba(255,255,255,.75);color:var(--text)}
+html.sky .banner.err{background:#FDE7E2;color:#8a2219}
+html.sky .tx .ic{background:#EEF3F3;color:#0F1A1A}
+html.sky .badge,html.sky .tx.pending .ic{background:#E6EEF0;color:#0F1A1A}
+/* bottom bar: white, black for the screen you're on */
+html.sky .tabs{background:#fff;border-top:1px solid #EEF1F1;backdrop-filter:none}
+html.sky .tab{color:#6F7E80;font-size:11px}
+html.sky .tab.active,html.sky .tab.active .ti{color:#0F1A1A;font-weight:700}
+html.sky .toast{background:#0F1A1A;color:#fff}
+html.sky #lock{background:rgba(220,232,234,.55);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+html.sky .lk-logo{background:#0F1A1A}
+html.sky .lk-dots i.on{background:#0F1A1A;border-color:#0F1A1A}
+.bg-pick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:10px}
+.bg-pick button{aspect-ratio:3/5;border-radius:12px;border:2px solid transparent;background:center/cover;cursor:pointer;padding:0}
+.bg-pick button.on{border-color:#0F1A1A;box-shadow:0 0 0 2px #fff inset}
+@media print{#sky-bg{display:none}}

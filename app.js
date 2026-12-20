@@ -2377,7 +2377,7 @@ async function addBio() {
   const c = lockCfg(); c.bio = btoa(String.fromCharCode(...new Uint8Array(cred.rawId))); LS.set('lock', c); return true;
 }
 function viewLockSettings() {
-  const c = lockCfg(), theme = LS.get('theme', 'dark');
+  const c = lockCfg(), theme = LS.get('theme2', 'sky');
   return `<section class="card"><h2 style="margin-top:0">App lock</h2>
       <p class="small muted" style="margin:0 0 8px">${c ? `On – asks for your ${c.len}-digit PIN${c.bio ? ' or ' + BIO : ''} when the app opens and ${lockAfter() ? `after ${lockAfter() / 60e3} minute${lockAfter() === 60e3 ? '' : 's'} away` : 'every time you come back to it'}.` : 'Off. Set a PIN so nobody can open your finances on this phone.'}${IS_IOS ? ' Set it inside the app you opened from the home screen – Safari keeps its own separate copy.' : ''}</p>
       <label class="f" for="lk-new">${c ? 'New PIN' : 'PIN (4–6 digits)'}</label><input class="inp num" id="lk-new" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
@@ -2390,11 +2390,15 @@ function viewLockSettings() {
         <button class="secondary" id="lk-off" style="color:var(--bad)">Turn off app lock</button>` : ''}
     </section>
     ${viewPhoneCheck()}
-    <section class="card"><h2 style="margin-top:0">Look</h2><div class="seg" id="theme-seg">${[['dark', 'Dark'], ['light', 'Light'], ['auto', 'Match phone']].map(([k, l]) => `<button data-v="${k}" class="${theme === k ? 'on' : ''}">${l}</button>`).join('')}</div></section>`;
+    <section class="card"><h2 style="margin-top:0">Look</h2><div class="seg" id="theme-seg">${[['sky', 'Sky'], ['light', 'Light'], ['dark', 'Dark'], ['auto', 'Phone']].map(([k, l]) => `<button data-v="${k}" class="${theme === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      ${theme === 'sky' ? `<p class="small muted" style="margin:14px 0 8px">Background – ${bgPin() ? 'kept on the one you picked' : 'a new one every Monday (this week: ' + (bgWeek() + 1) + ' of 12)'}</p>
+      <div class="bg-pick">${Array.from({ length: BG_N }, (_, i) => `<button data-bgpick="${i + 1}" class="${bgNow() === i + 1 ? 'on' : ''}" aria-label="Background ${i + 1}" style="background-image:url(bg/t${String(i + 1).padStart(2, '0')}.jpg?v=1)"></button>`).join('')}</div>
+      ${bgPin() ? '<button class="secondary" data-bgpick="0">Change every Monday again</button>' : '<p class="small muted" style="margin:8px 0 0">Tap one to keep it instead.</p>'}` : ''}</section>`;
 }
 function bindLockSettings() {
   const $ = id => document.getElementById(id);
-  document.querySelectorAll('#theme-seg button').forEach(b => b.onclick = () => { LS.set('theme', b.dataset.v); applyTheme(); render(); });
+  document.querySelectorAll('#theme-seg button').forEach(b => b.onclick = () => { LS.set('theme2', b.dataset.v); applyTheme(); render(); });
+  document.querySelectorAll('[data-bgpick]').forEach(b => b.onclick = () => { const n = Number(b.dataset.bgpick); if (n) LS.set('bgPin', n); else LS.del('bgPin'); applyTheme(); render(); });
   $('lk-save').onclick = async () => {
     const a = $('lk-new').value, b = $('lk-new2').value;
     if (!/^\d{4,6}$/.test(a)) { toast('PIN must be 4 to 6 digits'); return; }
@@ -2406,10 +2410,27 @@ function bindLockSettings() {
   if ($('lk-bio-off')) $('lk-bio-off').onclick = () => { const c = lockCfg(); c.bio = null; LS.set('lock', c); render(); };
   if ($('lk-after')) $('lk-after').onchange = e => { LS.set('lockAfter', Number(e.target.value)); toast('Saved'); render(); };
 }
+const BG_N = 12;
+function bgWeek(d = new Date()) {   // ISO week number, so the picture changes every Monday
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), day = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - day);
+  const w = Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7);
+  return (t.getUTCFullYear() * 53 + w) % BG_N;
+}
+function bgPin() { const n = Number(LS.get('bgPin', 0)); return n >= 1 && n <= BG_N ? n : 0; }
+function bgNow() { return bgPin() || bgWeek() + 1; }
 function applyTheme() {
-  const t = LS.get('theme', 'dark'), light = t === 'light' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
-  document.documentElement.dataset.theme = light ? 'light' : 'dark';
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = light ? '#f4f6f9' : '#0d0f12';
+  const t = LS.get('theme2', 'sky'), sky = t === 'sky',
+    light = sky || t === 'light' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
+  const h = document.documentElement;
+  h.dataset.theme = light ? 'light' : 'dark';
+  h.classList.toggle('sky', sky);
+  let el = document.getElementById('sky-bg');
+  if (sky) {
+    if (!el) { el = document.createElement('div'); el.id = 'sky-bg'; el.setAttribute('aria-hidden', 'true'); document.body.prepend(el); }
+    el.style.backgroundImage = `url(bg/${String(bgNow()).padStart(2, '0')}.jpg?v=1)`;
+  } else if (el) el.remove();
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = sky ? '#dce8ea' : light ? '#f4f6f9' : '#0d0f12';
 }
 
 /* ======================================================================
@@ -7942,7 +7963,7 @@ const _memo = new Map();
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw
    ====================================================================== */
 { const h = location.hash.slice(1); if (h && h !== 'sheet' && (TITLES[h] || h === 'more') && state.cfg) state.tab = h; }
-applyTheme();
+applyTheme(); document.addEventListener('visibilitychange', () => { if (!document.hidden) applyTheme(); });
 handleShared();
 handleSharedImage();
 handleFamilyLink();
