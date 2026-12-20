@@ -1086,7 +1086,7 @@ function viewFuture0() {
     <div class="kv"><span>Earliest retirement</span><span>${isFinite(ea) ? 'Age ' + ea : esc(k.earliest_retire_age)} <span class="small ${tone(k.earliest_retire_status)}">${esc(k.earliest_retire_status)}</span></span></div>
     <div class="kv"><span>Money lasts until</span><span>${esc(k.money_lasts)} <span class="small ${tone(k.money_lasts_status)}">${esc(k.money_lasts_status)}</span></span></div>
     <div class="kv"><span>Corpus needed at ${ageR}</span><span class="num">${cr(k.corpus_needed)}</span></div>
-    <div class="kv"><span>Investing per month</span><span class="num">${inr(k.invest_actual_month)} <span class="muted small">actual, plan ${inr(k.invest_plan_month)}</span></span></div></section>
+    <div class="kv"><span>Investing per month</span><span class="num">${inr(k.invest_actual_month)} <span class="muted small">actual, SIPs ${inr(sipTotalNow())}</span></span></div></section>
   <section class="sec"><div class="sec-h"><h3>At your actual SIP pace</h3></div>
     <div class="row"><span style="font-size:24px;font-weight:700" class="num">${cr(k.actual_pace_60)}</span><span class="small ${tone(k.actual_pace_status)}">${esc(k.actual_pace_status)}</span></div>
     <p class="small ${tone(k.actual_pace_note)}" style="margin:8px 0 0">${esc(k.actual_pace_note)}</p></section>
@@ -1206,7 +1206,7 @@ function viewInvest() {
       <p class="hero-k" style="margin-top:0">All investments</p>
       <h2 class="hero-v num">${inr(tot)}</h2>
       <p class="hero-s" style="margin:-6px 0 0">Funds and stocks <b class="${gain >= 0 ? '' : ''}">${gain >= 0 ? '+' : '−'}${inr(Math.abs(gain))}</b>${td ? ` · today ${td.d >= 0 ? '+' : '−'}${inr(Math.abs(td.d))}` : ''}</p>
-      <div class="hero-tiles"><div><span>Investing a month</span><b class="num">${inr(k.invest_actual_month)}</b></div><div><span>Plan says</span><b class="num">${inr(k.invest_plan_month)}</b></div></div>
+      <div class="hero-tiles"><div><span>Investing a month</span><b class="num">${inr(k.invest_actual_month)}</b></div><div><span>SIPs + PPF a month</span><b class="num">${inr(sipTotalNow())}</b></div></div>
     </section>
     <section class="sec box">
       <div class="stack" style="margin:2px 0 12px">${parts.map(r => `<i style="width:${(r.v / (tot || 1) * 100).toFixed(1)}%;background:${COL[r.k]}"></i>`).join('')}</div>
@@ -8091,6 +8091,8 @@ function sipStepNote(x) {
   if (!x || !x.stepPct || !x.stepNext) return ''; const [y, m] = x.stepNext.split('-').map(Number);
   return `+${x.stepPct}% every ${Number(x.stepEvery) === 6 ? '6 months' : 'year'} · next ${MON[m - 1]} ${y} → ${inr(sipAmtAt(x, x.stepNext))}${Number(x.amount) >= (Number(x.stepMax) || Infinity) ? ' (at its limit)' : ''}`;
 }
+
+function sipTotalNow() { const l = (state.docs.sips || []).filter(x => x && Number(x.amount) > 0); return l.length ? l.reduce((a, x) => a + Number(x.amount), 0) : n(kpis().invest_plan_month) || 0; }
 
 /* ======================================================================
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw
