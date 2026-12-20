@@ -371,7 +371,7 @@ function render() {
   if (isViewer() && !viewerMay(state.tab)) state.tab = famAllowed()[0] || 'home';
   document.body.dataset.tab = state.tab;
   const views = { home: viewHomeSimple, specstocks: viewSpecStocks, sipgrow: viewSipGrow, holidays: viewHolidays, income: viewIncome, wallet: viewWallet, yearplan: viewYearPlan,  stockwatch: viewStockWatch,    ask: viewAsk, balance: viewBalance, whyover: viewWhyOver, alertset: viewAlertSet,  moneydate: viewMoneyDate,   wrapped: viewWrapped,  rentplan: viewRentPlan,  paycal: viewPayCal, dips: viewDips,  homeloan: viewHomeLoan, car: viewCar, whatif: viewWhatIf, fundrev: viewFundRev,  famtx: viewFamTx, earned: viewEarned, credit: viewCredit, yearend: viewYearEnd, moneyin: viewMoneyIn, mplan: viewMoneyPlan, subplan: () => viewDocKind('subplan'),  tidy: viewTidy, lic: viewLic, subcheck: viewSubsAll, newpay: viewSort, spends: viewSpends, afford: viewAfford, rent: viewRent,  worth: viewWorth, salary: viewSalary, money: viewMoney, invest: viewInvest, tx: viewTx, add: viewAdd, budget: viewBudget, future: viewFuture, more: viewMore,  trade: viewTrade, pfedit: viewPfEdit, sips: viewSips, bills: viewBills, goals: viewGoals, tax: viewTax, report: viewReport, coaching: viewCoaching, import: viewImport, lockset: viewLockSettings, recat: viewRecat, loans: viewLoans, cover: viewCover,  sort: viewSort, shared: viewShared,    subs: viewSubsAll, nospend: viewNoSpend,   dupes: viewDupes, check: viewCheck,  gains: viewGains, overlap: viewOverlap, divs: viewDivs, restore: viewRestore, ccards: viewCards, holdings: viewHoldings, pcode: viewPcode, coverage: viewCoverage,
-    mix: viewMix, alerts: () => viewLongTerm() + viewDocKind('alerts'), others: () => viewInvestFds() + viewDocKind('others'), regime: viewRegime, emergency: viewEmergency, documents: () => viewDocKind('documents'),  tools: viewTools,  };
+    mix: viewMix, alerts: () => viewLongTerm() + viewDocKind('alerts'), others: () => viewInvestFds() + viewDocKind('others'), regime: viewRegime, emergency: viewEmergency, efund: () => viewEfMerged(worthNow()), documents: () => viewDocKind('documents'),  tools: viewTools,  };
   v.innerHTML = (state.searchOpen && state.tab !== 'home' ? homeSearchBox() : '') + helpPanel() + (state.tab === 'home' ? staleBanner() : '') + subnav() + chartBlock(state.tab) + (state.tab === 'home' && !isViewer() ? (() => { try { return homeWalletGrid(); } catch (e) { return ''; } })() : '') + views[state.tab]();
   { const hb = document.getElementById('btn-help'); if (hb) { hb.hidden = !HELP[state.tab]; hb.classList.toggle('on', !!state.helpOpen); } }
   if (state.tab === 'more' || state.tab === 'sheet' || state.tab === 'sheets') bindSheets();
@@ -425,7 +425,7 @@ function render() {
   if (state.tab === 'gains') bindGains();
   if (state.tab === 'overlap') { const b = document.querySelector('[data-ovall]'); if (b) b.onclick = () => { state.ovAll = !state.ovAll; render(); }; }
   if (state.tab === 'restore') bindRestore();
-  if (state.tab === 'worth') bindWorth();
+  if (state.tab === 'worth' || state.tab === 'efund') bindWorth();
   if (state.tab === 'cover') { bindCover(); bindCoverGap(); }
   if (state.tab === 'sort') bindSort();
   if (state.tab === 'spends') bindSpends();
@@ -2399,7 +2399,7 @@ function viewWorth() {
     <section class="sec box"><div class="sec-h"><h3>What you owe</h3><span class="small num">${inr(w.owe)}</span></div>
       <button class="worth-row" data-gotab="loans"><span class="wr-t"><b>Loans</b></span><span class="wr-v"><b class="num">${inr(w.loans)}</b></span></button>
       <button class="worth-row" data-gotab="ccards"><span class="wr-t"><b>Credit card dues</b><small>${((state.docs && state.docs.ccards) || []).length ? `${state.docs.ccards.length} cards` : 'Add your cards to track them'}</small></span><span class="wr-v"><b class="num">${inr(w.cards)}</b></span></button></section>
-    ${viewEfMerged(w)}
+    <button class="strip" data-gotab="efund"><span class="strip-i">🛟</span><span class="strip-t"><span>Emergency fund</span><b class="num">${inr(efHaveNow())}</b></span><span class="strip-a">Update ›</span></button>
     ${viewMilestones(w)}
     ${viewNetWorthChart()}
     ${viewSavingsRate()}
@@ -4848,7 +4848,7 @@ function viewYearEnd() {
     ['loss', 'Book losses only if you have gains', 'Small stock losses aren’t worth the ₹20+ DP charge per sale unless they cut tax on real gains', 'gains'],
     ['docs', 'Keep the tax papers', 'Form 16 (June), bonus TDS, Remitly / payer receipts, advance-tax challan, AIS / Form 26AS', 'moneyin'],
     ['subs', 'Subscriptions check', 'Cancel what you didn’t use this year', 'subplan'],
-    ['ef', 'Update the joint emergency account balance', 'FD / NPS / SGB → Joint emergency fund', 'others']];
+    ['ef', 'Update the joint emergency account balance', 'Plan → Emergency fund', 'efund']];
   const cnt = items.filter(i => done[i[0]]).length, days = Math.ceil((end - dayOnly(new Date())) / DAY);
   return `<section class="hero"><p class="hero-k" style="margin-top:0">Year-end checklist · FY ${esc(fyKey)}</p><h2 class="hero-v">${cnt} of ${items.length} done</h2>
       <p class="hero-s" style="margin:0">${days > 0 ? `${days} days to 31 March` : 'Year closed'}</p></section>
@@ -7513,7 +7513,7 @@ Object.keys(NAV_OF).forEach(k => { if (NAV_OF[k] === 'home' && k !== 'home') NAV
 Object.assign(NAV_OF, { income: 'money', salary: 'money', more: 'more', homeedit: 'home' });
 SUBNAV.money = [['money', 'This month'], ['tx', 'Transactions'], ['bills', 'Bills'], ['ccards', 'Cards'], ['income', 'Income'], ['mplan', 'Money plan'], ['budget', 'Limits']];
 SUBNAV.invest = [['invest', 'Overview'], ['holdings', 'Holdings'], ['sips', 'SIPs'], ['trade', 'Buy / sell'], ['pfedit', 'PF / PPF'], ['gains', 'Gains'], ['tax', 'Tax']];
-SUBNAV.worth = [['worth', 'Net worth'], ['goals', 'Goals'], ['future', 'Retirement'], ['cover', 'Insurance'], ['emergency', 'Emergency info']];
+SUBNAV.worth = [['worth', 'Net worth'], ['goals', 'Goals'], ['efund', 'Emergency fund'], ['future', 'Retirement'], ['cover', 'Insurance'], ['emergency', 'Emergency contacts']];
 delete SUBNAV.income;
 subnav = function () {           // the screen you're on always shows as the black chip, even if it lives under All tools
   const g = groupOf(state.tab), list = (SUBNAV[g] || []).slice(); if (!list.length) return '';
@@ -7543,7 +7543,7 @@ CHARTS.money = () => { if (!state.data) return ''; const ym = budgetYm(), cur = 
 // goal rings at the top of Plan
 function goalRings() {
   if (!state.data) return ''; const rings = [];
-  try { const P = efPlanGet(), base = num(P.base) || 0; if (base) { const need = efMonths() * base, have = efHaveNow(); rings.push(['Emergency fund', have / need, kfmt(need), have >= need ? 'done' : `${kfmt(have)} so far`, 'emergency']); } } catch (e) {}
+  try { const P = efPlanGet(), base = num(P.base) || 0; if (base) { const need = efMonths() * base, have = efHaveNow(); rings.push(['Emergency fund', have / need, kfmt(need), have >= need ? 'done' : `${kfmt(have)} so far`, 'efund']); } } catch (e) {}
   (state.docs.goals || []).filter(g => Number(g.target) > 0).forEach(g => { const c = goalCalc(g); let ok = c.atDate >= g.target; try { ok = goalAfterTax(g).ok; } catch (e) {} rings.push([String(g.name).split(/[(–]/)[0].trim(), c.pct, kfmt(Number(g.target)), ok ? 'on track' : 'behind', 'goals']); });
   if (!rings.length) return '';
   return `<section class="sec box"><div class="sec-h"><h3>Your goals</h3><button data-gotab="goals">All ›</button></div>
@@ -7667,6 +7667,9 @@ document.addEventListener('click', async e => {
 { const oldW2 = CHARTS.worth; CHARTS.worth = () => (oldW2 ? oldW2() : '') + bankFixCard(); }
 { const oldB = CHARTS.balance; CHARTS.balance = () => bankFixCard() + (oldB ? oldB() : ''); }
 SEARCH_WORDS.worth = (SEARCH_WORDS.worth || '') + ' bank balance correct fix hdfc sbi icici account';
+
+Object.assign(TITLES, { efund: 'Emergency fund', emergency: 'Emergency contacts' }); NAV_OF.efund = 'worth';
+SEARCH_WORDS.efund = 'emergency fund joint account idfc balance update months safety'; SEARCH_WORDS.emergency = 'emergency contacts nominee family info';
 
 /* ======================================================================
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw
