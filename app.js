@@ -8026,10 +8026,10 @@ CHARTS.money = () => { if (!state.data) return ''; const ym = budgetYm(), cur = 
 function goalRings() {
   if (!state.data) return ''; const rings = [];
   try { const P = efPlanGet(), base = num(P.base) || 0; if (base) { const need = efMonths() * base, have = efHaveNow(); rings.push(['Emergency fund', have / need, kfmt(need), have >= need ? 'done' : `${kfmt(have)} so far`, 'emergency']); } } catch (e) {}
-  (state.docs.goals || []).filter(g => Number(g.target) > 0).forEach(g => { const c = goalCalc(g); rings.push([String(g.name).split(/[(–]/)[0].trim(), c.pct, kfmt(Number(g.target)), c.atDate >= g.target ? 'on track' : 'behind', 'goals']); });
+  (state.docs.goals || []).filter(g => Number(g.target) > 0).forEach(g => { const c = goalCalc(g); let ok = c.atDate >= g.target; try { ok = goalAfterTax(g).ok; } catch (e) {} rings.push([String(g.name).split(/[(–]/)[0].trim(), c.pct, kfmt(Number(g.target)), ok ? 'on track' : 'behind', 'goals']); });
   if (!rings.length) return '';
   return `<section class="sec box"><div class="sec-h"><h3>Your goals</h3><button data-gotab="goals">All ›</button></div>
-    <div class="goal-rings">${rings.map(([nm, p, tgt, st, tab]) => `<button data-gotab="${tab}">${cRing(p, Math.round(Math.min(1, p) * 100) + '%', tgt, p >= 1 || st === 'on track' || st === 'done' ? 'var(--good)' : 'var(--text)', 84)}<b>${esc(nm)}</b><span class="${st === 'behind' ? 'warn' : 'muted'}">${esc(st)}</span></button>`).join('')}</div></section>`;
+    <p class="small muted" style="margin:-4px 0 10px">On track = enough after capital-gains tax.</p><div class="goal-rings">${rings.map(([nm, p, tgt, st, tab]) => `<button data-gotab="${tab}">${cRing(p, Math.round(Math.min(1, p) * 100) + '%', tgt, p >= 1 || st === 'on track' || st === 'done' ? 'var(--good)' : 'var(--text)', 84)}<b>${esc(nm)}</b><span class="${st === 'behind' ? 'warn' : 'muted'}">${esc(st)}</span></button>`).join('')}</div></section>`;
 }
 { const oldW = CHARTS.worth; CHARTS.worth = () => goalRings() + (oldW ? oldW() : ''); }
 // the simpler Home: safe to spend, next 3 payments, at most 2 alerts, net worth
@@ -8095,6 +8095,22 @@ function sipStepNote(x) {
 }
 
 function sipTotalNow() { const l = (state.docs.sips || []).filter(x => x && Number(x.amount) > 0); return l.length ? l.reduce((a, x) => a + Number(x.amount), 0) : n(kpis().invest_plan_month) || 0; }
+
+/* Goals after tax: equity funds – 12.5% LTCG (+4% cess) on gains above ₹1.25 L a financial year, 0.005% stamp duty on buys, 0.001% STT on selling */
+const TAX = { ltcg: 0.125, cess: 0.04, free: 125000, stamp: 0.00005, stt: 0.00001 };
+function goalAfterTax(g) {
+  const c = goalCalc(g), st = goalStepSips(g), n0 = new Date(); let put = 0;
+  if (st.length) for (let k = 1; k <= c.months; k++) { const ym = ymKey(new Date(n0.getFullYear(), n0.getMonth() + k, 1)); if (ym >= (g.from || '')) put += st.reduce((a, x) => a + sipAmtAt(x, ym), 0); }
+  else put = (Number(g.monthly) || 0) * c.months;
+  const cost0 = invHoldings().filter(h => (g.links || []).includes(h.name)).reduce((a, h) => a + (Number(h.invested) || 0), 0) + (Number(g.saved) || 0);
+  const cost = cost0 + put * (1 - TAX.stamp), gain = Math.max(0, c.atDate - cost), tax1 = Math.max(0, gain - TAX.free) * TAX.ltcg * (1 + TAX.cess), tax2 = Math.max(0, gain - 2 * TAX.free) * TAX.ltcg * (1 + TAX.cess);
+  const stt = c.atDate * TAX.stt;
+  return { gross: c.atDate, cost, gain, tax: tax1 + stt, net: c.atDate - tax1 - stt, net2: c.atDate - tax2 - stt, ok: c.atDate - tax1 - stt >= (Number(g.target) || 0) };
+}
+goalPaceTag = (orig => function (g) {
+  let t = ''; try { const T = goalAfterTax(g); if (T.gross > 0) t = `<p class="small" style="margin:6px 0 0">After tax: <b class="num ${T.ok ? 'good' : 'warn'}">≈ ${inr(T.net)}</b> <span class="muted">(${inr(T.tax)} tax on ${inr(T.gain)} gain${T.net2 > T.net + 500 ? ` · selling over 2 financial years keeps ${inr(T.net2 - T.net)} more` : ''})</span></p>`; } catch (e) {}
+  return t + orig(g);
+})(goalPaceTag);
 
 /* ======================================================================
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw
