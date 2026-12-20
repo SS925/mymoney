@@ -2367,7 +2367,7 @@ function worthNow() {
   const sum = (l, f) => l.reduce((a, h) => a + (Number(h[f]) || 0), 0);
   const raw = l => { const c = sheetRowRaw('Savings Schemes', l); return c ? num(c[2]) || 0 : 0; };
   const typedSav = ((state.docs && state.docs.others) || []).filter(o => o.type === 'Savings account').reduce((a, o) => a + (Number(o.value || o.invested) || 0), 0);
-  const fd = raw('Fixed deposits'), otherX = raw('Other schemes'), other = otherX >= typedSav - 1 ? otherX - typedSav : otherX;   // Excel copies typed savings accounts into Other schemes; they're already in Banks here
+  const fd = raw('Fixed deposits'), otherX = raw('Other schemes'), other = Math.max(0, otherX - Math.min(otherX, typedSav));   // Excel copies typed savings accounts into Other schemes; they're already in Banks here
   const lastNum = c => { for (const t of (c || []).slice(1).reverse()) { const v = num(t); if (v) return v; } return 0; };
   const owe = lastNum(sheetRowCells('Balances', 'Liabilities total'));
   const loans = sheetRowCells('Balances', 'Loans outstanding'), cards = sheetRowCells('Balances', 'Credit card dues');
