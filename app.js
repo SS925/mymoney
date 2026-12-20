@@ -2300,11 +2300,13 @@ function viewLockSettings() {
       <label class="secondary" style="display:block;text-align:center;cursor:pointer">📷 ${bgOwn() ? 'Use a different photo of mine' : 'Use my own photo'}<input type="file" id="bg-own" accept="image/*" hidden></label>
       ${bgOwn() ? '<button class="secondary" id="bg-own-del" style="color:var(--bad)">Remove my photo</button>' : ''}
       <p class="small muted" style="margin:8px 0 0">Your photo stays on this phone only – it isn’t uploaded anywhere.</p>
-      ${bgPin() ? '<button class="secondary" data-bgpick="0">Change every Monday again</button>' : '<p class="small muted" style="margin:8px 0 0">Tap one to keep it instead.</p>'}` : ''}</section>`;
+      ${bgPin() ? '<button class="secondary" data-bgpick="0">Change every Monday again</button>' : '<p class="small muted" style="margin:8px 0 0">Tap one to keep it instead.</p>'}
+      <label class="tick" style="margin-top:12px"><input type="checkbox" id="night-look" ${LS.get('nightLook', 'auto') !== 'off' ? 'checked' : ''}> Night look from 7 pm to 6 am (darker sky, easy on the eyes)</label>` : ''}</section>`;
 }
 function bindLockSettings() {
   const $ = id => document.getElementById(id);
   document.querySelectorAll('#theme-seg button').forEach(b => b.onclick = () => { LS.set('theme2', b.dataset.v); applyTheme(); render(); });
+  { const nl = document.getElementById('night-look'); if (nl) nl.onchange = () => { LS.set('nightLook', nl.checked ? 'auto' : 'off'); applyTheme(); render(); }; }
   document.querySelectorAll('[data-bgpick]').forEach(b => b.onclick = () => { const n = Number(b.dataset.bgpick); if (n) LS.set('bgPin', n); else LS.del('bgPin'); applyTheme(); render(); });
   const own = document.getElementById('bg-own');
   if (own) own.onchange = async () => {
@@ -2347,13 +2349,15 @@ function applyTheme() {
     light = sky || t === 'light' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
   const h = document.documentElement;
   h.dataset.theme = light ? 'light' : 'dark';
-  h.classList.toggle('sky', sky);
+  const hr = new Date().getHours(), night = sky && LS.get('nightLook', 'auto') !== 'off' && (hr >= 19 || hr < 6);
+  if (night) h.dataset.theme = 'dark';
+  h.classList.toggle('sky', sky); h.classList.toggle('night', night);
   let el = document.getElementById('sky-bg');
   if (sky) {
     if (!el) { el = document.createElement('div'); el.id = 'sky-bg'; el.setAttribute('aria-hidden', 'true'); document.body.prepend(el); }
-    el.style.backgroundImage = bgPin() === 99 ? `url(${bgOwn()})` : `url(bg/${String(bgNow()).padStart(2, '0')}.jpg?v=1)`;
+    el.style.backgroundImage = bgPin() === 99 ? `url(${bgOwn()})` : night ? `url(bg/n${String(bgWeek() % 4 + 1).padStart(2, '0')}.jpg?v=1)` : `url(bg/${String(bgNow()).padStart(2, '0')}.jpg?v=1)`;
   } else if (el) el.remove();
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = sky ? '#dce8ea' : light ? '#f4f6f9' : '#0d0f12';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = night ? '#0f1c22' : sky ? '#dce8ea' : light ? '#f4f6f9' : '#0d0f12';
 }
 
 /* ======================================================================
@@ -4487,7 +4491,7 @@ function bindEduCalc() {
 function viewTools() {
   const g = (title, items) => `<section class="sec tl-sec"><div class="sec-h"><h3>${title}</h3></div><div class="shortcuts">${items.map(([t, i, l]) => `<button class="sc" data-gotab="${t}" data-q="${esc((l + ' ' + (TITLES[t] || '') + ' ' + t + ' ' + title).toLowerCase())}"><span class="sc-i" aria-hidden="true">${i}</span><span>${l}</span></button>`).join('')}</div></section>`;
   return `<input class="inp" id="tl-q" type="search" placeholder="Search tools – rent, car, fund, tax…" autocomplete="off" style="margin:0 0 12px"><p class="small muted" id="tl-none" style="display:none;margin:0 4px 12px">No tool matches.</p>` + g('Spending', [['balance', '📉', 'Bank balance ahead'], ['mplan', '🧭', 'Money plan'], ['moneyin', '💸', 'Money in'], ['subplan', '📺', 'Subscription plan'], ['subcheck', '🔍', 'Subscriptions found'], ['nospend', '🗓', 'No-spend'],   ['dupes', '👯', 'Duplicates'], ['shared', '🤝', 'Shared'], ['sort', '🗂', 'Sort UPI'], ['spends', '🏪', 'Top payees'], ['afford', '🤔', 'Afford it?']])
-    + g('Investments', [['stockwatch', '🚩', 'Stock watch'], ['specstocks', '🎲', 'Speculative stocks'], ['sipgrow', '🪜', 'SIP step-up planner'],   ['mix', '⚖️', 'Rebalance'], ['alerts', '🔔', 'Price alerts'], ['gains', '📑', 'Capital gains'], ['overlap', '🧩', 'Fund overlap'], ['divs', '💸', 'Dividends'], ['others', '🏦', 'FD / NPS / SGB'], ['tax', '🧮', 'Tax & 80C'], ['import', '📥', 'Import']])
+    + g('Investments', [['stockwatch', '🚩', 'Stock watch'], ['specstocks', '🎲', 'Speculative stocks'], ['sipgrow', '🪜', 'SIP step-up planner'],   ['mix', '⚖️', 'Rebalance'], ['alerts', '🔔', 'Price alerts'], ['gains', '📑', 'Capital gains'], ['overlap', '🧩', 'Fund overlap'], ['divs', '💸', 'Dividends'], ['others', '🏦', 'FD / NPS / SGB'], ['tax', '🧮', 'Tax & 80C'], ['gains', '🌾', 'Tax harvest'], ['import', '📥', 'Import']])
     + g('Look back', [['wallet', '👛', 'Wallet Score & life stage'], ['yearplan', '🗓️', 'Year money plan'],   ['ask', '💬', 'Ask your money'], ['whyover', '🔍', 'Why over the limit?'], ['wrapped', '🎁', 'Money Wrapped'],  ])
     + g('Safety', [ ['rentplan', '🏠', 'Rent planner'], ])
     + g('Plan ahead', [['holidays', '🏖️', 'Holidays & leave planner'], ['moneydate', '☕', 'Monthly check'],  ['paycal', '🗓', 'Bill-pay calendar'],  ['whatif', '🎚', 'What if…'], ['car', '🚗', 'Car planner'], ['homeloan', '🏠', 'Home loan'], ['fundrev', '🔎', 'Fund review'], ['dips', '📉', 'Price-drop watch']])
@@ -7712,12 +7716,39 @@ viewGoals = function () {
           <label class="f" for="gx-${esc(g.id)}">What if I add more each month? <b class="num" id="gxv-${esc(g.id)}">+${inr(x)}</b></label>
           <input type="range" id="gx-${esc(g.id)}" data-gx="${esc(g.id)}" min="0" max="${Math.max(5000, Math.ceil((c.need || 10000) * 2 / 1000) * 1000)}" step="500" value="${x}">
           <p class="small muted" id="gxr-${esc(g.id)}" style="margin:4px 0 8px">${goalWhatIf(g, x)}</p>
+          <label class="f" for="ga-${esc(g.id)}">Add money to this goal (bonus, gift…)</label>
+          <div class="row2" style="margin-bottom:10px"><input class="inp num" id="ga-${esc(g.id)}" inputmode="decimal" placeholder="₹" style="margin:0"><button class="primary" data-goal-add="${esc(g.id)}" style="margin:0">Add</button></div>
+          ${(g.adds || []).length ? `<p class="small muted" style="margin:0 0 10px">Added: ${(g.adds || []).slice(-3).map(a => `${inr(a.amount)} (${esc(fDay(pDate(a.date)).replace(/ \d{4}$/, ''))})`).join(' · ')}</p>` : ''}
           <button class="secondary" data-doc-edit="goals:${esc(g.id)}" style="margin:0">Edit goal</button>
         </details></section>`; }).join('')}
     <button class="primary" data-doc-add="goals">＋ Add a goal</button>
     ${viewEduCalc()}`;
 };
 CHARTS.goals = () => '';
+
+/* v155: night look re-checked every 10 minutes; add money to a goal; tax-loss list on Gains */
+setInterval(() => { if (!document.hidden) applyTheme(); }, 600000);
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-goal-add]'); if (!b) return;
+  const id = b.dataset.goalAdd, inp = document.getElementById('ga-' + id), v = numOf(inp && inp.value);
+  if (!(v > 0)) { toast('Type the amount'); if (inp) inp.focus(); return; }
+  const old = state.docs.goals, t = isoToday();
+  state.docs.goals = (old || []).map(g => g.id === id ? Object.assign({}, g, { saved: (Number(g.saved) || 0) + v, adds: [...(g.adds || []), { date: t, amount: v }].slice(-24) }) : g); render();
+  try { await saveDoc('goals', `Added ${inr(v)} to a goal`); toast(`Added ${inr(v)}`); } catch (err) { state.docs.goals = old; toast(err.message || 'Couldn’t reach GitHub'); render(); }
+});
+function lossList() {
+  return invHoldings().filter(h => h.units > 1e-6 && h.invested > 0).map(h => { const v = (h.value != null ? h.value : h.xlValue) || 0; return { name: h.name, loss: h.invested - v, v, pct: v / h.invested - 1 }; })
+    .filter(x => x.loss > 100).sort((a, b) => b.loss - a.loss);
+}
+
+viewGains = (orig => function () {
+  const L = lossList(); if (!L.length) return orig();
+  return orig() + `<section class="sec box noprint"><div class="sec-h"><h3>Losses you could book</h3><span class="small muted">${inr(L.reduce((a, x) => a + x.loss, 0))}</span></div>
+    ${L.map(x => `<div class="kv"><span>${esc(x.name.replace(/ Limited| Ltd\.?|\(India\)| Direct.*$/gi, ''))}<br><span class="small muted">worth ${inr(x.v)} · ${Math.round(x.pct * 100)}%</span></span><b class="num bad">−${inr(x.loss)}</b></div>`).join('')}
+    <p class="small muted" style="margin:8px 0 0">Selling before 31 March books the loss: it is set off against this year’s gains, and what’s left carries forward for 8 years if you file your return on time. Only sell what you don’t expect to recover. Check with your CA first.</p></section>`;
+})(viewGains);
+TITLES.gains = 'Gains & tax harvesting';
+SEARCH_WORDS.gains = (SEARCH_WORDS.gains || '') + ' tax harvest harvesting loss booking set off ltcg stcg';
 
 /* ======================================================================
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw

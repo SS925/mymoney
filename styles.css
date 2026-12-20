@@ -595,3 +595,37 @@ html.sky .hero svg text{fill:#0F1A1A}
 .goal-more summary::after{content:' ›'}
 .goal-more[open] summary::after{content:' ⌄'}
 .goal-more .small{line-height:1.45}
+
+/* v155: night look – darker sky, dark glass, light text */
+html.sky.night{
+  --bg:transparent; --surface:rgba(18,30,36,.62); --raised:rgba(30,44,52,.85); --line:rgba(255,255,255,.12); --hair:rgba(255,255,255,.08);
+  --text:#EAF2EF; --muted:#AFC0BC; --faint:#7F918E; --good:#5FD39A; --bad:#FF8A80; --warn:#FFB86B; --blue1:#EAF2EF; --blue2:#EAF2EF; --saffron:#EAF2EF;
+}
+html.sky.night body,html.sky.night #sky-bg{background-color:#0f1c22}
+html.sky.night .top{background:rgba(10,20,26,.45)}
+html.sky.night .icon-btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);color:#EAF2EF}
+html.sky.night #btn-settings{background:#EAF2EF;color:#0F1A1A;border-color:#EAF2EF}
+html.sky.night .box,html.sky.night .card,html.sky.night .group,html.sky.night .txcard,html.sky.night .vlist,html.sky.night .trio,html.sky.night .strip,html.sky.night .health-row,html.sky.night .glance>div,html.sky.night details.sms,html.sky.night .xl-wrap,html.sky.night .today-strip,html.sky.night .hero{
+  background:rgba(18,30,36,.6);border-color:rgba(255,255,255,.12);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+html.sky.night .hero::before{opacity:.45}
+html.sky.night .hero .meter,html.sky.night .cc-bar{background:rgba(255,255,255,.14)}
+html.sky.night .hero .meter>i,html.sky.night .meter>i,html.sky.night .brow .meter.thin>i{background:#EAF2EF}
+html.sky.night .hero svg circle:first-of-type{stroke:rgba(255,255,255,.14)}
+html.sky.night .hero svg circle+circle{stroke:#EAF2EF}
+html.sky.night .hero svg text{fill:#EAF2EF}
+html.sky.night .primary,html.sky.night .fab,html.sky.night .chip.on,html.sky.night .sn.on,html.sky.night .seg button.on,html.sky.night .pill.dark{background:#EAF2EF;color:#0F1A1A}
+html.sky.night .chip.on::before{background:#0F1A1A}
+html.sky.night .secondary,html.sky.night .more,html.sky.night .act,html.sky.night .qa-i,html.sky.night .sc-i,html.sky.night .lk-pad button,html.sky.night .pill,html.sky.night .chip,html.sky.night .sn,html.sky.night .seg{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#EAF2EF}
+html.sky.night .inp,html.sky.night .search{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#EAF2EF}
+html.sky.night .edit-btn,html.sky.night .sec-h .edit-btn{border-color:#EAF2EF;color:#EAF2EF}
+html.sky.night .banner{background:rgba(18,30,36,.8);color:#EAF2EF}
+html.sky.night .home-alert{background:rgba(255,184,107,.14);border-color:rgba(255,184,107,.25)}
+html.sky.night .home-alert.bad{background:rgba(255,138,128,.14)}
+html.sky.night .tx .ic,html.sky.night .cu-i,html.sky.night .badge{background:rgba(255,255,255,.08);color:#EAF2EF}
+html.sky.night .tabs{background:#0f1c22;border-top-color:rgba(255,255,255,.08)}
+html.sky.night .tab{color:#7F918E}
+html.sky.night .tab.active,html.sky.night .tab.active .ti{color:#EAF2EF}
+html.sky.night .toast{background:#EAF2EF;color:#0F1A1A}
+html.sky.night #lock{background:rgba(10,20,26,.6)}
+html.sky.night .lk-logo{background:#EAF2EF}
+html.sky.night .bg-pick button.on{border-color:#EAF2EF}
