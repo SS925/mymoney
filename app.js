@@ -2376,8 +2376,8 @@ function worthNow() {
     { k: 'banks', name: 'Banks', v: bankTot, sub: `${banks.filter(a => a.type === 'Bank').length} accounts`, tab: 'balance' },
     { k: 'epf', name: 'EPF', v: epfV, sub: epf.epfPassbook != null ? `EPF ${inr(epf.epfPassbook)} + EPS pension ${inr(epf.epsTotal || 0)}${epf.asOf ? ' · ' + fDay(pDate(epf.asOf)) : ''}` : '', tab: 'pfedit' },
     { k: 'ppf', name: 'PPF', v: ppfV, sub: ppf.updated ? fDay(pDate(ppf.updated)) : '', tab: 'pfedit' },
-    { k: 'mf', name: 'Mutual funds', v: sum(funds, 'value'), sub: `${funds.length} funds · invested ${inr(sum(funds, 'invested'))}`, gain: sum(funds, 'value') - sum(funds, 'invested'), tab: 'invest' },
-    { k: 'st', name: 'Stocks', v: sum(stocks, 'value'), sub: `${stocks.length} stocks · invested ${inr(sum(stocks, 'invested'))}`, gain: sum(stocks, 'value') - sum(stocks, 'invested'), tab: 'invest' },
+    { k: 'mf', name: 'Mutual funds', v: sum(funds, 'value'), sub: `${funds.length} funds · invested ${inr(sum(funds, 'invested'))}`, gain: sum(funds, 'value') - sum(funds, 'invested'), tab: 'holdings' },
+    { k: 'st', name: 'Stocks', v: sum(stocks, 'value'), sub: `${stocks.length} stocks · invested ${inr(sum(stocks, 'invested'))}`, gain: sum(stocks, 'value') - sum(stocks, 'invested'), tab: 'holdings' },
     { k: 'fd', name: 'Fixed deposits', v: fd, tab: 'others' }, { k: 'oth', name: 'Other schemes', v: other, tab: 'others' },
   ].filter(r => r.v || ['banks', 'epf', 'ppf', 'mf', 'st'].includes(r.k));
   const total = have.reduce((a, r) => a + r.v, 0);
@@ -4938,17 +4938,16 @@ function viewMore() {
         ${row('data-go="loans"', 'Loans', '')}
         ${row('data-go="cover"', 'Insurance cover check', '')}
         ${row('data-go="report"', 'Monthly report (PDF)', '')}
-        ${row('data-go="review"', 'Monthly review', '')}
-        ${row('data-go="year"', 'Year in review', '')}
+        ${row('data-go="moneydate"', 'Monthly check', '')}
+        ${row('data-go="wrapped"', 'Money Wrapped', '')}
         ${row('data-go="shared"', 'Shared expenses', '')}
         ${row('data-go="sort"', 'Sort UPI – Other', '')}
-        ${row('data-go="family"', 'Family view', isViewer() ? 'This phone is view-only' : '')}
         ${row('data-go="budget"', 'Net-pay plan', '')}
         ${lockCfg() ? row('data-locknow="1"', '🔒 Lock now', '') : ''}
         ${row('data-go="lockset"', 'Lock, look and this phone', lockCfg() ? 'Lock on' : 'Lock off – set a PIN')}
         ${row('data-go="settings"', 'Notifications and settings', pushStatus() === 'on' ? 'Notifications on' : '')}
       </div></section>
-    <section class="sec"><div class="group">${row('data-go="sheets"', 'Excel sheets', list.length ? `All ${list.length} sheets as Excel shows them${at ? `, sent ${fDay(at).replace(/ \d{4}$/, '')}` : ''}` : 'None yet – run AppLinkNow in Excel')}</div></section>`;
+`;
 }
 
 const NUMISH = /^[-−+▲▼(]?\s?₹?\s?-?[\d,]+(\.\d+)?\)?\s?(%|×|Cr|L|mo|yrs)?$/;
