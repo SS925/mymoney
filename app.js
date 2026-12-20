@@ -3075,8 +3075,8 @@ function viewLoansBody() {
         <input type="range" data-lpre="${esc(key)}" min="0" max="${Math.max(1000, Math.floor(bal / 1000) * 1000)}" step="1000" value="${p}">
         <p class="small ${p ? 'good' : 'muted'}" style="margin:4px 0 0">${p ? `Ends ${n0 - n1} month${n0 - n1 === 1 ? '' : 's'} sooner and saves about ${inr(saved)} in interest` : 'Move the slider to see the interest you’d save'}</p></details>
       </section>`; }).join('') || '<p class="small muted" style="margin:12px 4px">No active loans – nice.</p>'}
-    ${done.length ? `<section class="sec box"><div class="sec-h"><h3>Cleared</h3></div>${done.map(l => { const i = all.indexOf(l);
-      return ed && ed.i === i ? form(ed.l, i) : `<div class="kv"><span>${esc(l.name)}${l.borrowed ? `<br><span class="small muted">Borrowed ${inr(l.borrowed)}</span>` : ''}</span><span><span class="good">Closed ✓</span> <button class="edit-btn sm" data-le-edit="${i}"><svg class="eb-i" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>Edit</button></span></div>`; }).join('')}</section>` : ''}
+    ${done.length ? `<section class="sec box"><div class="sec-h"><h3>Closed loans</h3><span class="small muted">${done.length} paid off</span></div>${done.map(l => { const i = all.indexOf(l);
+      return ed && ed.i === i ? form(ed.l, i) : `<div class="kv"><span>${esc(l.name)}${l.borrowed ? `<br><span class="small muted">Borrowed ${inr(l.borrowed)}</span>` : ''}</span><span><span class="good">Closed ✓</span></span></div>`; }).join('')}</section>` : ''}
     <p class="note">EMIs left and cleared loans are saved to Excel’s Loans sheet the next time the workbook opens; new loans go under “Other loans (added in the app)”. The interest rate is only kept on this phone.</p>`;
 }
 function bindLoans() {
@@ -3085,7 +3085,7 @@ function bindLoans() {
   const all = allLoans(), $ = id => document.getElementById(id);
   const commit = async (list, msg, okMsg) => { try { await saveLoans(list, msg); state.loanEdit = null; toast(okMsg); render(); } catch (e) { toast(e.message || 'Couldn’t reach GitHub – try again'); } };
   const nb = document.querySelector('[data-le-new]'); if (nb) nb.onclick = () => { state.loanEdit = { i: 'new', l: { kind: 'app', name: '', borrowed: '', emi: '', left: '', start: isoToday() } }; render(); };
-  document.querySelectorAll('[data-le-edit]').forEach(b => b.onclick = () => { const i = Number(b.dataset.leEdit); state.loanEdit = { i, l: { ...all[i] } }; render(); });
+  document.querySelectorAll('[data-le-edit]').forEach(b => b.onclick = () => { const i = Number(b.dataset.leEdit); if (all[i] && (all[i].cleared || !(all[i].owed > 0))) return; state.loanEdit = { i, l: { ...all[i] } }; render(); });
   document.querySelectorAll('[data-le-cancel]').forEach(b => b.onclick = () => { state.loanEdit = null; render(); });
   document.querySelectorAll('[data-le-paid]').forEach(b => b.onclick = () => { const i = Number(b.dataset.lePaid), list = all.map(l => ({ ...l }));
     list[i].left = Math.max(0, (list[i].left || 0) - 1); if (!list[i].left) list[i].cleared = true;
