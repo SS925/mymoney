@@ -7583,7 +7583,7 @@ function viewHomeSimple() {
       ${lim > 0 ? `<div class="meter ${used > 1 ? 'over' : ''}" style="margin-top:16px"><i style="width:${Math.min(100, used * 100).toFixed(1)}%"></i></div>
       <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px" class="hero-s"><span class="num">${inr(spent)} of ${inr(lim)} spent</span><span>${Math.round(used * 100)}%</span></div>` : ''}
     </section>
-    <div class="pill-row"><button class="pill" data-gotab="bills">Bills</button><button class="pill" data-gotab="tx">Transactions</button><button class="pill" data-gotab="goals">Goals</button><a class="pill dark" href="receipts.html">Receipt</a></div>
+    <div class="pill-row"><button class="pill dark" data-csquick>＋ Card spend</button><button class="pill" data-gotab="bills">Bills</button><button class="pill" data-gotab="tx">Transactions</button><button class="pill" data-gotab="goals">Goals</button><a class="pill dark" href="receipts.html">Receipt</a></div>
     ${coming.length ? `<section class="sec box"><div class="sec-h"><h3>Coming up</h3><button data-gotab="paycal">See all</button></div>
       ${coming.map(e => `<div class="cu-row"><span class="cu-i" aria-hidden="true">${ICON_OF(e)}</span><span class="cu-t"><b>${esc(e.name)}</b><span>${esc(fDay(e.d).replace(/ \d{4}$/, ''))}</span></span><span class="cu-v"><b class="num">${inr(-e.amt)}</b><span class="${(e.d - dayOnly(new Date())) / DAY <= 3 ? 'warn' : 'muted'}">${dueIn(e.d)}</span></span></div>`).join('')}</section>` : ''}
     ${al.map(([c, h]) => `<div class="home-alert ${c}">${h}</div>`).join('')}
@@ -7811,6 +7811,13 @@ document.addEventListener('click', async e => {
 render = (orig => function () { const r = orig.apply(this, arguments); if (state.cfg && !state._csDone) { state._csDone = true; setTimeout(() => loadCardSpends(), 3000); } return r; })(render);
 SEARCH_WORDS.ccards = (SEARCH_WORDS.ccards || '') + ' card spend spent groceries siri';
 
+/* v157: one tap from Home to the card-spend form (amount box ready to type) */
+function openCardSpend() {
+  state.tab = 'ccards'; window.scrollTo(0, 0); render();
+  setTimeout(() => { const a = document.getElementById('cs-amt'); if (!a) return; const d = a.closest('details'); if (d) d.open = true; a.closest('section').scrollIntoView({ block: 'start' }); a.focus(); }, 60);
+}
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-csquick]')) { e.preventDefault(); openCardSpend(); } });
+
 /* ======================================================================
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw
    ====================================================================== */
@@ -7819,6 +7826,7 @@ applyTheme(); document.addEventListener('visibilitychange', () => { if (!documen
 handleShared();
 handleSharedImage();
 handleFamilyLink();
+if (location.hash === '#cardspend' && state.cfg) { history.replaceState(null, '', location.pathname); setTimeout(openCardSpend, 300); }
 if (location.hash === '#voice' && state.cfg) { history.replaceState(null, '', location.pathname); state.tab = 'add'; setTimeout(() => { if (voiceSupported()) startVoice(); }, 600); }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(v => v || navigator.storage.persist()).then(v => { state.storageSafe = !!v; }).catch(() => {});
 if (window.matchMedia) matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', applyTheme);
