@@ -580,3 +580,7 @@ html.sky .home-alert.bad{background:#FDE7E2}
 .goal-rings{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px 8px}
 .goal-rings button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:center}
 .goal-rings b{font-size:13px;line-height:1.25;margin-top:4px}.goal-rings span{font-size:12px}
+/* sky: ring charts drawn for the old dark hero */
+html.sky .hero svg circle:first-of-type{stroke:rgba(15,26,26,.12)}
+html.sky .hero svg circle+circle{stroke:#0F1A1A}
+html.sky .hero svg text{fill:#0F1A1A}
