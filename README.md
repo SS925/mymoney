@@ -37,7 +37,7 @@ Receipts made earlier in the standalone Coaching Receipt Maker on the same phone
 
 | File | Purpose |
 |---|---|
-| `index.html`, `app.js`, `styles.css` | MyMoney screens |
+| `index.html`, `app.js` (source), `app.min.js` (built by `build.sh`, loaded by the phone), `styles.css` | MyMoney screens |
 | `receipts.html` | Coaching receipts (single file; uses html2canvas + jsPDF from cdnjs for the PDF) |
 | `sw.js` | Offline support and phone notifications |
 | `manifest.webmanifest`, `icon*` | Install on the home screen, app shortcuts |
