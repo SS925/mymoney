@@ -1079,7 +1079,7 @@ function viewMoney() {
         ${isFinite(net) ? `<div class="meter ${used > 1 ? 'over' : ''}"><i style="width:${Math.min(100, used * 100).toFixed(1)}%"></i></div>
         <p class="hero-s">${used > 1 ? `${inr(spent - limit)} over your net-pay limit (${Math.round(used * 100)}%) · <button class="linkbtn" data-gotab="whyover" style="padding:0">See why</button>` : `${inr(limit - spent)} left, ${Math.round(used * 100)}% of your net-pay limit used`}</p>
         <p class="small muted" style="margin:6px 0 0">Limit = ${(() => { const d = pDate(kpis().month); return d ? MONF[new Date(d.getFullYear(), d.getMonth() - 1, 1).getMonth()] : 'last month’s'; })()} salary ${inr(net)} − savings ${inr(Number(p.savings) || 0)}.</p>${asideNote()}` : ''}</section>
-      <section class="sec"><div class="group"><button class="navrow" data-gotab="review"><span class="nt">${(() => { const d = pDate(kpis().month); return d ? MONF[d.getMonth()] : 'Monthly'; })()} review<br><span class="small muted">What went over and three things to change</span></span><span class="chev">›</span></button></div></section>
+      <section class="sec"><div class="group"><button class="navrow" data-gotab="moneydate"><span class="nt">Monthly check<br><span class="small muted">a few minutes once a month: what went over, what to fix</span></span><span class="chev">›</span></button></div></section>
       ${viewMonthEnd()}
       ${viewTrends()}
       <section class="sec"><div class="group"><button class="navrow" data-gotab="loans"><span class="nt">Loans<br><span class="small muted">${inr(n(kpis().loans_owed))} still owed · prepay what-if</span></span><span class="chev">›</span></button></div></section>
@@ -1948,7 +1948,7 @@ function viewReport() {
   const k = kpis(), d = pDate(mk + '-01'), hs = invHoldings();
   if (state.rpPdfs == null && !state.rpPdfsBusy) { state.rpPdfsBusy = true; ghList('reports').then(l => { state.rpPdfs = l.filter(f => /\.pdf$/i.test(f.name)).map(f => f.name).sort().reverse(); state.rpPdfsBusy = false; if (state.tab === 'report') render(); }).catch(() => { state.rpPdfs = []; state.rpPdfsBusy = false; }); }
   const pdfs = (state.rpPdfs || []).slice(0, 6), pdfBox = pdfs.length ? `<section class="sec box noprint"><div class="sec-h"><h3>Emailed monthly reports</h3></div>${pdfs.map(f => `<button class="linkbtn" data-rp-pdf="${esc(f)}" style="display:block;margin:4px 0">📄 ${esc(f.replace(/\.pdf$/i, ''))}</button>`).join('')}</section>` : '';
-  return pdfBox + `<div class="row2 noprint" style="margin-bottom:10px"><button class="secondary" data-gotab="review" style="margin:0">📝 Monthly review</button><button class="secondary" data-gotab="year" style="margin:0">🏆 Year in review</button></div><div class="noprint"><div class="row2">
+  return pdfBox + `<div class="row2 noprint" style="margin-bottom:10px"><button class="secondary" data-gotab="moneydate" style="margin:0">📝 Monthly check</button><button class="secondary" data-gotab="wrapped" style="margin:0">🎁 Money Wrapped</button></div><div class="noprint"><div class="row2">
         <div><label class="f" for="rp-y">Year</label><select class="inp" id="rp-y">${years.map(y => `<option ${y === yr ? 'selected' : ''}>${y}</option>`).join('')}</select></div>
         <div><label class="f" for="rp-m">Month</label><select class="inp" id="rp-m">${inYear.map(m => `<option value="${m}" ${m === mk ? 'selected' : ''}>${MONF[Number(m.slice(5)) - 1]}</option>`).join('')}</select></div></div>
       <button class="primary" id="rp-print" style="margin-top:12px">Save as PDF / print</button></div>
@@ -2373,7 +2373,7 @@ function worthNow() {
   const loans = sheetRowCells('Balances', 'Loans outstanding'), cards = sheetRowCells('Balances', 'Credit card dues');
   const epfV = Number(epf.value) || 0, ppfV = Number(ppf.balance) || 0;
   const have = [
-    { k: 'banks', name: 'Banks', v: bankTot, sub: `${banks.filter(a => a.type === 'Bank').length} accounts`, tab: 'home' },
+    { k: 'banks', name: 'Banks', v: bankTot, sub: `${banks.filter(a => a.type === 'Bank').length} accounts`, tab: 'balance' },
     { k: 'epf', name: 'EPF', v: epfV, sub: epf.epfPassbook != null ? `EPF ${inr(epf.epfPassbook)} + EPS pension ${inr(epf.epsTotal || 0)}${epf.asOf ? ' · ' + fDay(pDate(epf.asOf)) : ''}` : '', tab: 'pfedit' },
     { k: 'ppf', name: 'PPF', v: ppfV, sub: ppf.updated ? fDay(pDate(ppf.updated)) : '', tab: 'pfedit' },
     { k: 'mf', name: 'Mutual funds', v: sum(funds, 'value'), sub: `${funds.length} funds · invested ${inr(sum(funds, 'invested'))}`, gain: sum(funds, 'value') - sum(funds, 'invested'), tab: 'invest' },
@@ -3510,7 +3510,7 @@ function routineItems0() {
     { id: 'cards', t: 'Update what you owe on each credit card', auto: true, ok: !cards.length || cards.every(c => String(c.updated || '') >= ym + '-01' && c.outstanding != null), tab: 'ccards', hint: cards.length ? cards.filter(c => !(String(c.updated || '') >= ym + '-01' && c.outstanding != null)).map(c => c.name).join(', ') : '' },
     { id: 'match', t: 'Match card bill payments to cards', auto: true, ok: !cardPayments().length, tab: 'ccards' },
     (() => { const np = state.data ? newPayees().length : 0; return { id: 'sort', t: 'Sort new UPI payees', auto: true, ok: !np, tab: 'sort', hint: np ? `${np} new payee${np === 1 ? '' : 's'} to sort` : '' }; })(),
-    { id: 'review', t: `Look over ${ymLabel(last)}: spending, budget and goals`, auto: false, ok: !!done.review, tab: 'review' },
+    { id: 'review', t: `Look over ${ymLabel(last)}: spending, budget and goals`, auto: false, ok: !!done.review, tab: 'report' },
   ];
 }
 function homeRoutineCard() {
@@ -4490,10 +4490,10 @@ function viewTools() {
     + g('Investments', [['stockwatch', '🚩', 'Stock watch'], ['specstocks', '🎲', 'Speculative stocks'], ['sipgrow', '🪜', 'SIP step-up planner'],   ['mix', '⚖️', 'Rebalance'], ['alerts', '🔔', 'Price alerts'], ['gains', '📑', 'Capital gains'], ['overlap', '🧩', 'Fund overlap'], ['divs', '💸', 'Dividends'], ['others', '🏦', 'FD / NPS / SGB'], ['tax', '🧮', 'Tax & 80C'], ['import', '📥', 'Import']])
     + g('Look back', [['wallet', '👛', 'Wallet Score & life stage'], ['yearplan', '🗓️', 'Year money plan'],   ['ask', '💬', 'Ask your money'], ['whyover', '🔍', 'Why over the limit?'], ['wrapped', '🎁', 'Money Wrapped'],  ])
     + g('Safety', [ ['rentplan', '🏠', 'Rent planner'], ])
-    + g('Plan ahead', [['holidays', '🏖️', 'Holidays & leave planner'], ['moneydate', '☕', 'Money date'],  ['paycal', '🗓', 'Bill-pay calendar'],  ['whatif', '🎚', 'What if…'], ['car', '🚗', 'Car planner'], ['homeloan', '🏠', 'Home loan'], ['fundrev', '🔎', 'Fund review'], ['dips', '📉', 'Price-drop watch']])
+    + g('Plan ahead', [['holidays', '🏖️', 'Holidays & leave planner'], ['moneydate', '☕', 'Monthly check'],  ['paycal', '🗓', 'Bill-pay calendar'],  ['whatif', '🎚', 'What if…'], ['car', '🚗', 'Car planner'], ['homeloan', '🏠', 'Home loan'], ['fundrev', '🔎', 'Fund review'], ['dips', '📉', 'Price-drop watch']])
     + g('Salary', [['earned', '📊', 'Salary to date'], ['salary', '💼', 'Payslips'], ['famtx', '👨‍👩‍👧', 'Family money']])
     + g('Tax', [['yearend', '📆', 'Year-end checklist'], ['moneyin', '💸', 'Money in'], ['rent', '🧾', 'Rent receipts'], ['regime', '⚖', 'Tax regime']])
-    + g('Life', [['credit', '📈', 'Credit score'], ['lic', '🛡', 'LIC worth it?'], ['emergency', '🆘', 'Emergency info'], ['documents', '📁', 'Documents'], ['goals', '🎯', 'Goals'], ['cover', '☂️', 'Insurance'], ])
+    + g('Life', [['credit', '📈', 'Credit score'], ['lic', '🛡', 'LIC worth it?'], ['efund', '🛟', 'Emergency fund'], ['emergency', '🆘', 'Emergency contacts'], ['documents', '📁', 'Documents'], ['goals', '🎯', 'Goals'], ['cover', '☂️', 'Insurance'], ])
     + g('App', [['alertset', '🔔', 'Phone alerts'],  ['tidy', '🧹', 'Tidy rules'], ['restore', '🗄', 'Backups'], ['coverage', '📅', 'Statements'], ['check', '🩺', 'Data check'],  ['report', '📄', 'Report'], ]);
 }
 
@@ -4535,7 +4535,7 @@ function viewMoneyPlan0() {
       ${line('🔁', 'Mutual fund SIPs', sipTot, mfDone, 'from your buys this month', true)}
       ${licMonthly() ? line('🛡', 'LIC premium (counts as saving)', licMonthly(), allTx().filter(t => t.Type === 'Expenses' && String(t.Date).startsWith(ym) && isLicTx(t)).reduce((x, t) => x + Math.abs(n(t.Amount) || 0), 0), 'paid from your bank on the 7th', true) : ''}
       ${ppf ? line('🏛', 'PPF (deposit by the 5th)', ppf, ppfSt.some(x => x.st.s === 'paid') ? ppf : 0, ppfSt[0] ? esc(ppfSt[0].st.txt) : '', true) : ''}
-      ${ef ? `<div class="kv"><span>🛟 Emergency fund<br><span class="small muted">into the joint account – your wife’s money, not from your pay</span></span><span class="num">${inr(ef)}<br><button class="linkbtn" data-gotab="emergency">Plan</button></span></div>` : ''}
+      ${ef ? `<div class="kv"><span>🛟 Emergency fund<br><span class="small muted">into the joint account – your wife’s money, not from your pay</span></span><span class="num">${inr(ef)}<br><button class="linkbtn" data-gotab="efund">Plan</button></span></div>` : ''}
       <div class="kv"><span>All savings from your banks this month</span><b class="num ${s.saved >= sv ? 'good' : ''}">${inr(s.saved)} <span class="small muted">of ${inr(sv)}</span></b></div>
       ${s.stocks ? `<p class="small muted" style="margin:6px 0 0">Includes ${inr(s.stocks)} of single stocks – not part of the SIP plan.</p>` : ''}</section>
     ${asideNote(ym)}
@@ -4880,7 +4880,7 @@ function lastMonthSummary() {
 }
 function viewLastMonth() {
   const s = lastMonthSummary();
-  return `<section class="sec box"><div class="sec-h"><h3>${esc(ymLabel(s.ym))} at a glance</h3><button data-gotab="review">Review</button></div>
+  return `<section class="sec box"><div class="sec-h"><h3>${esc(ymLabel(s.ym))} at a glance</h3><button data-gotab="moneydate">Monthly check</button></div>
     ${s.rows.map(([l, v, p, good]) => { const ok = good ? v >= p : v <= p; return `<div class="kv"><span>${l}<br><span class="small muted">plan ${inr(p)}</span></span><b class="num ${ok ? 'good' : 'bad'}">${inr(v)} ${ok ? '✓' : good ? `· ${inr(p - v)} short` : `· ${inr(v - p)} over`}</b></div>`; }).join('')}</section>`;
 }
 function homeLastMonthCard() { return new Date().getDate() <= 10 ? viewLastMonth() : ''; }
@@ -6037,17 +6037,17 @@ const MD_STEPS = [
   ['report', 'Read last month', 'Open the monthly report: income, spending against the plan, what was saved.', 'report'],
   ['wallet', 'Check the Wallet Score', 'Which wallet lost points? That’s this month’s focus.', 'wallet'],
   ['moneyin', 'Move extra money', 'Bonus or class money that came in: tax share aside, emergency fund, invest. Tick it as moved.', 'moneyin'],
-  ['jars', 'Look at the jars', 'Emergency fund, car, next month, tax, sinking funds – is each one growing?', 'jars'],
+  ['jars', 'Look at your goals', 'Emergency fund, education, car, house – is each one on track?', 'goals'],
   ['caps', 'Cards and family vs limits', 'Card bills and family money against their caps – adjust a cap only if it’s really needed.', 'mplan'],
   ['cal', 'This month’s dates', 'Glance at the bill-pay calendar so nothing surprises you.', 'paycal'],
   ['change', 'Pick one change', 'One small, concrete change for this month – write it down.', null]];
 function mdState(ym) { const p = state.docs.profile || {}; return Object.assign({ done: [], note: '' }, ((p.moneyDate || {})[ym]) || {}); }
 function homeMoneyDateCard() { const d = new Date(); if (d.getDate() > 7) return ''; const ym = ymKey(d), s2 = mdState(ym); if (s2.done.length >= MD_STEPS.length) return '';
-  return `<button class="strip" data-gotab="moneydate"><span class="strip-i">☕</span><span class="strip-t"><span>Monthly money date – 10 minutes</span><b class="num">${s2.done.length} of ${MD_STEPS.length} done</b></span><span class="chev">›</span></button>`; }
+  return `<button class="strip" data-gotab="moneydate"><span class="strip-i">☕</span><span class="strip-t"><span>Monthly check – 10 minutes</span><b class="num">${s2.done.length} of ${MD_STEPS.length} done</b></span><span class="chev">›</span></button>`; }
 function viewMoneyDate() {
   const ym = ymKey(new Date()), s2 = mdState(ym), i = Math.min(MD_STEPS.length - 1, state.mdStep != null ? state.mdStep : Math.max(0, MD_STEPS.findIndex(x => !s2.done.includes(x[0])))), st = MD_STEPS[i];
   const prevNote = (() => { const d = new Date(); return mdState(ymKey(new Date(d.getFullYear(), d.getMonth() - 1, 1))).note; })();
-  return `<section class="hero"><p class="hero-k" style="margin-top:0">Money date · ${MONF[new Date().getMonth()]}</p><h2 class="hero-v num">${s2.done.length} / ${MD_STEPS.length}</h2>
+  return `<section class="hero"><p class="hero-k" style="margin-top:0">Monthly check · ${MONF[new Date().getMonth()]}</p><h2 class="hero-v num">${s2.done.length} / ${MD_STEPS.length}</h2>
       <div class="meter thin"><i style="width:${(s2.done.length / MD_STEPS.length * 100).toFixed(0)}%"></i></div>${prevNote ? `<p class="hero-s" style="margin:6px 0 0">Last month’s change: “${esc(prevNote)}”</p>` : ''}</section>
     <section class="card"><p class="small muted" style="margin:0">Step ${i + 1} of ${MD_STEPS.length}</p><h2 style="margin:4px 0 6px">${esc(st[1])}</h2><p style="margin:0 0 10px">${esc(st[2])}</p>
       ${st[3] ? `<button class="secondary" data-gotab="${st[3]}">Open ${esc(TITLES[st[3]] || st[1])}</button>` : `<textarea class="inp" id="md-note" rows="3" placeholder="e.g. Move Swiggy to the HSBC card; no Amazon until the 20th">${esc(s2.note)}</textarea>`}
@@ -7096,7 +7096,7 @@ function viewIncome() {
     <section class="sec box"><div class="sec-h"><h3>By month</h3></div>${cBars(M6.map(m => MON[Number(m.slice(5)) - 1]), [['Salary', sal, 'var(--blue1)'], ['Side income', sd, 'var(--good)'], ['Bonus', bn, 'var(--warn)']])}
       <p class="small muted" style="margin:6px 0 0">Salary is ${S ? Math.round(S.W.m.stability.v * 100) : '–'}% of what comes in. Bonus and side income are kept out of the monthly budget – they go to savings first.</p></section>
     <section class="sec"><div class="group">${row('salary', 'Salary', 'payslips, take-home, PF')}${row('moneyin', 'Money in', 'every credit, and what to keep for tax / save')}${row('earned', 'Salary to date', 'earned and saved since you started')}
-      ${row('coaching', 'Coaching earnings', 'class money')}${row('extrapat', 'Bonus & class pattern', 'when extra money usually comes')}${row('hike', 'Hike splitter', 'split a raise before it’s spent')}${row('nosalary', 'If salary stops', 'how long your money lasts')}</div></section>`;
+      ${row('coaching', 'Coaching earnings', 'class money')}</div></section>`;
 }
 
 /* LIC premium counts as saving (owner's choice): monthly premium, and the savings rate with LIC added */
@@ -7188,7 +7188,7 @@ function viewSipGrow() {
       <div class="kv"><span>You put in (same SIP)</span><span class="num">${lakh(flat.inv)}</span></div></section>
     <section class="sec box"><div class="sec-h"><h3>Your SIP each April</h3></div>
       ${up.sips.slice(0, 6).map((m, i) => `<div class="kv"><span>${i ? 'From April ' + (apr + i - 1) : 'Now'}</span><span class="num">${inr(Math.round(m / 100) * 100)} / month${i ? ` <span class="small muted">(+${inr(Math.round((m - up.sips[i - 1]) / 100) * 100)})</span>` : ''}</span></div>`).join('')}
-      <p class="small muted" style="margin:6px 0 0">You’ll get a reminder on 5 April each year. Keep the raise to about half of your salary hike – the Hike splitter works it out.</p></section>
+      <p class="small muted" style="margin:6px 0 0">You’ll get a reminder on 5 April each year. Keep the raise to about half of your salary hike.</p></section>
     <section class="sec box"><div class="sec-h"><h3>Change</h3></div>
       <div class="row2"><div><label class="f" for="sg-amt">SIP now (₹ a month)</label><input class="inp num" id="sg-amt" inputmode="numeric" value="${o.amt}"></div><div><label class="f" for="sg-step">Raise every April (%)</label><input class="inp num" id="sg-step" inputmode="decimal" value="${o.step}"></div></div>
       <div class="row2"><div><label class="f" for="sg-years">Years</label><input class="inp num" id="sg-years" inputmode="numeric" value="${o.years}"></div><div><label class="f" for="sg-ret">Return a year (%)</label><input class="inp num" id="sg-ret" inputmode="decimal" value="${o.ret}"></div></div>
@@ -7573,8 +7573,8 @@ function viewHomeSimple() {
       ${lim > 0 ? `<div class="meter ${used > 1 ? 'over' : ''}" style="margin-top:16px"><i style="width:${Math.min(100, used * 100).toFixed(1)}%"></i></div>
       <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px" class="hero-s"><span class="num">${inr(spent)} of ${inr(lim)} spent</span><span>${Math.round(used * 100)}%</span></div>` : ''}
     </section>
-    <div class="pill-row"><button class="pill" data-gotab="bills">Bills</button><button class="pill" data-gotab="tx">Transactions</button><button class="pill" data-gotab="worth">Goals</button><a class="pill dark" href="receipts.html">Receipt</a></div>
-    ${coming.length ? `<section class="sec box"><div class="sec-h"><h3>Coming up</h3><button data-gotab="balance">See all</button></div>
+    <div class="pill-row"><button class="pill" data-gotab="bills">Bills</button><button class="pill" data-gotab="tx">Transactions</button><button class="pill" data-gotab="goals">Goals</button><a class="pill dark" href="receipts.html">Receipt</a></div>
+    ${coming.length ? `<section class="sec box"><div class="sec-h"><h3>Coming up</h3><button data-gotab="paycal">See all</button></div>
       ${coming.map(e => `<div class="cu-row"><span class="cu-i" aria-hidden="true">${ICON_OF(e)}</span><span class="cu-t"><b>${esc(e.name)}</b><span>${esc(fDay(e.d).replace(/ \d{4}$/, ''))}</span></span><span class="cu-v"><b class="num">${inr(-e.amt)}</b><span class="${(e.d - dayOnly(new Date())) / DAY <= 3 ? 'warn' : 'muted'}">${dueIn(e.d)}</span></span></div>`).join('')}</section>` : ''}
     ${al.map(([c, h]) => `<div class="home-alert ${c}">${h}</div>`).join('')}
     <button class="strip" data-gotab="worth"><span class="strip-i">₹</span><span class="strip-t"><span>Net worth</span><b class="num">${inr(worthNow().net)}</b></span><span class="strip-a">Plan ›</span></button>
