@@ -1727,7 +1727,8 @@ function statuses(kind) { state._used = new Set(); return [...(state.docs[kind] 
 
 const DOC_FIELDS = {
   sips: [['name', 'Fund name', 'text', 'e.g. Parag Parikh Flexi Cap'], ['amount', 'Amount each month (₹)', 'num'], ['day', 'Day of the month it runs', 'num', '1–28'],
-    ['keyword', 'Text in the bank details', 'text', 'e.g. GROWW, ICCL or YESB00709 – leave empty to match by amount'], ['account', 'Paid from', 'acct']],
+    ['keyword', 'Text in the bank details', 'text', 'e.g. GROWW, ICCL or YESB00709 – leave empty to match by amount'], ['account', 'Paid from', 'acct'],
+    ['stepPct', 'Step-up (% each time) – leave empty for none', 'num', 'e.g. 15'], ['stepEvery', 'Months between step-ups', 'num', '6 or 12'], ['stepNext', 'Next step-up month', 'month'], ['stepMax', 'Stop raising at (₹ a month)', 'num', 'e.g. 25000']],
   bills: [['name', 'Name', 'text', 'e.g. Rent, Netflix, LIC, HDFC credit card'], ['amount', 'Amount (₹) – leave empty if it changes, like a card bill', 'num'], ['every', 'How often', 'sel', ['Monthly', 'Yearly']],
     ['day', 'Due day of the month', 'num', '1–31'], ['month', 'Due month (yearly bills)', 'selm'], ['keyword', 'Text in the bank details', 'text', 'e.g. NETFLIX, LIC, CRED, rent payee name'], ['account', 'Paid from', 'acct']],
   goals: [['name', 'Goal', 'text', 'e.g. Emergency fund, Car, Trip'], ['target', 'Target amount (₹)', 'num'], ['date', 'Target date', 'month'],
@@ -1797,7 +1798,7 @@ function viewSips() {
   return `${viewLowBalance()}<section class="hero"><p class="hero-k" style="margin-top:0">SIPs each month</p><h2 class="hero-v num">${inr(tot)}</h2>
       <p class="hero-s" style="margin:0">${list.length ? `${paid} of ${list.length} paid this month` : 'Add your SIPs to track them'}${bankEnd() ? `. Bank data up to ${fDay(bankEnd())}` : ''}</p></section>
     <section class="sec box"><div class="sec-h"><h3>Your SIPs</h3><button data-doc-add="sips">＋ Add</button></div>
-      ${list.length ? list.map(({ it, st }) => `<button class="kv rowbtn" data-doc-edit="sips:${esc(it.id)}"><span>${esc(it.name)}<br><span class="small ${st.cls}">${esc(st.txt)}</span></span><span class="num">${inr(it.amount)}<br><span class="small muted">on the ${ord(it.day)}</span></span></button>`).join('')
+      ${list.length ? list.map(({ it, st }) => `<button class="kv rowbtn" data-doc-edit="sips:${esc(it.id)}"><span>${esc(it.name)}<br><span class="small ${st.cls}">${esc(st.txt)}</span>${it.stepPct ? `<br><span class="small muted">↗ ${esc(sipStepNote(it))}</span>` : ''}</span><span class="num">${inr(it.amount)}<br><span class="small muted">on the ${ord(it.day)}</span></span></button>`).join('')
         : '<p class="small muted">Nothing yet. Tap ＋ Add for each SIP – you get a reminder the day before, and a warning if it doesn’t show up in your bank data.</p>'}
     </section>${state.sipPlanEdit ? '' : viewStepUp()}${viewSipPlan()}<p class="note">Paid / missed is checked against your bank transactions: same amount, in the month, with the text you gave. Reminders need notifications turned on (More → Notifications).</p>`;
 }
@@ -1823,7 +1824,14 @@ function goalCalc(g, extra) {
   const [y, m] = String(g.date || '').split('-').map(Number), now = new Date();
   const months = Math.max(0, (y - now.getFullYear()) * 12 + (m - 1 - now.getMonth()));
   const [fy_, fm_] = String(g.from || '').split('-').map(Number), wait = fy_ ? Math.max(0, (fy_ - now.getFullYear()) * 12 + (fm_ - 1 - now.getMonth())) : 0;   // months before the monthly amount starts
-  const fv = (n) => { const k = Math.max(0, n - wait); return r ? saved * Math.pow(1 + r, n) + pm * (Math.pow(1 + r, k) - 1) / r : saved + pm * k; };
+  let fv = (n) => { const k = Math.max(0, n - wait); return r ? saved * Math.pow(1 + r, n) + pm * (Math.pow(1 + r, k) - 1) / r : saved + pm * k; };
+  const steps = goalStepSips(g);
+  if (steps.length && !extra) {                        // linked SIPs that step up: add them month by month
+    const ser = [saved]; let bal = saved; const now0 = new Date();
+    for (let k = 1; k <= 600; k++) { const d = new Date(now0.getFullYear(), now0.getMonth() + k, 1), ym = ymKey(d);
+      bal = bal * (1 + r) + (k > wait ? steps.reduce((a, x) => a + sipAmtAt(x, ym), 0) : 0); ser.push(bal); }
+    fv = n => ser[Math.max(0, Math.min(600, n))];
+  }
   const atDate = fv(months);
   const mk = Math.max(0, months - wait), need = mk > 0 ? (r ? Math.max(0, (target - saved * Math.pow(1 + r, months)) * r / (Math.pow(1 + r, mk) - 1)) : Math.max(0, (target - saved) / mk)) : Math.max(0, target - saved);
   let reach = null;                                    // months until the target at this pace
@@ -8065,6 +8073,24 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   viewMore = function () { return `<section class="sec box"><div class="sec-h"><h3>Go to</h3></div>
       ${[['tools', '🧰', 'All tools', 'every screen, with search'], ['income', '💼', 'Income', 'salary, bonuses, classes'], ['holidays', '🌴', 'Holidays & leave', 'reminders 60 days before'], ['lockset', '🔒', 'Lock & look', 'PIN, Face ID, background']].map(([t, i, l, s]) => `<button class="navrow" data-gotab="${t}"><span aria-hidden="true">${i}</span><span class="nt">${l}<br><span class="small muted">${s}</span></span><span class="chev">›</span></button>`).join('')}
       <a class="navrow" href="receipts.html"><span aria-hidden="true">🧾</span><span class="nt">Coaching receipts<br><span class="small muted">make and share a receipt</span></span><span class="chev">›</span></a></section>` + oldMore(); }; }
+
+
+/* SIP step-ups (sips.json: stepPct, stepEvery months, stepNext YYYY-MM, stepMax) – the daily job raises 'amount' on each step month */
+function sipAmtAt(x, ym) {
+  let a = Number(x.amount) || 0; const p = Number(x.stepPct) || 0, ev = Number(x.stepEvery) || 12, cap = Number(x.stepMax) || Infinity;
+  if (!p || !/^\d{4}-\d{2}$/.test(x.stepNext || '')) return a;
+  let [y, m] = x.stepNext.split('-').map(Number);
+  while (`${y}-${String(m).padStart(2, '0')}` <= ym && a < cap) { a = Math.min(cap, Math.round(a * (1 + p / 100) / 100) * 100); m += ev; while (m > 12) { m -= 12; y++; } }
+  return a;
+}
+function goalStepSips(g) {
+  const links = (g.links || []).map(String); if (!links.length) return [];
+  return (state.docs.sips || []).filter(x => x && x.stepPct && (links.includes(x.fund) || links.some(l => x.name && l.startsWith(x.name))));
+}
+function sipStepNote(x) {
+  if (!x || !x.stepPct || !x.stepNext) return ''; const [y, m] = x.stepNext.split('-').map(Number);
+  return `+${x.stepPct}% every ${Number(x.stepEvery) === 6 ? '6 months' : 'year'} · next ${MON[m - 1]} ${y} → ${inr(sipAmtAt(x, x.stepNext))}${Number(x.amount) >= (Number(x.stepMax) || Infinity) ? ' (at its limit)' : ''}`;
+}
 
 /* ======================================================================
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw
