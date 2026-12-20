@@ -456,7 +456,7 @@ function render() {
       document.getElementById('rqv-invest').textContent = inr(t.x.invest);
       document.getElementById('rt-card').innerHTML = retireCard(t.x, t.b);
       { const rp = document.getElementById('rt-path'); if (rp) rp.innerHTML = retirePathChart(t.x, t.b); }
-      const base = { ...retireInputs().x, ...(retirePending() && state.retireSaved ? state.retireSaved.values : {}) };
+      const base = { ...retireInputs().x, invest: Math.round(sipTotalNow()) || retireInputs().x.invest, ...(state.retireSaved && state.retireSaved.values ? state.retireSaved.values : {}) };
       document.getElementById('rq-save').hidden = t.x.retire === base.retire;
     });
     const qs = document.getElementById('rq-save');
@@ -464,7 +464,7 @@ function render() {
       qs.disabled = true; qs.textContent = 'Saving…';
       const t = state.retireTry, v = {}; RETIRE_FIELDS.filter(f => f.row).forEach(f => { v[f.k] = t.x[f.k]; });
       const saved = { id: 'r' + Date.now().toString(36), values: v, savedAt: new Date().toISOString() };
-      try { await GH.putJson('settings/retirement.json', saved, 'Retirement plan from the app'); state.retireSaved = saved; LS.set('retireSaved', saved); toast('Saved. Excel updates Goal Planner next time it opens'); }
+      try { await GH.putJson('settings/retirement.json', saved, 'Retirement plan from the app'); state.retireSaved = saved; LS.set('retireSaved', saved); toast('Retirement plan saved in the app'); }
       catch (err) { toast(err.message || 'Couldn’t reach GitHub – try again'); }
       render();
     };
@@ -1015,7 +1015,7 @@ function viewRetireEdit() {
   </section>
   <section class="card" id="rp-res">${retireResults(e.x, e.b)}</section>
   <div id="rp-path">${retirePathChart(e.x, e.b)}</div>
-  <button class="primary" id="rp-save">Save to Excel</button>
+  <button class="primary" id="rp-save">Save plan</button>
   <button class="secondary" id="rp-reset">Reset to Excel’s values</button>
   <button class="secondary" id="rp-cancel">Cancel</button>
   <p class="note">Excel writes these into Goal Planner the next time the workbook opens, or when you run AppLinkNow, then recalculates the whole plan. Your monthly investing isn’t saved; Excel works it out from your SIPs.</p>`;
@@ -1051,7 +1051,7 @@ function bindRetireEdit() {
     try {
       await GH.putJson('settings/retirement.json', saved, 'Retirement plan from the app');
       state.retireSaved = saved; LS.set('retireSaved', saved); state.retireTry = { x: { ...e.x }, b: e.b }; state.retireEdit = null;
-      toast('Saved. Excel updates Goal Planner next time it opens'); render(); window.scrollTo(0, 0);
+      toast('Retirement plan saved in the app'); render(); window.scrollTo(0, 0);
     } catch (err) { btn.disabled = false; btn.textContent = 'Save to Excel'; toast(err.message || 'Couldn’t reach GitHub – try again'); }
   };
 }
@@ -1061,39 +1061,25 @@ function viewFuture0() {
   const ageR = n(k.retire_age) || 60;
   const pick = rows.filter((r, i) => i === 0 || n(r.Age) % 5 === 0 || n(r.Age) === ageR);
   const ea = n(k.earliest_retire_age);
-  const ri = retireInputs(), base = { ...ri.x, ...(retirePending() && state.retireSaved ? state.retireSaved.values : {}) };
+  const ri = retireInputs(), base = { ...ri.x, invest: Math.round(sipTotalNow()) || ri.x.invest, ...(state.retireSaved && state.retireSaved.values ? state.retireSaved.values : {}) };
   const tx = state.retireTry || (state.retireTry = { x: { ...base }, b: ri.b });
   const changed = tx.x.retire !== base.retire;
   const ep = sheetRowRaw('Savings Schemes', 'EPF'), pp = sheetRowRaw('Savings Schemes', 'PPF'), fd = sheetRowRaw('Savings Schemes', 'Fixed deposits');
   const today = [ep && ['Employees’ Provident Fund (EPF)', num(ep[2])], pp && ['Public Provident Fund (PPF)', num(pp[2])], fd && num(fd[2]) > 0 && ['Fixed deposits', num(fd[2])]].filter(Boolean);
   return `<section class="hero" id="rt-card">${retireCard(tx.x, tx.b)}</section>
   <div id="rt-path">${retirePathChart(tx.x, tx.b)}</div>
-  ${retirePending() ? `<p class="banner" style="margin:14px 0 0">Your new plan is saved. Excel applies it next time the workbook opens; the Excel figures below update after that.</p>` : ''}
   <section class="sec box"><div class="sec-h"><h3>Adjust your plan</h3><button id="rp-edit">More settings</button></div>
     <div class="rf"><div class="row"><label for="rq-retire">Retirement age</label><b class="num" id="rqv-retire">${tx.x.retire} years</b></div>
       <input type="range" id="rq-retire" data-q="retire" min="35" max="75" step="1" value="${tx.x.retire}"></div>
     <div class="rf" style="border-bottom:none"><div class="row"><label for="rq-invest">Monthly investment</label><b class="num" id="rqv-invest">${inr(tx.x.invest)}</b></div>
       <input type="range" id="rq-invest" data-q="invest" min="0" max="300000" step="1000" value="${tx.x.invest}"></div>
     <p class="small muted" style="margin:0">Assumes ${pct(tx.x.rb)} return before retirement, ${pct(tx.x.step)} more invested each year, ${pct(tx.x.inf)} inflation.</p>
-    <button class="primary" id="rq-save" ${changed ? '' : 'hidden'}>Save retirement age to Excel</button>
+    <button class="primary" id="rq-save" ${changed ? '' : 'hidden'}>Save plan</button>
   </section>
   ${today.length ? `<section class="sec box"><div class="sec-h"><h3>Retirement savings today</h3><span class="small muted">${inr(today.reduce((s, t) => s + t[1], 0))}</span></div>
     ${today.map(t => `<div class="kv"><span>${t[0]}</span><span class="num">${inr(t[1])}</span></div>`).join('')}</section>` : ''}
-  <section class="sec"><div class="sec-h"><h3>From your Excel plan</h3></div>
-    <div class="figs"><div class="fig"><span>Net worth at ${ageR}</span><b class="num">${cr(k.nw_at_60)}</b><em>${cr(k.nw_at_60_today)} in today’s money</em></div>
-    <div class="fig"><span>Status</span><b style="font-size:16px">${esc(String(k.retire_status || '').replace(/^[^A-Za-z]+/, ''))}</b></div></div></section>
-  <section class="sec"><div class="sec-h"><h3>Retirement checks</h3></div>
-    <div class="kv"><span>Earliest retirement</span><span>${isFinite(ea) ? 'Age ' + ea : esc(k.earliest_retire_age)} <span class="small ${tone(k.earliest_retire_status)}">${esc(k.earliest_retire_status)}</span></span></div>
-    <div class="kv"><span>Money lasts until</span><span>${esc(k.money_lasts)} <span class="small ${tone(k.money_lasts_status)}">${esc(k.money_lasts_status)}</span></span></div>
-    <div class="kv"><span>Corpus needed at ${ageR}</span><span class="num">${cr(k.corpus_needed)}</span></div>
-    <div class="kv"><span>Investing per month</span><span class="num">${inr(k.invest_actual_month)} <span class="muted small">actual, SIPs ${inr(sipTotalNow())}</span></span></div></section>
-  <section class="sec"><div class="sec-h"><h3>At your actual SIP pace</h3></div>
-    <div class="row"><span style="font-size:24px;font-weight:700" class="num">${cr(k.actual_pace_60)}</span><span class="small ${tone(k.actual_pace_status)}">${esc(k.actual_pace_status)}</span></div>
-    <p class="small ${tone(k.actual_pace_note)}" style="margin:8px 0 0">${esc(k.actual_pace_note)}</p></section>
-  <section class="sec"><details><summary class="small" style="cursor:pointer"><b>Excel’s year-by-year plan to ${ageR}</b> (table)</summary>
-    <table class="proj" style="margin-top:10px"><tr><th>Year</th><th>Age</th><th>Net worth</th><th>Today’s ₹</th></tr>
-    ${pick.map(r => `<tr><td>${r.Year}</td><td>${r.Age}</td><td class="num">${cr(r.NetWorth)}</td><td class="num">${cr(r.NetWorthToday)}</td></tr>`).join('')}</table>
-    <p class="small muted" style="margin:10px 0 0">From NW Projection in Excel (car and house plans included). It’s the blue dashed line in the chart at the top; it changes only after you save and Excel recalculates.</p></details></section>
+
+
 `;
 }
 
@@ -1842,7 +1828,7 @@ function monthsLabel(k) { if (k == null) return 'never at this pace'; const d = 
 function viewGoals() {
   if (state.docEdit) return viewDocForm('goals');
   const gs = state.docs.goals || [], extra = state.goalExtra || {}, xg = excelGoalTargets(), xn = excelGoalNotes();
-  const xlBlock = xg.length ? `<section class="sec box"><div class="sec-h"><h3>Your targets</h3><span class="small">from Excel · Goals</span></div>
+  const xlBlock = false && xg.length ? `<section class="sec box"><div class="sec-h"><h3>Your targets</h3><span class="small">from Excel · Goals</span></div>
       ${xg.map(g => `<div class="brow"><div class="row"><span>${esc(g.name)}</span><span class="num small"><b>${esc(g.now)}</b> of ${esc(g.target)}</span></div><div class="meter thin ${g.pct >= 1 ? 'inc' : ''}"><i style="width:${(g.pct * 100).toFixed(1)}%"></i></div></div>`).join('')}
       ${xn.map(([a, b]) => `<p class="small muted" style="margin:8px 0 0">${esc(a)}: <b>${esc(b || '')}</b></p>`).join('')}
       <button class="linkbtn" data-sheet-open="Goals">Change targets in the sheet</button></section>` : '';
@@ -6396,7 +6382,7 @@ function viewRetireAge() {
     <div class="kv"><span>If SIPs never go up<br><span class="small muted">same amount every year</span></span><b class="num ${(() => { const z = retireAgeCalc(0, true); return z.age && z.age <= (x.retire || 60) ? 'good' : 'bad'; })()}">${yr(retireAgeCalc(0, true))}</b></div>
     <div class="kv"><span>With ₹5,000 more SIP a month</span><b class="num">${yr(b)}${a.age && b.age && a.age - b.age > 0 ? ` <span class="small good">${a.age - b.age} yr earlier</span>` : ''}</b></div>
     <div class="kv"><span>With ₹10,000 more SIP a month</span><b class="num">${yr(c)}${a.age && c.age && a.age - c.age > 0 ? ` <span class="small good">${a.age - c.age} yr earlier</span>` : ''}</b></div>
-    <p class="small muted" style="margin:8px 0 0">Counts funds, stocks, PPF and EPF today, plus your SIPs (+${Math.round((x.step || 0) * 100)}% a year), PPF and EPF each month – not the emergency fund or bonus money. At ${Math.round(x.rb * 100)}% before and ${Math.round(x.ra * 100)}% after retiring, ${Math.round(x.inf * 100)}% inflation. Change these in “Change plan” above. Excel’s plan above also takes out the car and house money, so it shows a later age – the yearly SIP increase is what makes the difference.</p></section>`;
+    <p class="small muted" style="margin:8px 0 0">Counts funds, stocks, PPF and EPF today, plus your SIPs (+${Math.round((x.step || 0) * 100)}% a year), PPF and EPF each month – not the emergency fund or bonus money. At ${Math.round(x.rb * 100)}% before and ${Math.round(x.ra * 100)}% after retiring, ${Math.round(x.inf * 100)}% inflation. Change these in “Change plan” above.</p></section>`;
 }
 
 /* ======================================================================
@@ -8112,19 +8098,8 @@ goalPaceTag = (orig => function (g) {
   return t + orig(g);
 })(goalPaceTag);
 
-/* Home-screen widget: a small summary (left to spend, limit, next payments) saved to app/widget.json when it changes; a daily task copies it to the widget */
-async function pushWidgetSummary() {
-  try {
-    if (!state.data || !state.cfg || !state.cfg.token || isViewer()) return;
-    const S = safeToday(), B = balanceRun(), t = dayOnly(new Date());
-    const bills = B ? B.ev.filter(e => e.amt < 0 && e.d >= t).sort((a, b) => a.d - b.d).slice(0, 6).map(e => ({ name: String(e.name).slice(0, 28), amt: Math.round(-e.amt), date: ymdOf(e.d) })) : [];
-    const body = { left: S ? Math.round(S.left) : null, limit: S ? Math.round(S.lim) : null, spent: S ? Math.round(S.spent) : null, end: S ? ymdOf(S.end) : null, bills, dataAt: (state.data.pushedAt || '').slice(0, 10) };
-    const sig = JSON.stringify(body); if (LS.get('wsum', '') === sig) return;
-    await GH.putJson('app/widget.json', Object.assign({ at: new Date().toISOString().slice(0, 19) + 'Z' }, body), 'Widget summary');
-    LS.set('wsum', sig);
-  } catch (e) { /* the widget can wait for the next open */ }
-}
-render = (orig => function () { const r = orig.apply(this, arguments); if (state.data && !state._wsDone) { state._wsDone = true; setTimeout(pushWidgetSummary, 4000); } return r; })(render);
+
+function appGoalsOut() { return (state.docs.goals || []).filter(g => Number(g.target) > 0 && /^\d{4}/.test(g.date || '') && !/retire/i.test(g.name || '')).map(g => ({ year: Number(String(g.date).slice(0, 4)), cost: Number(g.target), short: String(g.name).split(/[(–-]/)[0].trim() })); }
 
 /* ======================================================================
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw
@@ -8153,7 +8128,7 @@ const numOf = v => Number(String(v).replace(/[,₹\s]/g, '')) || 0;
 function retirePathChart(x, b) {
   const r = retirePlan(x, b), w = worthNow(), hv = k => (w.have.find(q => q.k === k) || {}).v || 0;
   let pot = hv('mf') + hv('st'), epf = b.epfToday || 0; const ages = [], have = [], need = [], yr0 = new Date().getFullYear(), useG = state.rtGoals !== false;
-  const goals = useG ? excelGoals() : [], out = {}; state.rtShort = 0; goals.forEach(g => { out[g.year] = (out[g.year] || 0) + g.cost; });
+  const goals = useG ? appGoalsOut() : [], out = {}; state.rtShort = 0; goals.forEach(g => { out[g.year] = (out[g.year] || 0) + g.cost; });
   for (let a = x.age, y = 0; a <= x.until; a++, y++) {
     if (out[yr0 + y]) { const take = Math.min(out[yr0 + y], Math.max(0, pot)); pot -= take; if (out[yr0 + y] > take) state.rtShort = (state.rtShort || 0) + out[yr0 + y] - take; }   // goals paid from this money (what it can't cover needs a loan / other savings)
     ages.push(String(a)); have.push(Math.max(0, pot + epf));
@@ -8163,7 +8138,7 @@ function retirePathChart(x, b) {
   const atR = have[Math.max(0, x.retire - x.age)], ok = atR >= r.corpus, lastsTo = (() => { const i = have.findIndex((v, k) => k > x.retire - x.age && v <= 0); return i < 0 ? x.until : x.age + i; })();
   const proj = {}; tbl('AppProjection').forEach(q => { const a = n(q.Age); if (isFinite(a)) proj[a] = n(q.NetWorth); });
   const ex = ages.map(a => proj[Number(a)] != null && isFinite(proj[Number(a)]) ? proj[Number(a)] : null), hasEx = ex.some(v => v != null);
-  const line = cLine([['Your money (this screen)', have, ok ? 'var(--good)' : 'var(--warn)'], ['Needed at ' + x.retire, ages.map((a, i) => i <= x.retire - x.age ? r.corpus : null), '#9aa7b8', true]].concat(hasEx ? [['Excel plan – net worth incl. house', ex, '#4b7fbf', true]] : []), ages);
+  const line = cLine([['Your money (this screen)', have, ok ? 'var(--good)' : 'var(--warn)'], ['Needed at ' + x.retire, ages.map((a, i) => i <= x.retire - x.age ? r.corpus : null), '#9aa7b8', true]], ages);
   const gl = goals.length ? `<label class="tick" style="font-size:12px"><input type="checkbox" id="rt-goals" ${useG ? 'checked' : ''}> Pay goals from this money: ${goals.map(g => `${esc(g.short)} ${cr(g.cost)} (${g.year})`).join(' · ')}</label>` : (state.rtGoals === false ? '<label class="tick" style="font-size:12px"><input type="checkbox" id="rt-goals"> Pay goals (car, house, baby, education) from this money</label>' : '');
   return cbox('Your path with these settings', line + gl, `At ${x.retire}: ${cr(atR)} against ${cr(r.corpus)} needed – ${ok ? `<span class="good">enough</span>` : `<span class="bad">short by ${cr(r.corpus - atR)}</span>`}. ${lastsTo < x.until ? `<span class="bad">Money runs out around age ${lastsTo}.</span>` : `Lasts until ${x.until}.`}${state.rtShort > 0 ? ` <span class="warn">Goals need ${cr(state.rtShort)} more than this money has at the time (a loan or other savings).</span>` : ''} Moves as you slide.`);
 }
