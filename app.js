@@ -7979,6 +7979,94 @@ const _memo = new Map();
 { const r0 = window.render; window.render = function (...a) { _memo.clear(); if (['report', 'year', 'divs'].includes(state.tab) || (state.tab === 'tx' && state.tx && String(state.tx.q || '').trim().length >= 3)) archEnsure(); try { return r0.apply(this, a); } finally { _memo.clear(); } }; }
 
 /* ======================================================================
+   v136: 5 tabs (Home · Spend · Invest · Plan · More), a simpler Home, thin lines instead of donuts, goal rings on Plan
+   ====================================================================== */
+MAIN_TABS.splice(0, MAIN_TABS.length, 'home', 'money', 'invest', 'worth', 'more');
+Object.assign(TITLES, { money: 'Spend', invest: 'Invest', worth: 'Plan', more: 'More' });
+Object.keys(NAV_OF).forEach(k => { if (NAV_OF[k] === 'home' && k !== 'home') NAV_OF[k] = 'more'; if (NAV_OF[k] === 'income') NAV_OF[k] = 'money'; });
+Object.assign(NAV_OF, { income: 'money', salary: 'money', more: 'more', homeedit: 'home' });
+SUBNAV.money = [['money', 'This month'], ['tx', 'Transactions'], ['bills', 'Bills'], ['ccards', 'Cards'], ['income', 'Income'], ['mplan', 'Money plan'], ['budget', 'Limits']];
+SUBNAV.invest = [['invest', 'Overview'], ['holdings', 'Holdings'], ['sips', 'SIPs'], ['trade', 'Buy / sell'], ['pfedit', 'PF / PPF'], ['gains', 'Gains'], ['tax', 'Tax']];
+SUBNAV.worth = [['worth', 'Net worth'], ['goals', 'Goals'], ['future', 'Retirement'], ['cover', 'Insurance'], ['emergency', 'Emergency info']];
+delete SUBNAV.income;
+subnav = function () {           // the screen you're on always shows as the black chip, even if it lives under All tools
+  const g = groupOf(state.tab), list = (SUBNAV[g] || []).slice(); if (!list.length) return '';
+  if (!list.some(([t]) => t === state.tab) && TITLES[state.tab]) list.push([state.tab, TITLES[state.tab]]);
+  return `<div class="subnav" role="tablist">${list.filter(([t]) => !isViewer() || viewerMay(t)).map(([t, l]) => `<button class="sn ${state.tab === t ? 'on' : ''}" data-gotab="${t}" role="tab" aria-selected="${state.tab === t}">${l}</button>`).join('')}</div>`;
+};
+// donuts → a total and thin bars (easier to read than slices)
+cDonut = function (items, center, sub) {
+  items = items.filter(x => x[1] > 0); const T = items.reduce((a, x) => a + x[1], 0); if (!T) return '';
+  return `<div style="display:flex;align-items:baseline;gap:8px;margin:-2px 0 6px"><b class="num" style="font-size:26px;font-weight:500">${esc(center || kfmt(T))}</b><span class="small muted">${esc(sub || '')}</span></div>
+    ${items.map((x, k) => `<div style="margin:9px 0 0"><div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><span style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(x[0])}</span><span class="num"><b>${kfmt(x[1])}</b> <span class="muted small">${Math.round(x[1] / T * 100)}%</span></span></div>
+      <div style="height:4px;border-radius:2px;background:var(--hair);margin-top:5px"><i style="display:block;height:4px;border-radius:2px;width:${(x[1] / T * 100).toFixed(1)}%;background:${x[2] && !/^#5b6676$/i.test(x[2]) ? x[2] : 'var(--text)'};opacity:${k === 0 ? 1 : .75}"></i></div></div>`).join('')}`;
+};
+function spendRace(ym) {         // running total of spending day by day, this month against last month
+  const [y, m] = ym.split('-').map(Number), prev = ymKey(new Date(y, m - 2, 1)), days = new Date(y, m, 0).getDate(), today = new Date();
+  const isNow = ym === ymKey(today), upto = isNow ? today.getDate() : days;
+  const run = (k, n2) => { const per = Array(32).fill(0); allTx().forEach(t => { if (t.Type === 'Expenses' && String(t.Date).startsWith(k)) per[Number(String(t.Date).slice(8, 10))] += Math.abs(n(t.Amount) || 0); });
+    const out = []; let a = 0; for (let d = 1; d <= days; d++) { a += per[d] || 0; out.push(d <= n2 ? a : null); } return out; };
+  const cur = run(ym, upto), last = run(prev, days), nowV = cur[upto - 1] || 0, lastV = last[upto - 1] || 0;
+  const diff = lastV ? (nowV - lastV) / lastV : 0;
+  return cbox(`Money out, ${mLab(ym)}`, `<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><b class="num" style="font-size:30px;font-weight:500">${inr(nowV)}</b>
+      ${lastV ? `<span class="small ${diff > 0.05 ? 'bad' : 'good'}" style="font-weight:600">${diff >= 0 ? '▲' : '▼'} ${Math.abs(Math.round(diff * 100))}%</span><span class="small muted">vs ${mLab(prev)} by day ${upto}</span>` : ''}</div>
+    ${cLine([[mLab(ym), cur, 'var(--text)'], [mLab(prev), last, 'var(--faint)', true]], Array.from({ length: days }, (_, i) => `${i + 1} ${mLab(ym)}`))}`);
+}
+CHARTS.money = () => { if (!state.data) return ''; const ym = budgetYm(), cur = topN(expBy(ym), 6), unu = unusualCats(ym);
+  return spendRace(ym) + cbox('Where it went', cDonut(cur.map(x => unu[x[0]] ? [`${x[0]} ⚠ ${unu[x[0]].label}`, x[1]] : x), kfmt(cur.reduce((a, x) => a + x[1], 0)), 'spent so far')); };
+// goal rings at the top of Plan
+function goalRings() {
+  if (!state.data) return ''; const rings = [];
+  try { const P = efPlanGet(), base = num(P.base) || 0; if (base) { const need = efMonths() * base, have = efHaveNow(); rings.push(['Emergency fund', have / need, kfmt(need), have >= need ? 'done' : `${kfmt(have)} so far`, 'emergency']); } } catch (e) {}
+  (state.docs.goals || []).filter(g => Number(g.target) > 0).forEach(g => { const c = goalCalc(g); rings.push([String(g.name).split(/[(–]/)[0].trim(), c.pct, kfmt(Number(g.target)), c.atDate >= g.target ? 'on track' : 'behind', 'goals']); });
+  if (!rings.length) return '';
+  return `<section class="sec box"><div class="sec-h"><h3>Your goals</h3><button data-gotab="goals">All ›</button></div>
+    <div class="goal-rings">${rings.map(([nm, p, tgt, st, tab]) => `<button data-gotab="${tab}">${cRing(p, Math.round(Math.min(1, p) * 100) + '%', tgt, p >= 1 || st === 'on track' || st === 'done' ? 'var(--good)' : 'var(--text)', 84)}<b>${esc(nm)}</b><span class="${st === 'behind' ? 'warn' : 'muted'}">${esc(st)}</span></button>`).join('')}</div></section>`;
+}
+{ const oldW = CHARTS.worth; CHARTS.worth = () => goalRings() + (oldW ? oldW() : ''); }
+// the simpler Home: safe to spend, next 3 payments, at most 2 alerts, net worth
+function homeComing() {
+  const B = balanceRun(), t = dayOnly(new Date()); if (!B) return [];
+  return B.ev.filter(e => e.amt < 0 && e.d >= t).sort((a, b) => a.d - b.d).slice(0, 3);
+}
+function homeAlerts2() {
+  const out = [];
+  const d = tokenDays(); if (d != null && d <= 14) out.push(['bad', `<b>GitHub token ${d < 0 ? 'has expired' : `expires in ${d} day${d === 1 ? '' : 's'}`}.</b> Make a new one and paste it in ⚙︎.`]);
+  tbl('AppAlerts').map(x => String(x.Alert || '')).filter(x => /^⚠/.test(x)).forEach(x => out.push(['warn', esc(x.replace(/^[⚠ℹ]\s*/, ''))]));
+  return out.slice(0, 2);
+}
+const ICON_OF = e => /card/i.test(e.name) ? '💳' : /rent|house|home/i.test(e.name) ? '🏠' : /sip|fund|ppf|rd\b/i.test(e.name) || e.kind === 'save' ? '📈' : /emi|loan/i.test(e.name) ? '🏦' : '🧾';
+function viewHomeSimple() {
+  const S = safeToday(), net = netPay(), lim = S ? S.lim : spendLimit(net, activePlan()), spent = S ? S.spent : budgetSpent(), used = lim > 0 ? spent / lim : 0;
+  const coming = homeComing(), al = homeAlerts2(), td = (() => { try { return portfolioToday(); } catch (e) { return null; } })();
+  const dueIn = d => { const k = Math.round((d - dayOnly(new Date())) / DAY); return k <= 0 ? 'Today' : k === 1 ? 'Tomorrow' : `In ${k} days`; };
+  return homeSearchBox() + `<section class="hero">
+      <p class="hero-k" style="margin-top:0">Safe to spend today</p>
+      <h2 class="hero-v num">${S ? (S.left <= 0 ? '₹0' : inr(S.perDay)) : '–'}</h2>
+      <p class="hero-s" style="margin:-6px 0 0">${S ? (S.left <= 0 ? 'Over this month’s limit – essentials only until salary' : `a day for ${S.daysLeft} day${S.daysLeft === 1 ? '' : 's'}, after rent, SIPs and card bills still to come`) : 'Set your monthly limits to see this'}</p>
+      ${lim > 0 ? `<div class="meter ${used > 1 ? 'over' : ''}" style="margin-top:16px"><i style="width:${Math.min(100, used * 100).toFixed(1)}%"></i></div>
+      <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px" class="hero-s"><span class="num">${inr(spent)} of ${inr(lim)} spent</span><span>${Math.round(used * 100)}%</span></div>` : ''}
+    </section>
+    <div class="pill-row"><button class="pill" data-gotab="bills">Bills</button><button class="pill" data-gotab="tx">Transactions</button><button class="pill" data-gotab="worth">Goals</button><a class="pill dark" href="receipts.html">Receipt</a></div>
+    ${coming.length ? `<section class="sec box"><div class="sec-h"><h3>Coming up</h3><button data-gotab="balance">See all</button></div>
+      ${coming.map(e => `<div class="cu-row"><span class="cu-i" aria-hidden="true">${ICON_OF(e)}</span><span class="cu-t"><b>${esc(e.name)}</b><span>${esc(fDay(e.d).replace(/ \d{4}$/, ''))}</span></span><span class="cu-v"><b class="num">${inr(-e.amt)}</b><span class="${(e.d - dayOnly(new Date())) / DAY <= 3 ? 'warn' : 'muted'}">${dueIn(e.d)}</span></span></div>`).join('')}</section>` : ''}
+    ${al.map(([c, h]) => `<div class="home-alert ${c}">${h}</div>`).join('')}
+    <button class="strip" data-gotab="worth"><span class="strip-i">₹</span><span class="strip-t"><span>Net worth</span><b class="num">${inr(worthNow().net)}</b></span><span class="strip-a">Plan ›</span></button>
+    ${td ? `<button class="strip" data-gotab="invest"><span class="strip-i">${td.d >= 0 ? '▲' : '▼'}</span><span class="strip-t"><span>Stocks & funds today</span><b class="num ${td.d >= 0 ? 'good' : 'bad'}">${td.d >= 0 ? '+' : '−'}${inr(Math.abs(td.d))} · ${pctTxt(td.pct, 2)}</b></span><span class="strip-a">Invest ›</span></button>` : ''}
+    <button class="secondary" data-homefull style="margin:16px 0">Show the full overview</button>`;
+}
+{ const oldHome = viewHome;
+  viewHome = function () { return state.homeFull ? `<button class="secondary" data-homefull style="margin:12px 0">‹ Back to the simple Home</button>` + oldHome() : viewHomeSimple(); }; }
+homeWalletGrid = (orig => function () { return state.homeFull ? orig() : ''; })(homeWalletGrid);
+staleBanner = (orig => function () { return state.tab === 'home' && !state.homeFull ? '' : orig(); })(staleBanner);
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-homefull]'); if (b) { state.homeFull = !state.homeFull; window.scrollTo(0, 0); render(); } });
+// More: the things that used to be bottom tabs
+{ const oldMore = viewMore;
+  viewMore = function () { return `<section class="sec box"><div class="sec-h"><h3>Go to</h3></div>
+      ${[['tools', '🧰', 'All tools', 'every screen, with search'], ['income', '💼', 'Income', 'salary, bonuses, classes'], ['holidays', '🌴', 'Holidays & leave', 'reminders 60 days before'], ['lockset', '🔒', 'Lock & look', 'PIN, Face ID, background']].map(([t, i, l, s]) => `<button class="navrow" data-gotab="${t}"><span aria-hidden="true">${i}</span><span class="nt">${l}<br><span class="small muted">${s}</span></span><span class="chev">›</span></button>`).join('')}
+      <a class="navrow" href="receipts.html"><span aria-hidden="true">🧾</span><span class="nt">Coaching receipts<br><span class="small muted">make and share a receipt</span></span><span class="chev">›</span></a></section>` + oldMore(); }; }
+
+/* ======================================================================
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw
    ====================================================================== */
 { const h = location.hash.slice(1); if (h && h !== 'sheet' && (TITLES[h] || h === 'more') && state.cfg) state.tab = h; }
