@@ -371,7 +371,7 @@ function render() {
   if (isViewer() && !viewerMay(state.tab)) state.tab = famAllowed()[0] || 'home';
   document.body.dataset.tab = state.tab;
   const views = { home: viewHomeSimple, specstocks: viewSpecStocks, sipgrow: viewSipGrow, holidays: viewHolidays, income: viewIncome, wallet: viewWallet, yearplan: viewYearPlan,  stockwatch: viewStockWatch,    ask: viewAsk, balance: viewBalance, whyover: viewWhyOver, alertset: viewAlertSet,  moneydate: viewMoneyDate,   wrapped: viewWrapped,  rentplan: viewRentPlan,  paycal: viewPayCal, dips: viewDips,  homeloan: viewHomeLoan, car: viewCar, whatif: viewWhatIf, fundrev: viewFundRev,  famtx: viewFamTx, earned: viewEarned, credit: viewCredit, yearend: viewYearEnd, moneyin: viewMoneyIn, mplan: viewMoneyPlan, subplan: () => viewDocKind('subplan'),  tidy: viewTidy, lic: viewLic, subcheck: viewSubsAll, newpay: viewSort, spends: viewSpends, afford: viewAfford, rent: viewRent,  worth: viewWorth, salary: viewSalary, money: viewMoney, invest: viewInvest, tx: viewTx, add: viewAdd, budget: viewBudget, future: viewFuture, more: viewMore,  trade: viewTrade, pfedit: viewPfEdit, sips: viewSips, bills: viewBills, goals: viewGoals, tax: viewTax, report: viewReport, coaching: viewCoaching, import: viewImport, lockset: viewLockSettings, recat: viewRecat, loans: viewLoans, cover: viewCover,  sort: viewSort, shared: viewShared,    subs: viewSubsAll, nospend: viewNoSpend,   dupes: viewDupes, check: viewCheck,  gains: viewGains, overlap: viewOverlap, divs: viewDivs, restore: viewRestore, ccards: viewCards, holdings: viewHoldings, pcode: viewPcode, coverage: viewCoverage,
-    mix: viewMix, alerts: () => viewLongTerm() + viewDocKind('alerts'), others: () => viewInvestFds() + viewDocKind('others'), regime: viewRegime, emergency: viewEmergency, efund: () => viewEfMerged(worthNow()), documents: () => viewDocKind('documents'),  tools: viewTools,  };
+    mix: viewMix, alerts: () => viewLongTerm() + viewDocKind('alerts'), others: () => viewInvestFds() + viewDocKind('others'), regime: viewRegime, emergency: viewEmergency, efund: () => viewEfMerged(worthNow()), yr2026: () => viewYearReview(), documents: () => viewDocKind('documents'),  tools: viewTools,  };
   v.innerHTML = (state.searchOpen ? homeSearchBox() : '') + helpPanel() + (state.tab === 'home' ? staleBanner() : '') + subnav() + chartBlock(state.tab) + (state.tab === 'home' && !isViewer() ? (() => { try { return homeWalletGrid(); } catch (e) { return ''; } })() : '') + views[state.tab]();
   { const hb = document.getElementById('btn-help'); if (hb) { hb.hidden = !HELP[state.tab]; hb.classList.toggle('on', !!state.helpOpen); } }
   if (state.tab === 'more' || state.tab === 'sheet' || state.tab === 'sheets') bindSheets();
@@ -7583,7 +7583,7 @@ function viewHomeSimple() {
       ${lim > 0 ? `<div class="meter ${used > 1 ? 'over' : ''}" style="margin-top:16px"><i style="width:${Math.min(100, used * 100).toFixed(1)}%"></i></div>
       <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px" class="hero-s"><span class="num">${inr(spent)} of ${inr(lim)} spent</span><span>${Math.round(used * 100)}%</span></div>` : ''}
     </section>
-    <div class="pill-row"><button class="pill" data-gotab="bills">Bills</button><button class="pill" data-gotab="tx">Transactions</button><button class="pill" data-gotab="goals">Goals</button><a class="pill dark" href="receipts.html">Receipt</a></div>
+    <div class="pill-row"><button class="pill dark" data-csquick>＋ Card spend</button><button class="pill" data-gotab="bills">Bills</button><button class="pill" data-gotab="tx">Transactions</button><button class="pill" data-gotab="goals">Goals</button><a class="pill dark" href="receipts.html">Receipt</a></div>
     ${coming.length ? `<section class="sec box"><div class="sec-h"><h3>Coming up</h3><button data-gotab="paycal">See all</button></div>
       ${coming.map(e => `<div class="cu-row"><span class="cu-i" aria-hidden="true">${ICON_OF(e)}</span><span class="cu-t"><b>${esc(e.name)}</b><span>${esc(fDay(e.d).replace(/ \d{4}$/, ''))}</span></span><span class="cu-v"><b class="num">${inr(-e.amt)}</b><span class="${(e.d - dayOnly(new Date())) / DAY <= 3 ? 'warn' : 'muted'}">${dueIn(e.d)}</span></span></div>`).join('')}</section>` : ''}
     ${al.map(([c, h]) => `<div class="home-alert ${c}">${h}</div>`).join('')}
@@ -7773,14 +7773,15 @@ function cardSpendsIn(ym) {
 }
 function cardKey(nm) { const v = String(nm || '').toLowerCase().replace(/\s+/g, ' ').trim(), c = v && (state.docs.ccards || []).find(c => { const n = c.name.toLowerCase(); return n === v || n.includes(v) || v.includes(n); }); return c ? c.name : (nm || 'Card'); }
 function cardSpendCard() {
-  const ym = ymKey(new Date()), L = cardSpendsIn(ym), cards = (state.docs.ccards || []).map(c => c.name), byCard = {}, byCat = {};
+  const ym = ymKey(new Date()), L = cardSpendsIn(ym).map(x => ({ ...x, category: csNorm(x.category) })), cards = (state.docs.ccards || []).map(c => c.name), byCard = {}, byCat = {};
   L.forEach(x => { const k = cardKey(x.card); byCard[k] = (byCard[k] || 0) + Number(x.amount); byCat[x.category || 'Other'] = (byCat[x.category || 'Other'] || 0) + Number(x.amount); });
   const tot = L.reduce((a, x) => a + Number(x.amount), 0), f = state.csForm || {};
   return `<section class="sec box"><div class="sec-h"><h3>Spent on cards · ${MON[new Date().getMonth()]}</h3><span class="small num"><b>${inr(tot)}</b></span></div>
     ${cards.map(nm => { const c = (state.docs.ccards || []).find(x => x.name === nm), v = byCard[nm] || 0, b = Number(c && c.budget) || 0;
-      return `<div class="brow"><div class="row"><span>${esc(nm)}</span><span class="num small"><b>${inr(v)}</b>${b ? ` of ${inr(b)}` : ''}</span></div>${b ? `<div class="meter thin ${v > b ? 'over' : ''}"><i style="width:${Math.min(100, v / b * 100).toFixed(1)}%"></i></div>` : ''}</div>`; }).join('')}
+      return `<div class="brow"><div class="row"><span>${esc(nm)}</span><span class="num small"><b>${inr(v)}</b>${b ? ` of ${inr(b)}` : ''}</span></div>${b ? `<div class="meter thin ${v > b ? 'over' : ''}"><i style="width:${Math.min(100, v / b * 100).toFixed(1)}%"></i></div>` : ''}${c ? billCheckLine(c) : ''}</div>`; }).join('')}
     ${Object.keys(byCat).length ? `<p class="small" style="margin:10px 0 0">${Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(k)} <b class="num">${inr(v)}</b>`).join(' · ')}</p>` : '<p class="small muted" style="margin:8px 0 0">Nothing yet this month. Say “Hey Siri, Card spend” or add one below.</p>'}
     ${L.length ? `<div style="margin-top:8px">${L.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 6).map(x => `<div class="kv"><span>${esc(x.category || 'Other')}${x.note ? ' · ' + esc(String(x.note).slice(0, 30)) : ''}<br><span class="small muted">${esc(cardKey(x.card))} · ${esc(fDay(pDate(x.date)).replace(/ \d{4}$/, ''))}</span></span><span><b class="num">${inr(x.amount)}</b> <button class="linkbtn" data-csdel="${esc(x.name)}" aria-label="Delete this card spend">✕</button></span></div>`).join('')}</div>` : ''}
+    ${csLimitsBox()}
     <details class="goal-more"><summary>Add a card spend</summary>
       <div class="row2"><div><label class="f" for="cs-amt">Amount (₹)</label><input class="inp num" id="cs-amt" inputmode="decimal" value="${esc(f.amt || '')}"></div>
         <div><label class="f" for="cs-card">Card</label><select class="inp" id="cs-card">${cards.map(n => `<option ${f.card === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div></div>
@@ -7811,6 +7812,126 @@ document.addEventListener('click', async e => {
 render = (orig => function () { const r = orig.apply(this, arguments); if (state.cfg && !state._csDone) { state._csDone = true; setTimeout(() => loadCardSpends(), 3000); } return r; })(render);
 SEARCH_WORDS.ccards = (SEARCH_WORDS.ccards || '') + ' card spend spent groceries siri';
 
+/* v157: one tap from Home to the card-spend form (amount box ready to type) */
+function openCardSpend() {
+  state.tab = 'ccards'; window.scrollTo(0, 0); render();
+  setTimeout(() => { const a = document.getElementById('cs-amt'); if (!a) return; const d = a.closest('details'); if (d) d.open = true; a.closest('section').scrollIntoView({ block: 'start' }); a.focus(); }, 60);
+}
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-csquick]')) { e.preventDefault(); openCardSpend(); } });
+
+/* v158: card spends – tidy categories, bill check per card, category limits; 2026 in review; 2027 limits from 2026; backup download */
+function csNorm(c) { const v = String(c || '').trim(); return CS_CATS.find(x => x.toLowerCase() === v.toLowerCase()) || (v ? v[0].toUpperCase() + v.slice(1) : 'Other'); }
+function csAll() { if (!state.cardSpends) cardSpendsIn('0000'); return (state.cardSpends || []).map(x => ({ ...x, category: csNorm(x.category), card: cardKey(x.card) })); }
+cardSpendsIn = (orig => ym => orig(ym).map(x => ({ ...x, category: csNorm(x.category) })))(cardSpendsIn);
+const ymdL = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function cardCycle(c) {                       // the statement period the card's current bill covers
+  const due = /^\d{4}-\d{2}-\d{2}$/.test(c.dueDate || '') ? new Date(c.dueDate + 'T00:00:00') : null, S = Number(c.stmt) || 0; if (!due || !S) return null;
+  const dd = Number(c.dueDay) || due.getDate(); let st = new Date(due.getFullYear(), due.getMonth(), S); if (S >= dd) st = new Date(due.getFullYear(), due.getMonth() - 1, S);
+  const from = new Date(st.getFullYear(), st.getMonth() - 1, S + 1); return { from: ymdL(from), to: ymdL(st), stmt: st };
+}
+function billCheckLine(c) {
+  const cy = cardCycle(c), bill = Number(c.outstanding) || 0; if (!cy || !(bill > 0)) return '';
+  const logged = csAll().filter(x => x.card === c.name && x.date >= cy.from && x.date <= cy.to).reduce((a, x) => a + Number(x.amount), 0), gap = bill - logged, future = cy.stmt > new Date();
+  const msg = !logged ? 'nothing logged for this bill yet' : Math.abs(gap) < 1 ? 'all of it logged ✓' : gap > 0 ? `<b class="bad">${inr(gap)} not logged</b>` : `logged ${inr(-gap)} more than the bill`;
+  return `<p class="small muted" style="margin:4px 0 0">${future ? 'Bill so far' : 'Bill'} ${inr(bill)} (${esc(fDay(pDate(cy.from)).replace(/ \d{4}$/, ''))} – ${esc(fDay(cy.stmt).replace(/ \d{4}$/, ''))}) · logged ${inr(logged)} · ${msg}</p>`;
+}
+function csLimitsBox() {
+  const L = (state.docs.profile || {}).csLimits || {}, ym = ymKey(new Date()), by = {}; cardSpendsIn(ym).forEach(x => { by[x.category] = (by[x.category] || 0) + Number(x.amount); });
+  const set = Object.entries(L).filter(([, v]) => Number(v) > 0);
+  return `<div style="margin-top:10px">${set.length ? set.map(([c, l]) => { const v = by[c] || 0, r = v / l;
+      return `<div class="brow"><div class="row"><span>${esc(c)}</span><span class="num small"><b>${inr(v)}</b> of ${inr(l)}${r >= 1 ? ' <span class="bad">over</span>' : r >= 0.8 ? ' <span class="warn">80%+</span>' : ''}</span></div><div class="meter thin ${r > 1 ? 'over' : ''}"><i style="width:${Math.min(100, r * 100).toFixed(1)}%"></i></div></div>`; }).join('') : ''}
+    <details class="goal-more"><summary>${set.length ? 'Change category limits' : 'Set limits per category'}</summary>
+      <p class="small muted" style="margin:4px 0 8px">A month’s limit for card spends in each category. You get an alert at 80% and when it’s crossed. Leave 0 for no limit.</p>
+      ${CS_CATS.map(c => `<div class="pe-row"><label for="csl-${esc(c)}">${esc(c)}</label><input class="inp num csl" data-cat="${esc(c)}" id="csl-${esc(c)}" inputmode="numeric" value="${Number(L[c]) || 0}"></div>`).join('')}
+      <button class="primary" id="csl-save">Save limits</button></details></div>`;
+}
+document.addEventListener('click', async e => {
+  const t = e.target; if (!t || t.id !== 'csl-save') return;
+  const L = {}; document.querySelectorAll('.csl').forEach(i => { const v = Math.round(numOf(i.value) || 0); if (v > 0) L[i.dataset.cat] = v; });
+  const old = state.docs.profile; state.docs.profile = { ...(old || {}), csLimits: L }; t.disabled = true;
+  try { await saveDoc('profile', 'Card category limits'); toast('Limits saved'); } catch (err) { state.docs.profile = old; toast(err.message || 'Couldn’t reach GitHub'); } render();
+});
+// after saving a card spend: warn right away if that category is near or over its limit
+document.addEventListener('click', e => { if (!e.target || e.target.id !== 'cs-save') return; const cat = (document.getElementById('cs-cat') || {}).value, amt = numOf((document.getElementById('cs-amt') || {}).value) || 0;
+  setTimeout(() => { const l = Number(((state.docs.profile || {}).csLimits || {})[cat]) || 0; if (!l) return; const v = cardSpendsIn(ymKey(new Date())).filter(x => x.category === cat).reduce((a, x) => a + Number(x.amount), 0);
+    if (v >= l) toast(`${cat} on cards: ${inr(v)} – over your ${inr(l)} limit`); else if (v >= 0.8 * l) toast(`${cat} on cards: ${inr(v)} of ${inr(l)}`); }, 2500); }, true);
+
+/* 2026 in review – the calendar year */
+function calYearData(y) {
+  const k = t => String(t.Date).slice(0, 7), a = t => Math.abs(n(t.Amount) || 0), tx = allTx().filter(t => k(t).startsWith(String(y)));
+  const exp = tx.filter(t => t.Type === 'Expenses'), sum = l => l.reduce((x, t) => x + a(t), 0);
+  const salary = sum(tx.filter(t => t.Type === 'Income' && /Employment|Salary/i.test(t.Category || ''))), spent = sum(exp);
+  const saved = sum(tx.filter(t => t.Type === 'Savings' && /Investments/i.test(t.Category || ''))) + sum(exp.filter(t => /LIC OF INDIA|NACH\/LIC/i.test(t.Details || '')));
+  const byM = {}; exp.forEach(t => { byM[k(t)] = (byM[k(t)] || 0) + a(t); }); const months = Object.entries(byM).sort((p, q) => p[1] - q[1]);
+  const cats = {}; exp.forEach(t => { cats[t.Category || 'Other'] = (cats[t.Category || 'Other'] || 0) + a(t); });
+  const nw = ((state.history && state.history.nw) || []).filter(p => p && p.d).sort((p, q) => String(p.d).localeCompare(String(q.d)));
+  const nwS = nw.filter(p => p.d < `${y}-01-01`).pop() || nw.find(p => String(p.d).startsWith(String(y))), nwE = nw.filter(p => p.d <= `${y}-12-31`).pop();
+  const cs = csAll().filter(x => String(x.date).startsWith(String(y))), csBy = {}; cs.forEach(x => { csBy[x.category] = (csBy[x.category] || 0) + Number(x.amount); });
+  const lastM = tx.reduce((m, t) => k(t) > m ? k(t) : m, '');
+  return { y, salary, spent, saved, months, cats: Object.entries(cats).sort((p, q) => q[1] - p[1]).slice(0, 5), nwS, nwE, cs: cs.reduce((x, e) => x + Number(e.amount), 0), csTop: Object.entries(csBy).sort((p, q) => q[1] - p[1]).slice(0, 3), lastM, n: tx.length };
+}
+function viewYearReview() {
+  const y = state.ryYear || 2026, w = calYearData(y), mName = k => k ? `${MONF[Number(k.slice(5)) - 1]}` : '–', nwD = w.nwS && w.nwE ? w.nwE.v - w.nwS.v : null;
+  if (!w.n) return '<div class="empty">No transactions for this year yet.</div>';
+  return `<section class="hero"><p class="hero-k" style="margin-top:0">Your ${y} in money</p><h2 class="hero-v num">${inr(w.saved)}</h2><p class="hero-s" style="margin:-6px 0 0">saved & invested${w.salary ? ` · ${Math.round(w.saved / w.salary * 100)}% of salary` : ''}</p></section>
+    ${w.lastM && w.lastM < `${y}-12` ? `<div class="home-alert info">Bank data so far runs to ${mName(w.lastM)} ${y}. ${MONF[11]} fills in once Excel sends it (open the workbook and run AppLinkNow).</div>` : ''}
+    <section class="sec box">
+      <div class="kv"><span>💼 Salary</span><b class="num">${inr(w.salary)}</b></div>
+      <div class="kv"><span>💸 Spent</span><b class="num">${inr(w.spent)}</b></div>
+      <div class="kv"><span>📈 Saved & invested <span class="small muted">(incl. LIC)</span></span><b class="num good">${inr(w.saved)}</b></div>
+      ${nwD != null ? `<div class="kv"><span>🏦 Net worth<br><span class="small muted num">${inr(w.nwS.v)} → ${inr(w.nwE.v)}</span></span><b class="num ${nwD >= 0 ? 'good' : 'bad'}">${nwD >= 0 ? '+' : '−'}${inr(Math.abs(nwD))}</b></div>` : ''}
+      <div class="kv"><span>😌 Lightest month</span><span class="num">${mName(w.months[0] && w.months[0][0])} · ${inr(w.months[0] && w.months[0][1])}</span></div>
+      <div class="kv"><span>🔥 Heaviest month</span><span class="num">${mName(w.months.length && w.months[w.months.length - 1][0])} · ${inr(w.months.length && w.months[w.months.length - 1][1])}</span></div>
+      <div class="kv"><span>📅 Average month</span><span class="num">${inr(w.months.length ? w.spent / w.months.length : 0)}</span></div></section>
+    <section class="sec box"><div class="sec-h"><h3>Where it went</h3></div>${w.cats.map(([c, v]) => `<div class="kv"><span>${esc(c)}</span><b class="num">${inr(v)}</b></div>`).join('')}</section>
+    ${w.cs ? `<section class="sec box"><div class="sec-h"><h3>On cards (logged)</h3><b class="num">${inr(w.cs)}</b></div>${w.csTop.map(([c, v]) => `<div class="kv"><span>${esc(c)}</span><span class="num">${inr(v)}</span></div>`).join('')}</section>` : ''}
+    <section class="sec box"><div class="sec-h"><h3>For ${y + 1}</h3></div>
+      <p class="small" style="margin:0 0 8px">Start next year’s monthly limits from what ${y} really cost, then adjust.</p>
+      <button class="primary" data-gotab="budget" data-ry-plan="1">Set ${y + 1} limits from ${y}</button></section>`;
+}
+TITLES.yr2026 = '2026 in review'; NAV_OF.yr2026 = 'home';
+viewWrapped = (orig => function () { return `<div class="pill-row noprint"><button class="pill dark" data-gotab="yr2026">2026 in review (Jan–Dec)</button></div>` + orig(); })(viewWrapped);
+
+/* 2027 limits from 2026 averages (in the plan editor) */
+function avgByCat(y) {
+  const tx = allTx().filter(t => t.Type === 'Expenses' && String(t.Date).startsWith(String(y))), months = new Set(tx.map(t => String(t.Date).slice(0, 7))).size || 1, by = {};
+  tx.forEach(t => { by[t.Category || 'Other'] = (by[t.Category || 'Other'] || 0) + Math.abs(n(t.Amount) || 0); });
+  return Object.fromEntries(Object.entries(by).map(([c, v]) => [c, Math.round(v / months / 100) * 100]));
+}
+viewPlanEdit = (orig => function () {
+  const h = orig(); return h.replace('<button class="secondary" id="pe-reset">', `<button class="secondary" id="pe-avg">Use 2026 monthly averages</button><button class="secondary" id="pe-reset">`);
+})(viewPlanEdit);
+document.addEventListener('click', e => {
+  if (e.target && e.target.closest && e.target.closest('[data-ry-plan]')) { setTimeout(() => { const p = activePlan(); state.planEdit = { savings: p.savings || 0, limits: { ...p.limits } }; state.budgetMode = 'plan'; render(); window.scrollTo(0, 0); }, 50); }
+  if (!e.target || e.target.id !== 'pe-avg' || !state.planEdit) return;
+  const avg = avgByCat(2026), ed = state.planEdit, cats = budgetCats(), avail = netPay() - (Number(ed.savings) || 0);
+  cats.forEach(c => { if (avg[c] != null && !FIXED.has(c)) ed.limits[c] = avg[c]; });
+  let tot = planTotal(ed); if (tot > avail && avail > 0) { const flex = cats.filter(c => !FIXED.has(c)), fx = tot - flex.reduce((a, c) => a + (Number(ed.limits[c]) || 0), 0), f = Math.max(0, (avail - fx)) / Math.max(1, tot - fx); flex.forEach(c => { ed.limits[c] = Math.floor((Number(ed.limits[c]) || 0) * f / 100) * 100; }); }
+  render(); window.scrollTo(0, 0); toast(tot > avail ? 'Filled from 2026 – scaled down to fit your net pay' : 'Filled from your 2026 monthly averages – adjust, then Save plan');
+});
+
+/* Backup download: every app list, card spends and settings in one file, to this phone */
+async function backupDownload(btn) {
+  btn.disabled = true; btn.textContent = 'Collecting…';
+  try {
+    const out = { app: 'MyMoney', made: new Date().toISOString(), files: {} };
+    for (const dir of ['app', 'settings', 'cardspends', 'trades', 'inbox']) {
+      const r = await GH.call('GET', dir); if (r.status === 404) continue; if (!r.ok) throw httpError(r.status);
+      const list = (await r.json()).filter(f => f.type === 'file' && /\.json$/.test(f.name));
+      for (const f of list) { try { out.files[`${dir}/${f.name}`] = await GH.getEntry(`${dir}/${f.name}`); } catch (err) { /* skip */ } }
+    }
+    for (const f of ['plan.json', 'history.json']) { try { out.files[f] = await GH.getEntry(f); } catch (err) { /* none */ } }
+    const blob = new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `MyMoney-backup-${isoToday()}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    toast(`Backup ready – ${Object.keys(out.files).length} files`);
+  } catch (err) { toast(err.message || 'Couldn’t reach GitHub'); }
+  btn.disabled = false; btn.textContent = 'Download a copy to this phone';
+}
+viewRestore = (orig => function () { return orig().replace('</button></section>', `</button><button class="secondary" id="bk-dl" style="margin-top:8px">Download a copy to this phone</button><p class="small muted" style="margin:6px 0 0">One file with all your lists, cards, card spends, trades and settings – keep it in Files or iCloud.</p></section>`); })(viewRestore);
+document.addEventListener('click', e => { if (e.target && e.target.id === 'bk-dl') backupDownload(e.target); });
+{ const m0 = viewMore; viewMore = function () { return m0().replace("<a class=\"navrow\" href=\"receipts.html\">", `<button class="navrow" data-gotab="restore"><span aria-hidden="true">💾</span><span class="nt">Backups<br><span class="small muted">back up, restore, download a copy</span></span><span class="chev">›</span></button><button class="navrow" data-gotab="yr2026"><span aria-hidden="true">🎁</span><span class="nt">2026 in review<br><span class="small muted">your year in money</span></span><span class="chev">›</span></button><a class="navrow" href="receipts.html">`); }; }
+homeAlerts2 = (orig => function () { const l = orig(), d = new Date(); if ((d.getMonth() === 11 && d.getDate() >= 20) || (d.getMonth() === 0 && d.getFullYear() === 2027)) l.push(['info', `🎁 <button class="linkbtn" data-gotab="yr2026">Your 2026 in money is ready ›</button>`]); return l; })(homeAlerts2);
+
 /* ======================================================================
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw
    ====================================================================== */
@@ -7819,6 +7940,7 @@ applyTheme(); document.addEventListener('visibilitychange', () => { if (!documen
 handleShared();
 handleSharedImage();
 handleFamilyLink();
+if (location.hash === '#cardspend' && state.cfg) { history.replaceState(null, '', location.pathname); setTimeout(openCardSpend, 300); }
 if (location.hash === '#voice' && state.cfg) { history.replaceState(null, '', location.pathname); state.tab = 'add'; setTimeout(() => { if (voiceSupported()) startVoice(); }, 600); }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(v => v || navigator.storage.persist()).then(v => { state.storageSafe = !!v; }).catch(() => {});
 if (window.matchMedia) matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', applyTheme);
