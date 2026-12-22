@@ -371,7 +371,7 @@ function render() {
   if (isViewer() && !viewerMay(state.tab)) state.tab = famAllowed()[0] || 'home';
   document.body.dataset.tab = state.tab;
   const views = { home: viewHomeSimple, specstocks: viewSpecStocks, sipgrow: viewSipGrow, holidays: viewHolidays, income: viewIncome, wallet: viewWallet, yearplan: viewYearPlan,  stockwatch: viewStockWatch,    ask: viewAsk, balance: viewBalance, whyover: viewWhyOver, alertset: viewAlertSet,  moneydate: viewMoneyDate,   wrapped: viewWrapped,  rentplan: viewRentPlan,  paycal: viewPayCal, dips: viewDips,  homeloan: viewHomeLoan, car: viewCar, whatif: viewWhatIf, fundrev: viewFundRev,  famtx: viewFamTx, earned: viewEarned, credit: viewCredit, yearend: viewYearEnd, moneyin: viewMoneyIn, mplan: viewMoneyPlan, subplan: () => viewDocKind('subplan'),  tidy: viewTidy, lic: viewLic, subcheck: viewSubsAll, newpay: viewSort, spends: viewSpends, afford: viewAfford, rent: viewRent,  worth: viewWorth, salary: viewSalary, money: viewMoney, invest: viewInvest, tx: viewTx, add: viewAdd, budget: viewBudget, future: viewFuture, more: viewMore,  trade: viewTrade, pfedit: viewPfEdit, sips: viewSips, bills: viewBills, goals: viewGoals, tax: viewTax, report: viewReport, coaching: viewCoaching, import: viewImport, lockset: viewLockSettings, recat: viewRecat, loans: viewLoans, cover: viewCover,  sort: viewSort, shared: viewShared,    subs: viewSubsAll, nospend: viewNoSpend,   dupes: viewDupes, check: viewCheck,  gains: viewGains, overlap: viewOverlap, divs: viewDivs, restore: viewRestore, ccards: viewCards, holdings: viewHoldings, pcode: viewPcode, coverage: viewCoverage,
-    mix: viewMix, alerts: () => viewLongTerm() + viewDocKind('alerts'), others: () => viewInvestFds() + viewDocKind('others'), regime: viewRegime, emergency: viewEmergency, efund: () => viewEfMerged(worthNow()), yr2026: () => viewYearReview(), documents: () => viewDocKind('documents'),  tools: viewTools,  };
+    mix: viewMix, alerts: () => viewLongTerm() + viewDocKind('alerts'), others: () => viewInvestFds() + viewDocKind('others'), regime: viewRegime, emergency: viewEmergency, efund: () => viewEfMerged(worthNow()), yr2026: () => viewYearReview(), payday: () => viewPayday(), documents: () => viewDocKind('documents'),  tools: viewTools,  };
   v.innerHTML = (state.searchOpen ? homeSearchBox() : '') + helpPanel() + (state.tab === 'home' ? staleBanner() : '') + subnav() + chartBlock(state.tab) + (state.tab === 'home' && !isViewer() ? (() => { try { return homeWalletGrid(); } catch (e) { return ''; } })() : '') + views[state.tab]();
   { const hb = document.getElementById('btn-help'); if (hb) { hb.hidden = !HELP[state.tab]; hb.classList.toggle('on', !!state.helpOpen); } }
   if (state.tab === 'more' || state.tab === 'sheet' || state.tab === 'sheets') bindSheets();
@@ -7583,7 +7583,7 @@ function viewHomeSimple() {
       ${lim > 0 ? `<div class="meter ${used > 1 ? 'over' : ''}" style="margin-top:16px"><i style="width:${Math.min(100, used * 100).toFixed(1)}%"></i></div>
       <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px" class="hero-s"><span class="num">${inr(spent)} of ${inr(lim)} spent</span><span>${Math.round(used * 100)}%</span></div>` : ''}
     </section>
-    <div class="pill-row"><button class="pill dark" data-csquick>＋ Card spend</button><button class="pill" data-gotab="bills">Bills</button><button class="pill" data-gotab="tx">Transactions</button><button class="pill" data-gotab="goals">Goals</button><a class="pill dark" href="receipts.html">Receipt</a></div>
+    <div class="pill-row"><button class="pill dark" data-csquick>＋ Card spend</button><button class="pill" data-cashquick>＋ Cash</button><button class="pill" data-gotab="bills">Bills</button><button class="pill" data-gotab="tx">Transactions</button><button class="pill" data-gotab="goals">Goals</button><a class="pill dark" href="receipts.html">Receipt</a></div>
     ${coming.length ? `<section class="sec box"><div class="sec-h"><h3>Coming up</h3><button data-gotab="paycal">See all</button></div>
       ${coming.map(e => `<div class="cu-row"><span class="cu-i" aria-hidden="true">${ICON_OF(e)}</span><span class="cu-t"><b>${esc(e.name)}</b><span>${esc(fDay(e.d).replace(/ \d{4}$/, ''))}</span></span><span class="cu-v"><b class="num">${inr(-e.amt)}</b><span class="${(e.d - dayOnly(new Date())) / DAY <= 3 ? 'warn' : 'muted'}">${dueIn(e.d)}</span></span></div>`).join('')}</section>` : ''}
     ${al.map(([c, h]) => `<div class="home-alert ${c}">${h}</div>`).join('')}
@@ -7931,6 +7931,125 @@ viewRestore = (orig => function () { return orig().replace('</button></section>'
 document.addEventListener('click', e => { if (e.target && e.target.id === 'bk-dl') backupDownload(e.target); });
 { const m0 = viewMore; viewMore = function () { return m0().replace("<a class=\"navrow\" href=\"receipts.html\">", `<button class="navrow" data-gotab="restore"><span aria-hidden="true">💾</span><span class="nt">Backups<br><span class="small muted">back up, restore, download a copy</span></span><span class="chev">›</span></button><button class="navrow" data-gotab="yr2026"><span aria-hidden="true">🎁</span><span class="nt">2026 in review<br><span class="small muted">your year in money</span></span><span class="chev">›</span></button><a class="navrow" href="receipts.html">`); }; }
 homeAlerts2 = (orig => function () { const l = orig(), d = new Date(); if ((d.getMonth() === 11 && d.getDate() >= 20) || (d.getMonth() === 0 && d.getFullYear() === 2027)) l.push(['info', `🎁 <button class="linkbtn" data-gotab="yr2026">Your 2026 in money is ready ›</button>`]); return l; })(homeAlerts2);
+
+/* v159: card spends – best card tip, one-tap repeats, edit, 6-month chart; payday checklist; goal milestones; cash quick add; returns vs index; SIP calendar */
+const CARD_RULES = [   // which card pays back most for each kind of spend (from your cards' terms)
+  { cats: ['Groceries', 'Food Online', 'Eating out'], card: 'HSBC LIVE', pct: 10, capSpend: 12000, why: '10% back (up to ₹1,200 a month)' },
+  { cats: ['Amazon'], card: 'ICICI AMAZON', pct: 5, why: '5% back on Amazon with Prime' },
+  { cats: ['Fuel'], card: 'ICICI CORAL', pct: 1, why: 'HPCL pumps only – 1% fuel surcharge waived on ₹400–4,000 a fill' },
+  { cats: ['Shopping', 'Travel', 'Medical', 'Bills', 'Subscriptions', 'Other'], card: 'ICICI AMAZON', pct: 1, why: '1% back' },
+];
+function bestCard(cat) {
+  const r = CARD_RULES.find(x => x.cats.includes(cat)); if (!r) return null;
+  const ym = ymKey(new Date()), used = cardSpendsIn(ym).filter(x => cardKey(x.card) === r.card && r.cats.includes(x.category)).reduce((a, x) => a + Number(x.amount), 0);
+  if (r.capSpend && used >= r.capSpend && r.card === 'HSBC LIVE') return { card: 'ICICI AMAZON', line: `HSBC cashback used up this month (₹${Math.round(used).toLocaleString('en-IN')} spent) – use ICICI AMAZON (1% back)` };
+  return { card: r.card, line: `Best: ${r.card} – ${r.why}${r.capSpend ? ` · ${inr(Math.max(0, r.capSpend - used))} left this month` : ''}` };
+}
+function csRepeats() {
+  const seen = new Set(), out = [];
+  csAll().sort((a, b) => String(b.date).localeCompare(String(a.date))).forEach(x => { const k = `${x.card}|${x.category}|${String(x.note || '').toLowerCase()}`; if (!x.auto && !seen.has(k) && out.length < 4) { seen.add(k); out.push(x); } });
+  return out;
+}
+function csChart() {
+  const now = new Date(), ms = []; for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); ms.push(ymKey(d)); }
+  const all = csAll(), tot = ms.map(m => all.filter(x => String(x.date).startsWith(m)).reduce((a, x) => a + Number(x.amount), 0)), mx = Math.max(1, ...tot);
+  if (!tot.some(v => v > 0)) return '';
+  return `<div style="margin-top:12px"><p class="small muted" style="margin:0 0 6px">Last 6 months on cards (logged)</p><div style="display:flex;gap:6px;align-items:flex-end;height:96px">${ms.map((m, i) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%"><span class="num" style="font-size:10px;opacity:.8">${tot[i] ? (tot[i] >= 1e5 ? (tot[i] / 1e5).toFixed(1) + 'L' : (tot[i] / 1e3).toFixed(1) + 'k') : ''}</span><i style="display:block;width:100%;border-radius:6px 6px 2px 2px;background:var(--accent,#7fb3ff);opacity:${i === 5 ? 1 : .55};height:${Math.max(2, tot[i] / mx * 70)}px"></i><span style="font-size:11px;margin-top:3px">${MON[Number(m.slice(5)) - 1]}</span></div>`).join('')}</div></div>`;
+}
+{ const old = cardSpendCard; cardSpendCard = function () {
+  let h = old(); const f = state.csForm || {}, rp = csRepeats();
+  // edit buttons next to the delete ✕
+  h = h.replace(/<button class="linkbtn" data-csdel="([^"]+)" aria-label="Delete this card spend">✕<\/button>/g, (m0, nm) => `<button class="linkbtn" data-csedit="${nm}" aria-label="Edit this card spend">✎</button> ${m0}`);
+  const rep = rp.length ? `<div class="chips" style="padding:0 0 8px">${rp.map((x, i) => `<button class="chip" data-csrep="${i}">${esc((x.note || x.category).slice(0, 18))} · ${esc(x.card.split(' ').pop())}</button>`).join('')}</div>` : '';
+  h = h.replace('<details class="goal-more"><summary>Add a card spend</summary>', `<details class="goal-more" ${state.csEdit ? 'open' : ''}><summary>${state.csEdit ? 'Edit card spend' : 'Add a card spend'}</summary>${state.csEdit ? '' : rep}`);
+  h = h.replace('<label class="f" for="cs-cat">What for</label>', '<label class="f" for="cs-cat">What for</label><p class="small good" id="cs-best" style="margin:0 0 4px"></p>');
+  if (state.csEdit) h = h.replace('>Save card spend</button>', '>Save changes</button><button class="secondary" id="cs-cancel">Cancel</button>');
+  const ch = csChart(); if (ch) h = h.replace('<details class="goal-more"', ch + '<details class="goal-more"');
+  return h; }; }
+function csFill(x, editing) {
+  state.csEdit = editing ? x : null; state.csForm = { amt: editing ? x.amount : '', card: x.card, cat: x.category, note: x.note || '' }; render();
+  setTimeout(() => { const a = document.getElementById('cs-amt'); if (!a) return; a.closest('details').open = true; if (state.csForm.note != null) document.getElementById('cs-note').value = state.csForm.note; a.scrollIntoView({ block: 'center' }); a.focus(); csBestShow(false); }, 60);
+}
+function csBestShow(pick) {
+  const sel = document.getElementById('cs-cat'), out = document.getElementById('cs-best'); if (!sel || !out) return; const b = bestCard(sel.value); out.textContent = b ? b.line : '';
+  if (pick && b) { const cs = document.getElementById('cs-card'); if (cs && [...cs.options].some(o => o.value === b.card)) cs.value = b.card; }
+}
+document.addEventListener('change', e => { if (e.target && e.target.id === 'cs-cat') csBestShow(true); });
+document.addEventListener('toggle', e => { if (e.target && e.target.querySelector && e.target.querySelector('#cs-cat') && e.target.open) csBestShow(!state.csEdit); }, true);
+document.addEventListener('click', async e => {
+  const t = e.target; if (!t || !t.closest) return;
+  const r = t.closest('[data-csrep]'); if (r) { csFill(csRepeats()[Number(r.dataset.csrep)], false); return; }
+  const ed = t.closest('[data-csedit]'); if (ed) { const x = csAll().find(y => y.name === ed.dataset.csedit); if (x) csFill(x, true); return; }
+  if (t.id === 'cs-cancel') { state.csEdit = null; state.csForm = {}; render(); return; }
+  if (t.id === 'cs-save' && state.csEdit) {
+    e.stopImmediatePropagation(); const v = numOf(document.getElementById('cs-amt').value); if (!(v > 0)) { toast('Type the amount'); return; }
+    const x = state.csEdit, entry = { id: x.id || x.name.replace(/\.json$/, ''), date: x.date, card: document.getElementById('cs-card').value, category: document.getElementById('cs-cat').value, amount: Math.round(v * 100) / 100, note: document.getElementById('cs-note').value.trim().slice(0, 60) };
+    t.disabled = true; t.textContent = 'Saving…';
+    try { await GH.putJson('cardspends/' + x.name, entry, 'Card spend changed'); const c = LS.get('cardSpends', {}); c[x.name] = { sha: 'edited-' + Date.now(), e: entry }; LS.set('cardSpends', c); state.cardSpends = Object.entries(c).map(([name, v]) => ({ name, sha: v.sha, ...v.e })).filter(y => Number(y.amount) > 0); state.csEdit = null; state.csForm = {}; toast('Changed'); render(); setTimeout(() => loadCardSpends(true), 4000); }
+    catch (err) { toast(err.message || 'Couldn’t reach GitHub'); t.disabled = false; t.textContent = 'Save changes'; }
+  }
+}, true);
+
+/* Cash quick add from Home: the normal Add screen, set to a cash expense */
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-cashquick]'); if (!b) return; e.preventDefault(); state.add = { ...newAdd(), paidWith: 'Cash', type: 'Expenses' }; state.tab = 'add'; window.scrollTo(0, 0); render(); setTimeout(() => { const a = document.querySelector('#view input[inputmode="decimal"], #view input[inputmode="numeric"]'); if (a) a.focus(); }, 80); });
+
+/* Payday checklist: everything that goes out this month, to tick off (ticks stay on this phone) */
+function paydayList() { const d = new Date(); try { return payEvents(d.getFullYear(), d.getMonth()).filter(x => x.amt > 0).sort((a, b) => a.d - b.d); } catch (e) { return []; } }
+function viewPayday() {
+  const d = new Date(), ym = ymKey(d), ticks = LS.get('payTicks', {})[ym] || {}, L = paydayList(), key = x => `${x.d}|${x.name}`;
+  const left = L.filter(x => !ticks[key(x)]), tot = L.reduce((a, x) => a + x.amt, 0), done = L.filter(x => ticks[key(x)]).reduce((a, x) => a + x.amt, 0);
+  return `<section class="hero"><p class="hero-k" style="margin-top:0">Payday checklist · ${MONF[d.getMonth()]}</p><h2 class="hero-v num">${left.length ? `${left.length} to do` : 'All done ✓'}</h2><p class="hero-s" style="margin:-6px 0 0">${inr(done)} of ${inr(tot)} paid or set aside</p>
+      <div class="meter" style="margin-top:14px"><i style="width:${tot ? Math.min(100, done / tot * 100).toFixed(1) : 0}%"></i></div></section>
+    <section class="sec box">${L.map(x => `<label class="tick" style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,rgba(255,255,255,.08))"><input type="checkbox" data-payt="${esc(key(x))}" ${ticks[key(x)] ? 'checked' : ''}><span style="flex:1">${esc(x.name)}<br><span class="small muted">${x.d} ${MON[d.getMonth()]}${x.kind === 'save' ? ' · saving' : ''}</span></span><b class="num ${ticks[key(x)] ? 'muted' : ''}">${inr(x.amt)}</b></label>`).join('') || '<p class="small muted">Nothing set up for this month.</p>'}</section>
+    <p class="note">Ticks are just for you, on this phone. SIPs, bills and card payments themselves still show up from your bank statements.</p>`;
+}
+document.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset || t.dataset.payt == null) return; const ym = ymKey(new Date()), all = LS.get('payTicks', {}), m = all[ym] || {}; if (t.checked) m[t.dataset.payt] = 1; else delete m[t.dataset.payt]; LS.set('payTicks', { [ym]: m }); render(); });
+TITLES.payday = 'Payday checklist'; NAV_OF.payday = 'money';
+
+/* Goal milestones: a note on Home when a goal passes 25 / 50 / 75 / 100% (remembered on this phone) */
+function goalMilestones() {
+  const seen = LS.get('goalMs', null), first = seen == null, cur = {}, out = [];
+  (state.docs.goals || []).filter(g => Number(g.target) > 0).forEach(g => { let p = 0; try { p = goalCalc(g).pct || 0; } catch (e) {} const ms = [100, 75, 50, 25].find(v => p * 100 >= v) || 0; cur[g.id || g.name] = ms;
+    const was = (seen || {})[g.id || g.name] || 0; if (!first && ms > was) out.push([String(g.name).split(/[(–]/)[0].trim(), ms]); });
+  if (first || out.length) LS.set('goalMs', { ...(seen || {}), ...cur });
+  if (out.length) LS.set('goalMsNew', out.concat(LS.get('goalMsNew', [])).slice(0, 4));
+  return LS.get('goalMsNew', []);
+}
+document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('[data-msok]')) { LS.set('goalMsNew', []); render(); } });
+homeAlerts2 = (orig => function () { const l = orig();
+  try { goalMilestones().forEach(([nm, ms]) => l.unshift(['good', `🎉 <b>${esc(nm)}</b> goal passed <b>${ms}%</b>${ms === 100 ? ' – reached!' : ''} <button class="linkbtn" data-msok>OK</button>`])); } catch (e) {}
+  const d = new Date(), ym = ymKey(d), L = paydayList(), ticks = LS.get('payTicks', {})[ym] || {}, left = L.filter(x => !ticks[`${x.d}|${x.name}`]).length;
+  if (d.getDate() <= 10 && left) l.push(['info', `✅ Payday checklist: ${left} of ${L.length} left this month <button class="linkbtn" data-gotab="payday">Open ›</button>`]);
+  return l; })(homeAlerts2);
+
+/* Returns per fund vs index: Invest → Returns (the fund review, always available) */
+SUBNAV.invest = SUBNAV.invest.slice(0, 2).concat([['fundrev', 'Returns']], SUBNAV.invest.slice(2));
+TITLES.fundrev = 'Returns vs index'; NAV_OF.fundrev = 'invest';
+viewFundRev = (orig => function () {
+  const fr = LS.get('fundRev', null); let top = '';
+  if (fr && fr.out && fr.out.length) {
+    const pc = x => x == null ? '–' : (x * 100).toFixed(1) + '%';
+    top = `<section class="sec box"><div class="sec-h"><h3>Your funds at a glance</h3><span class="small muted">a year, 3y</span></div>
+      <div class="kv small muted"><span>Fund</span><span>Your XIRR · fund vs index</span></div>
+      ${fr.out.map(f => { const h = invHoldings().find(x => x.name === f.name), st = h ? holdingStats(h) : null, i = f.r[1] != null ? 1 : 0, gap = f.r[i] != null && f.b[i] != null ? f.r[i] - f.b[i] : null;
+        return `<div class="kv"><span>${esc(String(f.name).replace(/ Fund.*| Direct.*| Growth.*/i, ''))}</span><span class="num small"><b>${st && st.xirr != null ? pc(st.xirr) : '–'}</b> · ${pc(f.r[i])} vs ${pc(f.b[i])} <span class="${gap == null ? '' : gap >= 0 ? 'good' : 'bad'}">${gap == null ? '' : (gap >= 0 ? '▲' : '▼')}</span></span></div>`; }).join('')}
+      <p class="small muted" style="margin:6px 0 0">XIRR = what your own SIPs earned a year. ▲ fund beat its index over ${'3 years (or 1 year if newer)'}.</p></section>`;
+  }
+  return top + orig();
+})(viewFundRev);
+
+/* SIP calendar: this month's SIP / PPF / LIC debits by date (SIPs tab) */
+function sipCalendar() {
+  const d = new Date(), ym = ymKey(d), today = d.getDate(), by = {};
+  for (const x of state.docs.sips || []) { const day = Number(x.day) || 0; if (!day) continue; (by[day] = by[day] || []).push([x.name.replace(/ Fund.*| Direct.*/i, ''), sipAmtAt(x, ym), x.account || '']); }
+  const days = Object.keys(by).map(Number).sort((a, b) => a - b); if (!days.length) return '';
+  const nx = new Date(d.getFullYear(), d.getMonth() + 1, 1), ymN = ymKey(nx);
+  return `<section class="sec box"><div class="sec-h"><h3>SIP calendar · ${MON[d.getMonth()]}</h3><span class="small num">${inr(days.reduce((a, k) => a + by[k].reduce((b, y) => b + y[1], 0), 0))}</span></div>
+    ${days.map(k => `<div style="display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--line,rgba(255,255,255,.08))"><div style="min-width:44px;text-align:center"><b class="num" style="font-size:20px">${k}</b><br><span class="small ${k < today ? 'muted' : k === today ? 'warn' : ''}">${k < today ? 'done' : k === today ? 'today' : MON[d.getMonth()]}</span></div>
+      <div style="flex:1">${by[k].map(([nm, a, acc]) => `<div class="kv" style="padding:2px 0;border:0"><span>${esc(nm)}${acc ? ` <span class="small muted">· ${esc(acc)}</span>` : ''}</span><span class="num">${inr(a)}</span></div>`).join('')}</div></div>`).join('')}
+    ${(() => { const ch = (state.docs.sips || []).filter(x => sipAmtAt(x, ymN) !== sipAmtAt(x, ym)); return ch.length ? `<p class="small" style="margin:8px 0 0">From ${MON[nx.getMonth()]}: ${ch.map(x => `${esc(x.name.replace(/ Fund.*| Direct.*/i, ''))} ${inr(sipAmtAt(x, ym))} → <b>${inr(sipAmtAt(x, ymN))}</b>`).join(', ')}</p>` : ''; })()}</section>`;
+}
+viewSips = (orig => function () { return sipCalendar() + orig(); })(viewSips);
 
 /* ======================================================================
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw
