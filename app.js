@@ -371,7 +371,7 @@ function render() {
   if (isViewer() && !viewerMay(state.tab)) state.tab = famAllowed()[0] || 'home';
   document.body.dataset.tab = state.tab;
   const views = { home: viewHomeSimple, specstocks: viewSpecStocks, sipgrow: viewSipGrow, holidays: viewHolidays, income: viewIncome, wallet: viewWallet, yearplan: viewYearPlan,  stockwatch: viewStockWatch,    ask: viewAsk, balance: viewBalance, whyover: viewWhyOver, alertset: viewAlertSet,  moneydate: viewMoneyDate,   wrapped: viewWrapped,  rentplan: viewRentPlan,  paycal: viewPayCal, dips: viewDips,  homeloan: viewHomeLoan, car: viewCar, whatif: viewWhatIf, fundrev: viewFundRev,  famtx: viewFamTx, earned: viewEarned, credit: viewCredit, yearend: viewYearEnd, moneyin: viewMoneyIn, mplan: viewMoneyPlan, subplan: () => viewDocKind('subplan'),  tidy: viewTidy, lic: viewLic, subcheck: viewSubsAll, newpay: viewSort, spends: viewSpends, afford: viewAfford, rent: viewRent,  worth: viewWorth, salary: viewSalary, money: viewMoney, invest: viewInvest, tx: viewTx, add: viewAdd, budget: viewBudget, future: viewFuture, more: viewMore,  trade: viewTrade, pfedit: viewPfEdit, sips: viewSips, bills: viewBills, goals: viewGoals, tax: viewTax, report: viewReport, coaching: viewCoaching, import: viewImport, lockset: viewLockSettings, recat: viewRecat, loans: viewLoans, cover: viewCover,  sort: viewSort, shared: viewShared,    subs: viewSubsAll, nospend: viewNoSpend,   dupes: viewDupes, check: viewCheck,  gains: viewGains, overlap: viewOverlap, divs: viewDivs, restore: viewRestore, ccards: viewCards, holdings: viewHoldings, pcode: viewPcode, coverage: viewCoverage,
-    mix: viewMix, alerts: () => viewLongTerm() + viewDocKind('alerts'), others: () => viewInvestFds() + viewDocKind('others'), regime: viewRegime, emergency: viewEmergency, efund: () => viewEfMerged(worthNow()), yr2026: () => viewYearReview(), payday: () => viewPayday(), documents: () => viewDocKind('documents'),  tools: viewTools,  };
+    mix: viewMix, alerts: () => viewLongTerm() + viewDocKind('alerts'), others: () => viewInvestFds() + viewDocKind('others'), regime: viewRegime, emergency: viewEmergency, efund: () => viewEfMerged(worthNow()), yr2026: () => viewYearReview(), payday: () => viewPayday(), homelayout: () => viewHomeLayout(), documents: () => viewDocKind('documents'),  tools: viewTools,  };
   v.innerHTML = (state.searchOpen ? homeSearchBox() : '') + helpPanel() + (state.tab === 'home' ? staleBanner() : '') + subnav() + chartBlock(state.tab) + (state.tab === 'home' && !isViewer() ? (() => { try { return homeWalletGrid(); } catch (e) { return ''; } })() : '') + views[state.tab]();
   { const hb = document.getElementById('btn-help'); if (hb) { hb.hidden = !HELP[state.tab]; hb.classList.toggle('on', !!state.helpOpen); } }
   if (state.tab === 'more' || state.tab === 'sheet' || state.tab === 'sheets') bindSheets();
@@ -7583,13 +7583,13 @@ function viewHomeSimple() {
       ${lim > 0 ? `<div class="meter ${used > 1 ? 'over' : ''}" style="margin-top:16px"><i style="width:${Math.min(100, used * 100).toFixed(1)}%"></i></div>
       <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px" class="hero-s"><span class="num">${inr(spent)} of ${inr(lim)} spent</span><span>${Math.round(used * 100)}%</span></div>` : ''}
     </section>
-    <div class="pill-row"><button class="pill dark" data-csquick>＋ Card spend</button><button class="pill" data-cashquick>＋ Cash</button><button class="pill" data-gotab="bills">Bills</button><button class="pill" data-gotab="tx">Transactions</button><button class="pill" data-gotab="goals">Goals</button><a class="pill dark" href="receipts.html">Receipt</a></div>
-    ${coming.length ? `<section class="sec box"><div class="sec-h"><h3>Coming up</h3><button data-gotab="paycal">See all</button></div>
+    <!--hp:pills--><div class="pill-row"><button class="pill dark" data-csquick>＋ Card spend</button><button class="pill" data-cashquick>＋ Cash</button><button class="pill" data-gotab="bills">Bills</button><button class="pill" data-gotab="tx">Transactions</button><button class="pill" data-gotab="goals">Goals</button><a class="pill dark" href="receipts.html">Receipt</a></div>
+    <!--hp:coming-->${coming.length ? `<section class="sec box"><div class="sec-h"><h3>Coming up</h3><button data-gotab="paycal">See all</button></div>
       ${coming.map(e => `<div class="cu-row"><span class="cu-i" aria-hidden="true">${ICON_OF(e)}</span><span class="cu-t"><b>${esc(e.name)}</b><span>${esc(fDay(e.d).replace(/ \d{4}$/, ''))}</span></span><span class="cu-v"><b class="num">${inr(-e.amt)}</b><span class="${(e.d - dayOnly(new Date())) / DAY <= 3 ? 'warn' : 'muted'}">${dueIn(e.d)}</span></span></div>`).join('')}</section>` : ''}
-    ${al.map(([c, h]) => `<div class="home-alert ${c}">${h}</div>`).join('')}
-    <button class="strip" data-gotab="worth"><span class="strip-i">₹</span><span class="strip-t"><span>Net worth</span><b class="num">${inr(worthNow().net)}</b></span><span class="strip-a">Plan ›</span></button>
-    ${td ? `<button class="strip" data-gotab="invest"><span class="strip-i">${td.d >= 0 ? '▲' : '▼'}</span><span class="strip-t"><span>Stocks & funds today</span><b class="num ${td.d >= 0 ? 'good' : 'bad'}">${td.d >= 0 ? '+' : '−'}${inr(Math.abs(td.d))} · ${pctTxt(td.pct, 2)}</b></span><span class="strip-a">Invest ›</span></button>` : ''}
-    <div style="height:16px"></div>`;
+    <!--hp:alerts-->${al.map(([c, h]) => `<div class="home-alert ${c}">${h}</div>`).join('')}
+    <!--hp:worth--><button class="strip" data-gotab="worth"><span class="strip-i">₹</span><span class="strip-t"><span>Net worth</span><b class="num">${inr(worthNow().net)}</b></span><span class="strip-a">Plan ›</span></button>
+    <!--hp:today-->${td ? `<button class="strip" data-gotab="invest"><span class="strip-i">${td.d >= 0 ? '▲' : '▼'}</span><span class="strip-t"><span>Stocks & funds today</span><b class="num ${td.d >= 0 ? 'good' : 'bad'}">${td.d >= 0 ? '+' : '−'}${inr(Math.abs(td.d))} · ${pctTxt(td.pct, 2)}</b></span><span class="strip-a">Invest ›</span></button>` : ''}
+    <!--hp:end--><div style="height:16px"></div>`;
 }
 
 homeWalletGrid = (orig => function () { return state.homeFull ? orig() : ''; })(homeWalletGrid);
@@ -8050,6 +8050,106 @@ function sipCalendar() {
     ${(() => { const ch = (state.docs.sips || []).filter(x => sipAmtAt(x, ymN) !== sipAmtAt(x, ym)); return ch.length ? `<p class="small" style="margin:8px 0 0">From ${MON[nx.getMonth()]}: ${ch.map(x => `${esc(x.name.replace(/ Fund.*| Direct.*/i, ''))} ${inr(sipAmtAt(x, ym))} → <b>${inr(sipAmtAt(x, ymN))}</b>`).join(', ')}</p>` : ''; })()}</section>`;
 }
 viewSips = (orig => function () { return sipCalendar() + orig(); })(viewSips);
+
+/* v160: Home layout, spend streak, bill price watch, net-worth milestones, monthly statement */
+const HOME_PARTS = [['pills', 'Quick buttons (＋ Card spend, ＋ Cash…)'], ['streak', 'Spend streak'], ['coming', 'Coming up'], ['alerts', 'Alerts & reminders'], ['goals', 'Goal rings'], ['worth', 'Net worth'], ['today', 'Stocks & funds today']];
+function homeLayout() { const d = HOME_PARTS.map(([k]) => ({ k, on: k !== 'goals' })), L = LS.get('homeLayout', null); if (!Array.isArray(L)) return d; const out = L.filter(x => HOME_PARTS.some(([k]) => k === x.k)); HOME_PARTS.forEach(([k]) => { if (!out.some(x => x.k === k)) out.push({ k, on: false }); }); return out; }
+viewHomeSimple = (orig => function () {
+  const h = orig(), i0 = h.indexOf('<!--hp:'), head = h.slice(0, i0), parts = {}; let end = '';
+  h.slice(i0).split(/<!--hp:(\w+)-->/).forEach((v, i, arr) => { if (i % 2 === 1) { if (v === 'end') end = arr[i + 1]; else parts[v] = arr[i + 1]; } });
+  parts.streak = spendStreakCard(); parts.goals = (() => { try { return goalRings(); } catch (e) { return ''; } })();
+  return head + homeLayout().filter(x => x.on).map(x => parts[x.k] || '').join('') + `<p style="text-align:center;margin:10px 0 0"><button class="linkbtn small" data-gotab="homelayout">Change Home layout</button></p>` + end;
+})(viewHomeSimple);
+function viewHomeLayout() {
+  const L = homeLayout(), name = k => (HOME_PARTS.find(p => p[0] === k) || [k, k])[1];
+  return `<section class="sec box"><div class="sec-h"><h3>What shows on Home</h3></div><p class="small muted" style="margin:-4px 0 10px">“Safe to spend today” always stays on top. Turn boxes on or off and move them up or down.</p>
+    ${L.map((x, i) => `<div class="kv" style="align-items:center"><label style="display:flex;gap:10px;align-items:center;flex:1"><input type="checkbox" data-hl-on="${i}" ${x.on ? 'checked' : ''}><span>${esc(name(x.k))}</span></label>
+      <span><button class="linkbtn" data-hl-up="${i}" ${i ? '' : 'disabled'} aria-label="Move ${esc(name(x.k))} up">▲</button> <button class="linkbtn" data-hl-dn="${i}" ${i < L.length - 1 ? '' : 'disabled'} aria-label="Move ${esc(name(x.k))} down">▼</button></span></div>`).join('')}
+    <button class="secondary" id="hl-reset" style="margin-top:10px">Back to the standard layout</button></section><p class="note">Saved on this phone.</p>`;
+}
+document.addEventListener('click', e => { const t = e.target; if (!t || !t.closest) return; const L = homeLayout(); let ch = false;
+  const u = t.closest('[data-hl-up]'), d = t.closest('[data-hl-dn]');
+  if (u) { const i = Number(u.dataset.hlUp); [L[i - 1], L[i]] = [L[i], L[i - 1]]; ch = true; }
+  if (d) { const i = Number(d.dataset.hlDn); [L[i + 1], L[i]] = [L[i], L[i + 1]]; ch = true; }
+  if (t.id === 'hl-reset') { LS.set('homeLayout', null); render(); return; }
+  if (ch) { LS.set('homeLayout', L); render(); } });
+document.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset || t.dataset.hlOn == null) return; const L = homeLayout(); L[Number(t.dataset.hlOn)].on = t.checked; LS.set('homeLayout', L); });
+TITLES.homelayout = 'Home layout'; NAV_OF.homelayout = 'home';
+
+/* Spend streak: days in a row your everyday spending stayed under its daily share */
+const STREAK_SKIP = /Housing|Loans|EMI|Credit Card Bills|Insurance|Investments|Family & Transfers|Donation/i;
+function spendStreak() {
+  if (!state.data) return null; const plan = activePlan(), lims = plan.limits || {}, total = spendLimit(netPay(), plan);
+  const fixed = Object.entries(lims).filter(([c]) => STREAK_SKIP.test(c) && !/Credit Card Bills/i.test(c)).reduce((a, [, v]) => a + (Number(v) || 0), 0);
+  const daily = (total - fixed) / 30; if (!(daily > 0)) return null;
+  const by = {}; let last = '';
+  for (const t of allTx()) { if (t.Type !== 'Expenses') continue; const d = String(t.Date).slice(0, 10); if (d > last) last = d; if (STREAK_SKIP.test(t.Category || '')) continue; by[d] = (by[d] || 0) + Math.abs(n(t.Amount) || 0); }
+  for (const x of csAll()) { const d = String(x.date).slice(0, 10); if (d > last) last = d; by[d] = (by[d] || 0) + Number(x.amount); }   // card purchases count on the day you made them
+  if (!last) return null; if (last > isoToday()) last = isoToday();
+  let k = 0, best = 0, run = 0; const end = new Date(last + 'T00:00:00');
+  for (let i = 0; i < 120; i++) { const key = ymdL(new Date(end.getFullYear(), end.getMonth(), end.getDate() - i)); if ((by[key] || 0) <= daily) k++; else break; }
+  for (let i = 119; i >= 0; i--) { const key = ymdL(new Date(end.getFullYear(), end.getMonth(), end.getDate() - i)); run = (by[key] || 0) <= daily ? run + 1 : 0; best = Math.max(best, run); }
+  return { days: k, best, daily, upto: last };
+}
+function spendStreakCard() {
+  const s = spendStreak(); if (!s) return '';
+  const flame = s.days >= 7 ? '🔥' : s.days >= 3 ? '✨' : '🌱';
+  return `<button class="strip" data-gotab="spends"><span class="strip-i">${flame}</span><span class="strip-t"><span>Spend streak<br><span class="small muted">days under ${inr(Math.round(s.daily / 10) * 10)} a day · best ${s.best}${s.upto < isoToday() ? ` · to ${esc(fDay(pDate(s.upto)).replace(/ \d{4}$/, ''))}` : ''}</span></span><b class="num">${s.days} day${s.days === 1 ? '' : 's'}</b></span><span class="chev">›</span></button>`;
+}
+
+/* Bill price watch: a repeating payment that now costs more than before */
+function billPriceUps() {
+  const key = t => String(t.Details || '').toLowerCase().replace(/app#\S+/g, '').replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(w => w.length > 2).slice(0, 3).join(' ');
+  const g = {}, since = ymKey(new Date(new Date().getFullYear(), new Date().getMonth() - 7, 1));
+  for (const t of allTx()) { if (t.Type !== 'Expenses' || /Credit Card Bills|Investments|Family|Friends|Cash|UPI/i.test(t.Category || '')) continue; const m = String(t.Date).slice(0, 7); if (m < since) continue; const k = key(t); if (!k) continue; (g[k] = g[k] || []).push({ m, d: String(t.Date).slice(0, 10), a: Math.abs(n(t.Amount) || 0), c: t.Category, name: String(t.Details || '').replace(/app#\S+/, '').trim() }); }
+  const out = [], dis = LS.get('billUpSeen', {});
+  for (const [k, l] of Object.entries(g)) {
+    const months = [...new Set(l.map(x => x.m))]; if (months.length < 3) continue;
+    const per = months.sort().map(m => l.filter(x => x.m === m).sort((p, q) => q.d.localeCompare(p.d))[0]); if (per.some(x => l.filter(y => y.m === x.m).length > 2)) continue;
+    const last = per[per.length - 1], prev = per[per.length - 2], med = per.slice(0, -1).map(x => x.a).sort((p, q) => p - q)[Math.floor((per.length - 1) / 2)];
+    if (Math.max(...per.slice(0, -1).map(x => x.a)) > med * 1.4) continue;                 // not a steady bill
+    const up = last.a - prev.a; if (up >= 30 && up / prev.a >= 0.08 && up / prev.a < 1.5 && (Date.now() - new Date(last.d)) / DAY <= 60 && !dis[`${k}|${last.d}`]) out.push({ k, name: last.name.slice(0, 40), cat: last.c, from: prev.a, to: last.a, d: last.d });
+  }
+  return out.sort((p, q) => (q.to - q.from) - (p.to - p.from)).slice(0, 4);
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-billup]'); if (!b) return; const s = LS.get('billUpSeen', {}); s[b.dataset.billup] = 1; LS.set('billUpSeen', s); render(); });
+
+/* Net-worth milestones (history.json is saved daily by the cloud job) */
+const lakhS = v => v >= 1e7 ? '₹' + +(v / 1e7).toFixed(2) + ' Cr' : '₹' + +(v / 1e5).toFixed(1) + ' L';
+const NW_STEPS = [1, 2, 3, 4, 5, 7.5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200, 300, 500].map(x => x * 1e5);
+function nwMilestones() {
+  const nw = ((state.history && state.history.nw) || []).filter(p => p && p.d).sort((p, q) => String(p.d).localeCompare(String(q.d))), out = [];
+  for (const s of NW_STEPS) { const hit = nw.find(p => p.v >= s); if (hit) out.push({ s, d: hit.d }); }
+  const cur = nw.length ? nw[nw.length - 1].v : worthNow().net, next = NW_STEPS.find(s => s > cur);
+  return { out, cur, next };
+}
+function nwMilestoneCard() {
+  const { out, cur, next } = nwMilestones(); if (!out.length && !next) return '';
+  return `<section class="sec box"><div class="sec-h"><h3>Net-worth milestones</h3></div>
+    ${next ? `<div class="brow"><div class="row"><span>Next: <b>${lakhS(next)}</b></span><span class="num small">${inr(next - cur)} to go</span></div><div class="meter thin"><i style="width:${Math.min(100, cur / next * 100).toFixed(1)}%"></i></div></div>` : ''}
+    ${out.slice().reverse().map(x => `<div class="kv"><span>🏁 ${lakhS(x.s)}</span><span class="small muted">${esc(fDay(pDate(x.d)))}</span></div>`).join('')}
+    ${out.length ? '<p class="small muted" style="margin:6px 0 0">Date each was first crossed (from mid-Nov 2026, when daily tracking started).</p>' : ''}</section>`;
+}
+viewWorth = (orig => function () { return orig.apply(this, arguments) + nwMilestoneCard(); })(viewWorth);
+
+homeAlerts2 = (orig => function () { const l = orig();
+  try { billPriceUps().forEach(b => l.push(['warn', `📈 <b>${esc(b.name)}</b> went up ${inr(b.to - b.from)} (${inr(b.from)} → ${inr(b.to)}, ${esc(fDay(pDate(b.d)).replace(/ \d{4}$/, ''))}) <button class="linkbtn" data-billup="${esc(b.k + '|' + b.d)}">OK</button>`])); } catch (e) {}
+  try { const { out } = nwMilestones(), last = out[out.length - 1], seen = LS.get('nwMsSeen', null);
+    if (last && seen == null) LS.set('nwMsSeen', last.s); else if (last && last.s > seen) l.unshift(['good', `🏁 Net worth crossed <b>${lakhS(last.s)}</b>! <button class="linkbtn" data-nwok="${last.s}">OK</button>`]); } catch (e) {}
+  return l; })(homeAlerts2);
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-nwok]'); if (b) { LS.set('nwMsSeen', Number(b.dataset.nwok)); render(); } });
+
+/* Monthly statement: the month report, with card spends, as a PDF (More → Monthly statement) */
+viewReport = (orig => function () {
+  const h = orig(), all = reportMonths(), mk = state.reportMonth && all.includes(state.reportMonth) ? state.reportMonth : (all.find(m => m.startsWith(state.reportYear || '')) || all[0] || '');
+  const cs = csAll().filter(x => String(x.date).startsWith(mk)); if (!cs.length) return h;
+  const byC = {}, byK = {}; cs.forEach(x => { byC[x.card] = (byC[x.card] || 0) + Number(x.amount); byK[x.category] = (byK[x.category] || 0) + Number(x.amount); });
+  const sec = `<section class="sec box"><div class="sec-h"><h3>On cards (logged)</h3><b class="num">${inr(cs.reduce((a, x) => a + Number(x.amount), 0))}</b></div>
+    ${Object.entries(byC).sort((p, q) => q[1] - p[1]).map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span class="num">${inr(v)}</span></div>`).join('')}
+    <p class="small muted" style="margin:6px 0 0">${Object.entries(byK).sort((p, q) => q[1] - p[1]).map(([k, v]) => `${esc(k)} ${inr(v)}`).join(' · ')}</p></section>`;
+  const i = h.indexOf('<button class="primary" id="rp-print"'); if (i < 0) return h + sec; const j = h.lastIndexOf('<section', i); return j > 0 ? h.slice(0, j) + sec + h.slice(j) : h + sec;
+})(viewReport);
+{ const m1 = viewMore; viewMore = function () { return m1().replace('<a class="navrow" href="receipts.html">', `<button class="navrow" data-gotab="report"><span aria-hidden="true">📄</span><span class="nt">Monthly statement<br><span class="small muted">any month as a PDF to save or share</span></span><span class="chev">›</span></button><button class="navrow" data-gotab="homelayout"><span aria-hidden="true">🧩</span><span class="nt">Home layout<br><span class="small muted">choose what shows on Home</span></span><span class="chev">›</span></button><a class="navrow" href="receipts.html">`); }; }
 
 /* ======================================================================
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw
