@@ -8354,6 +8354,16 @@ viewTools = (orig => function () { return orig().replace(/(data-gotab="check"[^>
 /* v164: a SIP instalment skipped on purpose (sips.json "skipped": ["YYYY-MM"]) shows as skipped, not missed */
 itemStatus = (orig => function (item, kind) { const r = orig(item, kind); if (kind === 'sips' && r && r.s === 'missed' && Array.isArray(item.skipped) && item.skipped.includes(ymKey(r.due || new Date()))) return { ...r, s: 'skipped', txt: `Skipped this month (${MON[(r.due || new Date()).getMonth()]})`, cls: 'warn' }; return r; })(itemStatus);
 
+/* v165: PF / PPF typed on the phone show straight away (before Excel takes them in) */
+inv = (orig => function () {
+  const x = orig(), b = balPending(); if (!x || !b || !b.values) return x;
+  const v = b.values, out = { ...x };
+  if (Number(v.ppf) > 0) out.ppf = { ...(x.ppf || {}), balance: Number(v.ppf), updated: v.ppfDate || (x.ppf || {}).updated, invested: Number(v.ppfInvested) || (x.ppf || {}).invested };
+  if (Number(v.epf) > 0 && x.epf) { const e = x.epf, d = (Number(v.epf) - (Number(e.epfPassbook) || 0)) + (Number(v.eps) - (Number(e.epsPassbook) || 0));
+    out.epf = { ...e, epfPassbook: Number(v.epf), epsPassbook: Number(v.eps) || e.epsPassbook, value: Math.round((Number(e.value) || 0) + d), invested: Number(v.epfInvested) || e.invested, asOf: v.asOf || e.asOf }; }
+  return out;
+})(inv);
+
 /* ======================================================================
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw
    ====================================================================== */
