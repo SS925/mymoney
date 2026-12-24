@@ -8351,6 +8351,9 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
 setTimeout(() => { if (state.cfg && state.data && !LS.get('tourDone', false) && (isViewer() || !LS.get('tourSeenOwner', false)) && state.tab === 'home' && !document.querySelector('.lock')) { if (!isViewer()) LS.set('tourSeenOwner', true); if (isViewer()) tourShow(0); } }, 2500);
 
 viewTools = (orig => function () { return orig().replace(/(data-gotab="check"[^>]*>[\s\S]*?)Data check/, '$1Health check').replace(/(data-gotab="report"[^>]*>[\s\S]*?)Report</, '$1Monthly statement<').replace(/(data-gotab="paycal"[^>]*>[\s\S]*?)Bill-pay calendar/, '$1Payday & bill calendar'); })(viewTools);
+/* v164: a SIP instalment skipped on purpose (sips.json "skipped": ["YYYY-MM"]) shows as skipped, not missed */
+itemStatus = (orig => function (item, kind) { const r = orig(item, kind); if (kind === 'sips' && r && r.s === 'missed' && Array.isArray(item.skipped) && item.skipped.includes(ymKey(r.due || new Date()))) return { ...r, s: 'skipped', txt: `Skipped this month (${MON[(r.due || new Date()).getMonth()]})`, cls: 'warn' }; return r; })(itemStatus);
+
 /* ======================================================================
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw
    ====================================================================== */
