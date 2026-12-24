@@ -1,11 +1,11 @@
 /* Offline support: the app files are cached; GitHub data is never cached here
    (the app keeps the last data it loaded in its own storage). */
-const V = 160, CACHE = 'mymoney-v' + V;   // bump V together with ?v= in index.html
+const V = 161, CACHE = 'mymoney-v' + V;   // bump V together with ?v= in index.html
 const FILES = ['./', 'index.html', 'receipts.html', 'styles.css', 'app.min.js', 'styles.css?v=' + V, 'app.min.js?v=' + V, 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon.svg?v=2', 'icon-192.png?v=2', 'icon-512.png?v=2'];
 // 'reload' = never take old copies from the browser cache when installing a new version
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'mymoney-share').map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'mymoney-share' && k !== 'mymoney-fonts').map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
@@ -26,6 +26,11 @@ self.addEventListener('fetch', e => {
     })());
     return;
   }
+  // Google fonts never change for a URL: keep them on the phone (faster start, works offline)
+  if (e.request.method === 'GET' && /^fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
+    e.respondWith(caches.open('mymoney-fonts').then(c => c.match(e.request).then(r => r || fetch(e.request).then(res => { if (res.ok || res.type === 'opaque') c.put(e.request, res.clone()); return res; }))));
+    return;
+  }
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;   // GitHub API goes straight to the network
   // app.js?v=NN and styles.css?v=NN never change for a version: open them straight from the phone (no waiting for the network)
   if (/[?&]v=\d+/.test(url.search)) {
@@ -38,9 +43,11 @@ self.addEventListener('fetch', e => {
     if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return r;
   });
   const saved = () => caches.match(e.request).then(r => r || caches.match('index.html'));
+  // faster start: when the phone already has a copy, open it at once (the fresh copy is saved for next time;
+  // a new app version still arrives through sw.js and reloads the page by itself)
   e.respondWith(new Promise(done => {
     let settled = false; const finish = r => { if (!settled && r) { settled = true; done(r); } };
-    const t = setTimeout(() => saved().then(r => r && finish(r)), 3000);
+    const t = setTimeout(() => saved().then(r => r && finish(r)), 250);
     net.then(r => { clearTimeout(t); finish(r); }).catch(() => { clearTimeout(t); saved().then(r => finish(r || Response.error())); });
   }));
 });

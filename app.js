@@ -371,7 +371,7 @@ function render() {
   if (isViewer() && !viewerMay(state.tab)) state.tab = famAllowed()[0] || 'home';
   document.body.dataset.tab = state.tab;
   const views = { home: viewHomeSimple, specstocks: viewSpecStocks, sipgrow: viewSipGrow, holidays: viewHolidays, income: viewIncome, wallet: viewWallet, yearplan: viewYearPlan,  stockwatch: viewStockWatch,    ask: viewAsk, balance: viewBalance, whyover: viewWhyOver, alertset: viewAlertSet,  moneydate: viewMoneyDate,   wrapped: viewWrapped,  rentplan: viewRentPlan,  paycal: viewPayCal, dips: viewDips,  homeloan: viewHomeLoan, car: viewCar, whatif: viewWhatIf, fundrev: viewFundRev,  famtx: viewFamTx, earned: viewEarned, credit: viewCredit, yearend: viewYearEnd, moneyin: viewMoneyIn, mplan: viewMoneyPlan, subplan: () => viewDocKind('subplan'),  tidy: viewTidy, lic: viewLic, subcheck: viewSubsAll, newpay: viewSort, spends: viewSpends, afford: viewAfford, rent: viewRent,  worth: viewWorth, salary: viewSalary, money: viewMoney, invest: viewInvest, tx: viewTx, add: viewAdd, budget: viewBudget, future: viewFuture, more: viewMore,  trade: viewTrade, pfedit: viewPfEdit, sips: viewSips, bills: viewBills, goals: viewGoals, tax: viewTax, report: viewReport, coaching: viewCoaching, import: viewImport, lockset: viewLockSettings, recat: viewRecat, loans: viewLoans, cover: viewCover,  sort: viewSort, shared: viewShared,    subs: viewSubsAll, nospend: viewNoSpend,   dupes: viewDupes, check: viewCheck,  gains: viewGains, overlap: viewOverlap, divs: viewDivs, restore: viewRestore, ccards: viewCards, holdings: viewHoldings, pcode: viewPcode, coverage: viewCoverage,
-    mix: viewMix, alerts: () => viewLongTerm() + viewDocKind('alerts'), others: () => viewInvestFds() + viewDocKind('others'), regime: viewRegime, emergency: viewEmergency, efund: () => viewEfMerged(worthNow()), yr2026: () => viewYearReview(), payday: () => viewPayday(), homelayout: () => viewHomeLayout(), documents: () => viewDocKind('documents'),  tools: viewTools,  };
+    mix: viewMix, alerts: () => viewLongTerm() + viewDocKind('alerts'), others: () => viewInvestFds() + viewDocKind('others'), regime: viewRegime, emergency: viewEmergency, efund: () => viewEfMerged(worthNow()), yr2026: () => viewYearReview(), payday: () => viewPayday(), homelayout: () => viewHomeLayout(), screens: () => viewScreens(), saving: () => viewSaving(), warrantyv: () => viewWarrantyV(), documents: () => viewDocKind('documents'),  tools: viewTools,  };
   v.innerHTML = (state.searchOpen ? homeSearchBox() : '') + helpPanel() + (state.tab === 'home' ? staleBanner() : '') + subnav() + chartBlock(state.tab) + (state.tab === 'home' && !isViewer() ? (() => { try { return homeWalletGrid(); } catch (e) { return ''; } })() : '') + views[state.tab]();
   { const hb = document.getElementById('btn-help'); if (hb) { hb.hidden = !HELP[state.tab]; hb.classList.toggle('on', !!state.helpOpen); } }
   if (state.tab === 'more' || state.tab === 'sheet' || state.tab === 'sheets') bindSheets();
@@ -4341,7 +4341,7 @@ function healthItems() {
 }
 function viewCheck() {
   const items = healthItems(), bad = items.filter(i => !i.good).length;
-  return `<section class="hero"><p class="hero-k" style="margin-top:0">Data health</p><h2 class="hero-v">${bad ? `${bad} thing${bad === 1 ? '' : 's'} to fix` : 'All good'}</h2></section>
+  return `<section class="hero"><p class="hero-k" style="margin-top:0">Health check</p><h2 class="hero-v">${bad ? `${bad} thing${bad === 1 ? '' : 's'} to fix` : 'All good'}</h2></section>
     <section class="sec box">${items.map(i => `<div class="kv"><span>${esc(i.title)}${i.good ? '' : `<br><span class="small muted">${esc(i.fix)}</span>`}</span>${i.good ? '<span class="good">✓</span>' : i.tab ? `<button class="chip" data-gotab="${i.tab}">Fix</button>` : '<span class="warn">!</span>'}</div>`).join('')}</section>`;
 }
 
@@ -8150,6 +8150,131 @@ viewReport = (orig => function () {
   const i = h.indexOf('<button class="primary" id="rp-print"'); if (i < 0) return h + sec; const j = h.lastIndexOf('<section', i); return j > 0 ? h.slice(0, j) + sec + h.slice(j) : h + sec;
 })(viewReport);
 { const m1 = viewMore; viewMore = function () { return m1().replace('<a class="navrow" href="receipts.html">', `<button class="navrow" data-gotab="report"><span aria-hidden="true">📄</span><span class="nt">Monthly statement<br><span class="small muted">any month as a PDF to save or share</span></span><span class="chev">›</span></button><button class="navrow" data-gotab="homelayout"><span aria-hidden="true">🧩</span><span class="nt">Home layout<br><span class="small muted">choose what shows on Home</span></span><span class="chev">›</span></button><a class="navrow" href="receipts.html">`); }; }
+
+/* v161: health check, hide unused screens, saving for (big purchases), warranty vault */
+// ---- Health check: Data check plus what's stale or missing
+healthItems = (orig => function () {
+  const out = orig(), ok = (good, title, fix, tab) => out.push({ good, title, fix, tab });
+  const pa = state.data && state.data.pushedAt ? new Date(/[Zz]|[+-]\d\d:?\d\d$/.test(state.data.pushedAt) ? state.data.pushedAt : state.data.pushedAt + '+05:30') : null, age = pa ? Math.floor((Date.now() - pa) / DAY) : null;
+  ok(age != null && age < 7, age == null ? 'Excel has never sent data' : `Excel last sent data ${age === 0 ? 'today' : age + ' days ago'}`, 'Open the workbook on the PC and run AppLinkNow (Alt+F8)', 'coverage');
+  (state.docs.ccards || []).forEach(c => { const cy = cardCycle(c), bill = Number(c.outstanding) || 0; if (!cy || !(bill > 0)) return;
+    const logged = csAll().filter(x => x.card === c.name && x.date >= cy.from && x.date <= cy.to).reduce((a, x) => a + Number(x.amount), 0);
+    ok(logged >= bill * 0.8, `${c.name}: ${inr(logged)} of the ${inr(bill)} bill logged`, 'Add the card purchases you remember (Spend → Cards → Add a card spend)', 'ccards'); });
+  (state.docs.goals || []).filter(g => Number(g.target) > 0).forEach(g => ok((g.links || []).length > 0 || Number(g.monthly) > 0, `Goal “${String(g.name).split(/[(–]/)[0].trim()}” has a fund or monthly saving`, 'Link a fund or set a monthly amount on the goal', 'goals'));
+  const soon = [];
+  (state.docs.subplan || []).forEach(x => { if (x && x.renew) { const d = pDate(x.renew), k2 = d ? Math.round((d - dayOnly(new Date())) / DAY) : null; if (k2 != null && k2 >= 0 && k2 <= 30) soon.push(`${x.name} ${fDay(d).replace(/ \d{4}$/, '')}`); } });
+  (state.docs.warranty || []).forEach(w => { const e = wEnd(w), k2 = e ? Math.round((e - dayOnly(new Date())) / DAY) : null; if (k2 != null && k2 >= 0 && k2 <= 30) soon.push(`${w.name} warranty ${fDay(e).replace(/ \d{4}$/, '')}`); });
+  ok(!soon.length, soon.length ? `Renewing in 30 days: ${soon.join(', ')}` : 'No renewals or warranties ending in the next 30 days', 'Check the price before it renews, or claim the warranty', 'subplan');
+  const lim = (state.docs.profile || {}).csLimits || {}; ok(Object.keys(lim).length > 0, 'Card category limits set', 'Spend → Cards → Set limits per category', 'ccards');
+  return out;
+})(healthItems);
+TITLES.check = 'Health check';
+homeAlerts2 = (orig => function () { const l = orig(); try { const bad = healthItems().filter(i => !i.good).length; if (bad >= 3) l.push(['info', `🩺 Health check: ${bad} things to look at <button class="linkbtn" data-gotab="check">Open ›</button>`]); } catch (e) {} return l; })(homeAlerts2);
+
+// ---- Hide unused screens: count which screens are opened (on this phone), suggest hiding the never-used ones
+const KEEP_TABS = new Set(['home', 'money', 'invest', 'worth', 'more', 'tools', 'screens', 'settings', 'add', 'check', 'ccards', 'tx']);
+render = (orig => function () { try { const t = state.tab, u = LS.get('tabUse', {}); if (t && t !== state._lastTab) { u[t] = { n: ((u[t] || {}).n || 0) + 1, at: isoToday() }; LS.set('tabUse', u); state._lastTab = t; } if (!LS.get('tabUseSince', null)) LS.set('tabUseSince', isoToday()); } catch (e) {} return orig.apply(this, arguments); })(render);
+const hiddenTabs = () => new Set(LS.get('hiddenTabs', []));
+subnav = (orig => function () { const H = hiddenTabs(); if (!H.size) return orig(); const g = groupOf(state.tab), keep = SUBNAV[g]; if (!keep) return orig(); SUBNAV[g] = keep.filter(([t]) => !H.has(t) || t === state.tab); try { return orig(); } finally { SUBNAV[g] = keep; } })(subnav);
+viewTools = (orig => function () { const H = hiddenTabs(); let h = orig(); H.forEach(t => { h = h.replace(new RegExp(`<button class="sc" data-gotab="${t}"[\\s\\S]*?</button>`, 'g'), ''); }); return h + (H.size ? `<p class="small muted" style="text-align:center">${H.size} screen${H.size === 1 ? '' : 's'} hidden · <button class="linkbtn" data-gotab="screens">Show again</button></p>` : ''); })(viewTools);
+function allScreens() {
+  const seen = new Map(); Object.values(SUBNAV).forEach(l => l.forEach(([t, lab]) => { if (!seen.has(t)) seen.set(t, lab); }));
+  const H0 = LS.get('hiddenTabs', []); LS.set('hiddenTabs', []); const tl = viewTools(); LS.set('hiddenTabs', H0);
+  for (const m2 of tl.matchAll(/<button class="sc" data-gotab="(\w+)"[^>]*>([\s\S]*?)<\/button>/g)) { const lab = m2[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); if (!seen.has(m2[1])) seen.set(m2[1], lab); }
+  return [...seen].filter(([t]) => !KEEP_TABS.has(t));
+}
+function viewScreens() {
+  const u = LS.get('tabUse', {}), since = LS.get('tabUseSince', isoToday()), days = Math.max(0, Math.round((Date.now() - pDate(since)) / DAY)), H = hiddenTabs();
+  const L = allScreens().map(([t, lab]) => ({ t, lab, n: (u[t] || {}).n || 0, at: (u[t] || {}).at })).sort((a, b) => a.n - b.n || a.lab.localeCompare(b.lab)), never = L.filter(x => !x.n && !H.has(x.t));
+  return `<section class="hero"><p class="hero-k" style="margin-top:0">Screens you use</p><h2 class="hero-v num">${never.length} never opened</h2><p class="hero-s" style="margin:-6px 0 0">counted on this phone for ${days} day${days === 1 ? '' : 's'}${days < 30 ? ' – suggestions get better after a month' : ''}</p></section>
+    ${never.length && days >= 30 ? `<button class="primary" id="sc-hideall" style="margin:0 0 12px">Hide the ${never.length} never-opened screens</button>` : ''}
+    <section class="sec box">${L.map(x => `<div class="kv" style="align-items:center"><span>${esc(x.lab)}<br><span class="small muted">${x.n ? `opened ${x.n}× · last ${esc(fDay(pDate(x.at)).replace(/ \d{4}$/, ''))}` : 'never opened'}</span></span>
+      <label class="tick small"><input type="checkbox" data-schide="${x.t}" ${H.has(x.t) ? 'checked' : ''}> Hide</label></div>`).join('')}</section>
+    <p class="note">Hidden screens drop off the tabs and All tools. Nothing is deleted – untick to bring one back. Search still finds them.</p>`;
+}
+document.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset || t.dataset.schide == null) return; const H = hiddenTabs(); if (t.checked) H.add(t.dataset.schide); else H.delete(t.dataset.schide); LS.set('hiddenTabs', [...H]); });
+document.addEventListener('click', e => { if (e.target && e.target.id === 'sc-hideall') { const u = LS.get('tabUse', {}), H = hiddenTabs(); allScreens().forEach(([t]) => { if (!(u[t] || {}).n) H.add(t); }); LS.set('hiddenTabs', [...H]); toast(`${H.size} screens hidden`); render(); } });
+TITLES.screens = 'Screens you use'; NAV_OF.screens = 'more';
+homeAlerts2 = (orig => function () { const l = orig(); try { const since = LS.get('tabUseSince', null); if (since && (Date.now() - pDate(since)) / DAY >= 30 && !LS.get('screensAsked', false)) { const u = LS.get('tabUse', {}), H = hiddenTabs(), nv = allScreens().filter(([t]) => !(u[t] || {}).n && !H.has(t)).length; if (nv >= 5) l.push(['info', `🧹 ${nv} screens you never opened in a month – <button class="linkbtn" data-gotab="screens" data-scask>hide them?</button>`]); } } catch (e) {} return l; })(homeAlerts2);
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-scask]')) LS.set('screensAsked', true); });
+
+// ---- Saving for: big purchases and yearly costs (app/sinking.json) – what to put aside each month
+function skMonthsLeft(x) { if (!x.due) return null; const [y, m] = String(x.due).split('-').map(Number), now = new Date(); return Math.max(1, (y - now.getFullYear()) * 12 + (m - 1 - now.getMonth())); }
+function viewSaving() {
+  const L = state.docs.sinking || [], ed = state.skEdit;
+  const rows = L.map(x => { const left = Math.max(0, (Number(x.target) || 0) - (Number(x.saved) || 0)), ml = skMonthsLeft(x), per = ml ? left / ml : 0, pct = x.target ? Math.min(1, (Number(x.saved) || 0) / x.target) : 0;
+    return { x, left, ml, per, pct }; });
+  const monthly = rows.reduce((a, r) => a + r.per, 0);
+  return `<section class="hero"><p class="hero-k" style="margin-top:0">Saving for</p><h2 class="hero-v num">${inr(monthly)}</h2><p class="hero-s" style="margin:-6px 0 0">to put aside a month for ${L.length} thing${L.length === 1 ? '' : 's'}</p></section>
+    ${rows.map(({ x, left, ml, per, pct }) => `<section class="sec box"><div class="sec-h"><h3>${esc(x.name)}</h3><span class="small num">${inr(x.saved || 0)} of ${inr(x.target)}</span></div>
+      <div class="meter ${pct >= 1 ? '' : ''}"><i style="width:${(pct * 100).toFixed(1)}%"></i></div>
+      <p class="small" style="margin:8px 0 0">${pct >= 1 ? '<b class="good">Ready ✓</b>' : `<b class="num">${inr(per)}</b> a month · ${inr(left)} to go · by ${esc(x.due ? MON[Number(x.due.slice(5)) - 1] + ' ' + x.due.slice(0, 4) : '–')}${ml ? ` (${ml} month${ml === 1 ? '' : 's'})` : ''}`}</p>
+      ${x.note ? `<p class="small muted" style="margin:4px 0 0">${esc(x.note)}</p>` : ''}
+      <div class="row2" style="margin-top:10px"><input class="inp num" inputmode="numeric" placeholder="₹ add" id="sk-amt-${esc(x.id)}" aria-label="Amount to add to ${esc(x.name)}"><button class="secondary" data-skadd="${esc(x.id)}">Add money</button></div>
+      <p style="margin:8px 0 0"><button class="linkbtn" data-skedit="${esc(x.id)}">Edit</button>${pct >= 1 ? ` · <button class="linkbtn" data-skdone="${esc(x.id)}">${x.yearly ? 'Paid – start next year' : 'Bought – remove'}</button>` : ''}</p></section>`).join('')}
+    <section class="sec box"><div class="sec-h"><h3>${ed ? 'Edit' : 'Add something to save for'}</h3></div>
+      <label class="f" for="sk-name">What</label><input class="inp" id="sk-name" placeholder="e.g. New phone, Goa trip, TV" value="${esc(ed ? ed.name : '')}">
+      <div class="row2"><div><label class="f" for="sk-target">Cost (₹)</label><input class="inp num" id="sk-target" inputmode="numeric" value="${ed ? ed.target : ''}"></div><div><label class="f" for="sk-due">By (month)</label><input class="inp" id="sk-due" type="month" value="${esc(ed ? ed.due || '' : '')}"></div></div>
+      <div class="row2"><div><label class="f" for="sk-saved">Already saved (₹)</label><input class="inp num" id="sk-saved" inputmode="numeric" value="${ed ? ed.saved || 0 : 0}"></div><div><label class="tick" style="margin-top:28px"><input type="checkbox" id="sk-yearly" ${ed && ed.yearly ? 'checked' : ''}> Every year</label></div></div>
+      <button class="primary" id="sk-save">${ed ? 'Save changes' : 'Add'}</button>${ed ? `<button class="secondary" id="sk-cancel">Cancel</button><button class="linkbtn bad" id="sk-del" style="margin-top:8px">Delete</button>` : ''}</section>
+    <p class="note">Money you add here is just a note of what you’ve put aside (e.g. in your savings account) – it doesn’t move any money.</p>`;
+}
+document.addEventListener('click', async e => {
+  const t = e.target; if (!t || !t.closest) return; const L = state.docs.sinking || (state.docs.sinking = []);
+  const save = async msg => { try { await saveDoc('sinking', msg); toast('Saved'); } catch (err) { toast(err.message || 'Couldn’t reach GitHub'); } render(); };
+  const a = t.closest('[data-skadd]'); if (a) { const x = L.find(y => y.id === a.dataset.skadd), v = numOf((document.getElementById('sk-amt-' + x.id) || {}).value); if (!(v > 0)) { toast('Type the amount'); return; } x.saved = Math.round((Number(x.saved) || 0) + v); await save(`Saved for ${x.name}`); return; }
+  const ed = t.closest('[data-skedit]'); if (ed) { state.skEdit = { ...L.find(y => y.id === ed.dataset.skedit) }; render(); setTimeout(() => { const n2 = document.getElementById('sk-name'); if (n2) n2.scrollIntoView({ block: 'center' }); }, 50); return; }
+  const dn = t.closest('[data-skdone]'); if (dn) { const i = L.findIndex(y => y.id === dn.dataset.skdone), x = L[i]; if (x.yearly && x.due) { const [y, m] = x.due.split('-').map(Number); x.due = `${y + 1}-${String(m).padStart(2, '0')}`; x.saved = 0; } else L.splice(i, 1); await save('Saving pot done'); return; }
+  if (t.id === 'sk-cancel') { state.skEdit = null; render(); return; }
+  if (t.id === 'sk-del' && state.skEdit) { if (!confirmInline(t)) { t.textContent = 'Delete? Tap again'; return; } const i = L.findIndex(y => y.id === state.skEdit.id); if (i >= 0) L.splice(i, 1); state.skEdit = null; await save('Saving pot deleted'); return; }
+  if (t.id === 'sk-save') { const name = document.getElementById('sk-name').value.trim(), target = Math.round(numOf(document.getElementById('sk-target').value)); if (!name || !(target > 0)) { toast('Type what and how much'); return; }
+    const vals = { name, target, due: document.getElementById('sk-due').value || '', saved: Math.round(numOf(document.getElementById('sk-saved').value)), yearly: document.getElementById('sk-yearly').checked };
+    if (state.skEdit) Object.assign(L.find(y => y.id === state.skEdit.id) || {}, vals); else L.push({ id: uid('sk'), ...vals }); state.skEdit = null; await save('Saving for'); }
+});
+TITLES.saving = 'Saving for'; NAV_OF.saving = 'worth';
+SUBNAV.worth = SUBNAV.worth.slice(0, 2).concat([['saving', 'Saving for']], SUBNAV.worth.slice(2));
+
+// ---- Warranty vault (app/warranty.json; bill photos in warranty/<id>.jpg in the private repo; phone alerts 30 and 7 days before the end)
+function viewWarrantyV() {
+  const L = (state.docs.warranty || []).slice().sort((a, b) => (wEnd(a) || 0) - (wEnd(b) || 0)), today = dayOnly(new Date()), ed = state.wEdit;
+  const live = L.filter(w => (wEnd(w) || 0) >= today), over = L.filter(w => (wEnd(w) || 0) < today);
+  const row = w => { const e = wEnd(w), k = e ? Math.round((e - today) / DAY) : null;
+    return `<div class="kv" style="align-items:flex-start"><span>${esc(w.name)}<br><span class="small muted">bought ${esc(fDay(pDate(w.bought)))}${w.price ? ' · ' + inr(w.price) : ''}${w.shop ? ' · ' + esc(w.shop) : ''}</span>
+      <br><span class="small">${w.photo ? `<button class="linkbtn" data-wphoto="${esc(w.id)}">🧾 Bill</button> · ` : ''}<button class="linkbtn" data-wedit="${esc(w.id)}">Edit</button></span></span>
+      <span style="text-align:right"><b class="${k == null ? '' : k < 0 ? 'muted' : k <= 30 ? 'warn' : 'good'}">${k == null ? '–' : k < 0 ? 'Ended' : k === 0 ? 'Ends today' : k <= 60 ? `${k} days left` : 'Covered'}</b><br><span class="small muted">${e ? 'until ' + esc(fDay(e)) : ''}</span></span></div>`; };
+  return `<section class="hero"><p class="hero-k" style="margin-top:0">Warranty vault</p><h2 class="hero-v num">${live.length} covered</h2><p class="hero-s" style="margin:-6px 0 0">${live.filter(w => Math.round((wEnd(w) - today) / DAY) <= 30).length ? 'one ends within 30 days – check it now' : 'phone alert 30 and 7 days before each ends'}</p></section>
+    ${state.wPhoto ? `<section class="sec box"><div class="sec-h"><h3>Bill</h3><button class="linkbtn" id="w-phx">Close</button></div><img src="${state.wPhoto}" alt="Bill photo" style="width:100%;border-radius:12px"></section>` : ''}
+    ${live.length ? `<section class="sec box">${live.map(row).join('')}</section>` : ''}
+    <section class="sec box"><div class="sec-h"><h3>${ed ? 'Edit' : 'Add a purchase'}</h3></div>
+      <label class="f" for="w-name">What</label><input class="inp" id="w-name" placeholder="e.g. iPhone 15, Samsung fridge" value="${esc(ed ? ed.name : '')}">
+      <div class="row2"><div><label class="f" for="w-bought">Bought on</label><input class="inp" id="w-bought" type="date" value="${esc(ed ? ed.bought : isoToday())}"></div><div><label class="f" for="w-months">Warranty (months)</label><input class="inp num" id="w-months" inputmode="numeric" value="${ed ? ed.months : 12}"></div></div>
+      <div class="row2"><div><label class="f" for="w-price">Price (₹)</label><input class="inp num" id="w-price" inputmode="numeric" value="${ed && ed.price ? ed.price : ''}"></div><div><label class="f" for="w-shop">Shop</label><input class="inp" id="w-shop" value="${esc(ed ? ed.shop || '' : '')}" placeholder="Amazon, Croma…"></div></div>
+      <label class="f" for="w-file">Bill photo (optional)</label><input class="inp" id="w-file" type="file" accept="image/*">
+      <button class="primary" id="w-save">${ed ? 'Save changes' : 'Add'}</button>${ed ? `<button class="secondary" id="w-cancel">Cancel</button><button class="linkbtn bad" id="w-del" style="margin-top:8px">Delete</button>` : ''}</section>
+    ${over.length ? `<details class="goal-more"><summary>Ended (${over.length})</summary>${over.map(row).join('')}</details>` : ''}
+    <p class="note">Bill photos are kept in your private data repo, shrunk to save space.</p>`;
+}
+document.addEventListener('click', async e => {
+  const t = e.target; if (!t || !t.closest) return; const L = state.docs.warranty || (state.docs.warranty = []);
+  const ph = t.closest('[data-wphoto]'); if (ph) { const w = L.find(y => y.id === ph.dataset.wphoto); try { const r = await GH.call('GET', w.photo, { raw: true }); if (!r.ok) throw httpError(r.status); state.wPhoto = URL.createObjectURL(await r.blob()); render(); window.scrollTo(0, 0); } catch (err) { toast(err.message || 'Couldn’t load the photo'); } return; }
+  if (t.id === 'w-phx') { state.wPhoto = null; render(); return; }
+  const ed = t.closest('[data-wedit]'); if (ed) { state.wEdit = { ...L.find(y => y.id === ed.dataset.wedit) }; render(); setTimeout(() => document.getElementById('w-name').scrollIntoView({ block: 'center' }), 50); return; }
+  if (t.id === 'w-cancel') { state.wEdit = null; render(); return; }
+  if (t.id === 'w-del' && state.wEdit) { if (!confirmInline(t)) { t.textContent = 'Delete? Tap again'; return; } const i = L.findIndex(y => y.id === state.wEdit.id); if (i >= 0) L.splice(i, 1); state.wEdit = null; try { await saveDoc('warranty', 'Warranty deleted'); toast('Deleted'); } catch (err) { toast(err.message || 'Couldn’t reach GitHub'); } render(); return; }
+  if (t.id === 'w-save') {
+    const name = document.getElementById('w-name').value.trim(), bought = document.getElementById('w-bought').value; if (!name || !bought) { toast('Type what and when'); return; }
+    const vals = { name, bought, months: Math.max(1, Math.round(numOf(document.getElementById('w-months').value) || 12)), price: Math.round(numOf(document.getElementById('w-price').value)) || 0, shop: document.getElementById('w-shop').value.trim() };
+    const w = state.wEdit ? Object.assign(L.find(y => y.id === state.wEdit.id) || {}, vals) : (L.push({ id: uid('w'), ...vals }), L[L.length - 1]);
+    t.disabled = true; t.textContent = 'Saving…';
+    try { const f = document.getElementById('w-file').files[0];
+      if (f) { const b = await photoB64(f), path = `warranty/${w.id}.jpg`; let sha; try { const r0 = await GH.call('GET', path); if (r0.ok) sha = (await r0.json()).sha; } catch (err) {}
+        const r = await GH.call('PUT', path, { body: { message: `Warranty bill ${w.name}`, content: b, branch: state.cfg.branch || 'main', ...(sha ? { sha } : {}) } }); if (!r.ok) throw httpError(r.status); w.photo = path; }
+      await saveDoc('warranty', 'Warranty'); state.wEdit = null; toast('Saved'); } catch (err) { toast(err.message || 'Couldn’t reach GitHub'); }
+    render();
+  }
+});
+TITLES.warrantyv = 'Warranty vault'; NAV_OF.warrantyv = 'more';
+{ const m2 = viewMore; viewMore = function () { return m2().replace('<a class="navrow" href="receipts.html">', `<button class="navrow" data-gotab="check"><span aria-hidden="true">🩺</span><span class="nt">Health check<br><span class="small muted">what’s stale or missing</span></span><span class="chev">›</span></button><button class="navrow" data-gotab="warrantyv"><span aria-hidden="true">🧾</span><span class="nt">Warranty vault<br><span class="small muted">bills and warranty end dates</span></span><span class="chev">›</span></button><button class="navrow" data-gotab="screens"><span aria-hidden="true">🧹</span><span class="nt">Screens you use<br><span class="small muted">hide the ones you never open</span></span><span class="chev">›</span></button><a class="navrow" href="receipts.html">`); }; }
 
 /* ======================================================================
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw
