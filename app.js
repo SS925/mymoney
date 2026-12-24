@@ -565,7 +565,7 @@ function payLabelFor(ym) { const [y, m] = String(ym || budgetYm()).split('-').ma
 /* project bonus this budget month – bank credits in 'Project Bonus' + any incentive on the payslip – kept out of regular income */
 function bonusIn(ym) {
   ym = ym || budgetYm(); const r = payslipRow(payLabelFor(ym));
-  const bank = allTx().filter(t => t.Type === 'Income' && /^Project Bonus$/i.test(t.Category || '') && String(t.Date).startsWith(ym)).reduce((s, t) => s + Math.abs(n(t.Amount) || 0), 0);
+  const bank = allTx().filter(t => t.Type === 'Income' && /^Project Bonus$/i.test(t.Category || '') && String(t.Date).startsWith(ym)).reduce((s, t) => s + spendAmt(t), 0);
   return (r ? r.bonusNet : 0) + bank;
 }
 /* regular take-home: payslip net pay without the project bonus */
@@ -578,13 +578,13 @@ const ASIDE_OUT = /^Family & Transfers$/i, ASIDE_IN = /^(Family Support|Other In
 function sideKeywords() { const sv = sideJobsSaved(); return (sv ? sv.jobs.map(j => j.keyword) : sheetTable('Side Income', /^Job$/, /^(Total|Used in plan)/).map(r => String(r['Bank keyword'] || '').trim())).filter(k => k && k.length >= 3).map(k => k.toUpperCase()); }
 function budgetSpent(ym) {
   ym = ym || budgetYm(); let spent = 0;
-  for (const t of allTx()) if (t.Type === 'Expenses' && String(t.Date).startsWith(ym) && !ASIDE_OUT.test(t.Category || '')) spent += Math.abs(n(t.Amount) || 0);
+  for (const t of allTx()) if (t.Type === 'Expenses' && String(t.Date).startsWith(ym) && !ASIDE_OUT.test(t.Category || '')) spent += spendAmt(t);
   return spent;
 }
 function budgetAside(ym) {
   ym = ym || budgetYm(); const kw = sideKeywords(); let familyOut = 0, familyIn = 0, partTime = 0;
   for (const t of allTx()) {
-    if (!String(t.Date).startsWith(ym)) continue; const a = Math.abs(n(t.Amount) || 0), d = String(t.Details || '').toUpperCase();
+    if (!String(t.Date).startsWith(ym)) continue; const a = spendAmt(t), d = String(t.Details || '').toUpperCase();
     if (t.Type === 'Expenses' && ASIDE_OUT.test(t.Category || '')) familyOut += a;
     else if (t.Type === 'Income' && kw.some(k => d.includes(k))) partTime += a;
     else if (t.Type === 'Income' && /Family Support/i.test(t.Category || '')) familyIn += a;
@@ -702,7 +702,7 @@ function viewTx() {
     (f.year === 'All' || String(t.Date).startsWith(f.year)) &&
     (f.month === 'All' || String(t.Date).slice(5, 7) === f.month) &&
     (f.cat === 'All' || t.Category === f.cat) &&
-    (!q || `${t.Details} ${t.Category} ${t.Source} ${Math.round(Math.abs(n(t.Amount)))}`.toLowerCase().includes(q)));
+    (!q || `${t.Details} ${t.Category} ${t.Source} ${Math.round(spendAmt(t))}`.toLowerCase().includes(q)));
   let tot = { Income: 0, Expenses: 0 };
   list.forEach(t => { if (t.Type in tot) tot[t.Type] += n(t.Amount) || 0; });
   let html = `<input class="search" id="tx-q" type="search" placeholder="Search merchant, category or amount" value="${esc(f.q)}" autocomplete="off">
@@ -1588,7 +1588,7 @@ function findPayment(item, from, to, types, tol, used) {
     if (t.__ts === undefined) { const d = pDate(t.Date); t.__ts = d ? +d : null; }      // the date is read once per row, not once per bill
     if (t.__ts == null || t.__ts < f0 || t.__ts > t0) return false;
     if (!types.includes(t.Type)) return false;
-    if (amt > 0 && Math.abs(Math.abs(n(t.Amount)) - amt) > Math.max(2, amt * tol)) return false;
+    if (amt > 0 && Math.abs(spendAmt(t) - amt) > Math.max(2, amt * tol)) return false;
     if (!(amt > 0) && !kw) return false;
     return !kw || `${t.Details} ${t.Category}`.toLowerCase().includes(kw);
   }) || null;
@@ -1795,7 +1795,7 @@ function editTrade(id) {
 /* Quick add: the entries you add most often, newest first */
 function quickPicks() {
   const seen = new Set(), out = [];
-  const src = state.pending.map(p => p.entry).concat(allTx().filter(t => /app#/.test(t.Details || '')).map(t => ({ type: t.Type, category: t.Category, amount: Math.abs(n(t.Amount)),
+  const src = state.pending.map(p => p.entry).concat(allTx().filter(t => /app#/.test(t.Details || '')).map(t => ({ type: t.Type, category: t.Category, amount: spendAmt(t),
     note: fullDetails(t).replace(/\s*\((Cash|UPI|Card|Other)\)\s*$/, ''), paidWith: (String(t.Details).match(/\((Cash|UPI|Card|Other)\)/) || [])[1] || 'Cash' })));
   for (const e of src) {
     const key = `${e.type}|${e.category}|${String(e.note || '').toLowerCase()}`;
@@ -1869,7 +1869,7 @@ function viewTax() {
   const ppfC = sheetRowRaw('Savings Schemes', 'Deposited this financial year'), ppf = ppfC ? num(ppfC[1]) : 0;
   const elssNames = new Set(invHoldings().filter(h => /ELSS/i.test(h.type)).map(h => h.name.toLowerCase()));
   const elss = tradeLog().filter(r => r.side === 'Buy' && elssNames.has(String(r.name).toLowerCase()) && inFy(r)).reduce((s, r) => s + (Number(r.amount) || 0), 0);
-  const ins = tbl('AppRecent').filter(t => t.Type === 'Expenses' && /insurance|lic/i.test(t.Category) && /\blic\b|life/i.test(t.Details) && inFy(t)).reduce((s, t) => s + Math.abs(n(t.Amount)), 0);
+  const ins = tbl('AppRecent').filter(t => t.Type === 'Expenses' && /insurance|lic/i.test(t.Category) && /\blic\b|life/i.test(t.Details) && inFy(t)).reduce((s, t) => s + spendAmt(t), 0);
   const x80 = excel80C();
   const items = x80 ? x80.items.map(i => [i.label, i.v, i.note]) : [['EPF – your share (estimated)', epf], ['PPF deposits', ppf], ['ELSS buys', elss], ['Life insurance premiums (LIC)', ins]];
   const used = x80 && x80.total != null ? x80.total : items.reduce((s, x) => s + x[1], 0), left = Math.max(0, 150000 - used);
@@ -1888,9 +1888,9 @@ function viewTax() {
       ${cg.map(x => `<div class="kv small"><span class="muted">${esc(fDay(pDate(x.date)))} · ${esc(x.name)}</span><span class="num ${x.gain >= 0 ? 'good' : 'bad'}">${inr(x.gain)}</span></div>`).join('')}`
         : '<p class="small muted">No sells this financial year.</p>'}
       <p class="small muted" style="margin:8px 0 0">Estimate using average cost from your buy/sell log. Not tax advice – check with your tax filing or a CA.</p></section>
-    ${(() => { const hl = tbl('AppRecent').filter(t => t.Type === 'Expenses' && /insurance|medical/i.test(t.Category) && /health|mediclaim|star|niva|care|hdfc ergo|icici lombard|bajaj allianz|tata aig/i.test(t.Details) && inFy(t)).reduce((s, t) => s + Math.abs(n(t.Amount)), 0);
-      const intr = tbl('AppRecent').filter(t => t.Type === 'Income' && /interest/i.test(t.Category) && inFy(t)).reduce((s, t) => s + Math.abs(n(t.Amount)), 0);
-      const div = tbl('AppRecent').filter(t => t.Type === 'Income' && /dividend/i.test(t.Category) && inFy(t)).reduce((s, t) => s + Math.abs(n(t.Amount)), 0);
+    ${(() => { const hl = tbl('AppRecent').filter(t => t.Type === 'Expenses' && /insurance|medical/i.test(t.Category) && /health|mediclaim|star|niva|care|hdfc ergo|icici lombard|bajaj allianz|tata aig/i.test(t.Details) && inFy(t)).reduce((s, t) => s + spendAmt(t), 0);
+      const intr = tbl('AppRecent').filter(t => t.Type === 'Income' && /interest/i.test(t.Category) && inFy(t)).reduce((s, t) => s + spendAmt(t), 0);
+      const div = tbl('AppRecent').filter(t => t.Type === 'Income' && /dividend/i.test(t.Category) && inFy(t)).reduce((s, t) => s + spendAmt(t), 0);
       return `<section class="sec box"><div class="sec-h"><h3>Other items for your return</h3></div>
       <div class="kv"><span>80D – health insurance premiums<br><span class="small muted">up to ₹25,000 (₹50,000 for senior-citizen parents)</span></span><span class="num">${inr(hl)}</span></div>
       <div class="kv"><span>Savings bank interest<br><span class="small muted">80TTA: first ₹10,000 tax-free (old regime)</span></span><span class="num">${inr(intr)}</span></div>
@@ -1910,7 +1910,7 @@ function categoryTrends() {
   for (const t of tbl('AppRecent')) {
     if (t.Type !== 'Expenses') continue;
     const mo = String(t.Date).slice(0, 7), c = t.Category || 'Other'; if (mo !== ym && !prev.includes(mo)) continue;
-    const o = by[c] || (by[c] = { now: 0, before: 0 }); if (mo === ym) o.now += Math.abs(n(t.Amount)); else o.before += Math.abs(n(t.Amount)) / 3;
+    const o = by[c] || (by[c] = { now: 0, before: 0 }); if (mo === ym) o.now += spendAmt(t); else o.before += spendAmt(t) / 3;
   }
   const frac = monthProgress().done || 1;
   return Object.entries(by).map(([name, o]) => ({ name, now: o.now, avg: o.before, diff: o.now - o.before * frac }))
@@ -1938,13 +1938,13 @@ function viewReport() {
   const inYear = all.filter(m => m.startsWith(yr));
   const mk = state.reportMonth && inYear.includes(state.reportMonth) ? state.reportMonth : inYear[0] || String(kpis().month || '').slice(0, 7);
   const tx = tbl('AppRecent').filter(t => String(t.Date).startsWith(mk));
-  const sumT = ty => tx.filter(t => t.Type === ty).reduce((s, t) => s + Math.abs(n(t.Amount)), 0);
+  const sumT = ty => tx.filter(t => t.Type === ty).reduce((s, t) => s + spendAmt(t), 0);
   const xr = tbl('AppMonthly').find(r => String(r.Month).startsWith(mk));
   const row = xr || { Income: sumT('Income'), Spending: sumT('Expenses'), Saved: sumT('Savings') };
   if (!xr) row.LeftOver = row.Income - row.Spending - row.Saved;
-  const cats = {}; tx.filter(t => t.Type === 'Expenses').forEach(t => { cats[t.Category] = (cats[t.Category] || 0) + Math.abs(n(t.Amount)); });
+  const cats = {}; tx.filter(t => t.Type === 'Expenses').forEach(t => { cats[t.Category] = (cats[t.Category] || 0) + spendAmt(t); });
   const top = Object.entries(cats).sort((a, b) => b[1] - a[1]);
-  const inc = {}; tx.filter(t => t.Type === 'Income').forEach(t => { inc[t.Category] = (inc[t.Category] || 0) + Math.abs(n(t.Amount)); });
+  const inc = {}; tx.filter(t => t.Type === 'Income').forEach(t => { inc[t.Category] = (inc[t.Category] || 0) + spendAmt(t); });
   const k = kpis(), d = pDate(mk + '-01'), hs = invHoldings();
   if (state.rpPdfs == null && !state.rpPdfsBusy) { state.rpPdfsBusy = true; ghList('reports').then(l => { state.rpPdfs = l.filter(f => /\.pdf$/i.test(f.name)).map(f => f.name).sort().reverse(); state.rpPdfsBusy = false; if (state.tab === 'report') render(); }).catch(() => { state.rpPdfs = []; state.rpPdfsBusy = false; }); }
   const pdfs = (state.rpPdfs || []).slice(0, 6), pdfBox = pdfs.length ? `<section class="sec box noprint"><div class="sec-h"><h3>Emailed monthly reports</h3></div>${pdfs.map(f => `<button class="linkbtn" data-rp-pdf="${esc(f)}" style="display:block;margin:4px 0">📄 ${esc(f.replace(/\.pdf$/i, ''))}</button>`).join('')}</section>` : '';
@@ -2896,6 +2896,8 @@ function viewLowBalance() {
 /* ======================================================================
    Change a bank transaction's category (becomes a rule at the top of Auto Rules)
    ====================================================================== */
+/* a refund comes in as a NEGATIVE expense: it must reduce spending, not add to it */
+function spendAmt(t) { const a = n(t.Amount) || 0; return t && t.Type === 'Expenses' ? a : Math.abs(a); }
 function txKey(t) { return `${String(t.Date).slice(0, 10)}|${n(t.Amount)}|${String(t.Details || '').slice(0, 60)}`; }
 function upiParts(det) {
   const d = String(det || '').replace(/^bank:\s*\{[^}]*\}\s*/i, '');
@@ -2914,7 +2916,7 @@ function viewRecat() {
   const r = state.recat; if (!r) { state.tab = 'tx'; return viewTx(); }
   const t = r.t, cats = catsFor(r.type);
   return `<section class="card"><p class="small muted" style="margin:0">${esc(fDay(pDate(t.Date)))} · ${esc(t.Source || '')}</p>
-      <h2 style="margin:4px 0 2px">${esc(describe(t).title)} <span class="num">${inr(Math.abs(n(t.Amount)))}</span></h2>
+      <h2 style="margin:4px 0 2px">${esc(describe(t).title)} <span class="num">${inr(spendAmt(t))}</span></h2>
       <p class="small muted" style="margin:0;overflow-wrap:anywhere">${esc(fullDetails(t))}</p>
       <p class="small" style="margin:8px 0 0">Now: ${esc(t.Type)} → ${esc(t.Category)}</p></section>
     <section class="card">
@@ -3129,10 +3131,10 @@ function spendForecast() {
   const tx = allTx().filter(t => t.Type === 'Expenses' && !ASIDE_OUT.test(t.Category || '')), ym = isoToday().slice(0, 7);
   const cur = tx.filter(t => String(t.Date).startsWith(ym)); if (!cur.length) return null;
   const asOf = cur.reduce((m, t) => String(t.Date).slice(0, 10) > m ? String(t.Date).slice(0, 10) : m, ''), day = Number(asOf.slice(8, 10));
-  const spent = cur.reduce((a, t) => a + Math.abs(n(t.Amount) || 0), 0), now = new Date(), rest = [];
+  const spent = cur.reduce((a, t) => a + spendAmt(t), 0), now = new Date(), rest = [];
   for (let i = 1; i <= 3; i++) { const k = ymKey(new Date(now.getFullYear(), now.getMonth() - i, 1));
     const mt = tx.filter(t => String(t.Date).startsWith(k)); if (!mt.length) continue;
-    rest.push(mt.filter(t => Number(String(t.Date).slice(8, 10)) > day).reduce((a, t) => a + Math.abs(n(t.Amount) || 0), 0)); }
+    rest.push(mt.filter(t => Number(String(t.Date).slice(8, 10)) > day).reduce((a, t) => a + spendAmt(t), 0)); }
   if (!rest.length) return null;
   const more = rest.reduce((a, x) => a + x, 0) / rest.length, total = spent + more, net = netPay(), p = activePlan(), limit = spendLimit(net, p);
   return { asOf, spent, more, total, limit, over: limit != null && total > limit, months: rest.length };
@@ -3294,7 +3296,7 @@ function upiGroups() {
     const d = pDate(t.Date); if (!d || d < since) continue;
     const p = upiParts(t.Details).payee; if (!p) continue;
     const key = p.toUpperCase(), o = g[key] || (g[key] = { payee: p, n: 0, sum: 0, last: t, cat: t.Category });
-    o.n++; o.sum += Math.abs(n(t.Amount)); if (t.Date > o.last.Date) o.last = t;
+    o.n++; o.sum += spendAmt(t); if (t.Date > o.last.Date) o.last = t;
   }
   return Object.values(g).sort((a, b) => b.sum - a.sum);
 }
@@ -3352,11 +3354,11 @@ function viewSpends() {
   const m = state.spM && months.includes(state.spM) ? state.spM : months[0], prev = months[months.indexOf(m) + 1];
   const SKIP = /Self Transfer|Investments|Savings|Credit Card Bills|Loans|PF/i;
   const group = ym => { const g = {}; allTx().forEach(t => { if (t.Type !== 'Expenses' || !String(t.Date).startsWith(ym) || SKIP.test(t.Category || '')) return;
-    const k = payeeOf(t), o = g[k] || (g[k] = { name: k, raw: payeeRaw(t), sum: 0, n: 0, cat: t.Category }); o.sum += Math.abs(n(t.Amount)); o.n++; }); return g; };
+    const k = payeeOf(t), o = g[k] || (g[k] = { name: k, raw: payeeRaw(t), sum: 0, n: 0, cat: t.Category }); o.sum += spendAmt(t); o.n++; }); return g; };
   const cur = group(m), old = prev ? group(prev) : {}, top = Object.values(cur).sort((a, b) => b.sum - a.sum).slice(0, state.spAll ? 60 : 15);
   const tot = Object.values(cur).reduce((a, x) => a + x.sum, 0);
   // small UPI spends (under ₹200) – last 12 months
-  const small = {}; allTx().forEach(t => { const a = Math.abs(n(t.Amount)); if (t.Type === 'Expenses' && a > 0 && a < 200 && /UPI|PAYTM|PHONEPE|GPAY/i.test(String(t.Details || '') + t.Category))
+  const small = {}; allTx().forEach(t => { const a = spendAmt(t); if (t.Type === 'Expenses' && a > 0 && a < 200 && /UPI|PAYTM|PHONEPE|GPAY/i.test(String(t.Details || '') + t.Category))
     { const k = String(t.Date).slice(0, 7); const o = small[k] || (small[k] = { sum: 0, n: 0 }); o.sum += a; o.n++; } });
   const sm = months.slice(0, 12).reverse().map(k => ({ k, ...(small[k] || { sum: 0, n: 0 }) })), smMax = Math.max(1, ...sm.map(x => x.sum));
   const yr = sm.reduce((a, x) => a + x.sum, 0), full = sm.filter(x => x.k < isoToday().slice(0, 7)), avg = full.length ? full.reduce((a, x) => a + x.sum, 0) / full.length : 0;
@@ -3436,7 +3438,7 @@ function viewMilestones(w) {
 function viewSavingsRate() {
   // saved from your in-hand salary: money moved to investments (SIPs, PPF, stocks) ÷ the salary that paid for that month; LIC optional
   const ym = isoToday().slice(0, 7), lic = LS.get('srLic', true), by = {};
-  for (const t of allTx()) { const k = String(t.Date).slice(0, 7); if (k >= ym) continue; const a = Math.abs(n(t.Amount) || 0);
+  for (const t of allTx()) { const k = String(t.Date).slice(0, 7); if (k >= ym) continue; const a = spendAmt(t);
     if (t.Type === 'Savings' && /Investments/i.test(t.Category || '')) by[k] = (by[k] || 0) + a;
     else if (lic && t.Type === 'Expenses' && /Insurance/i.test(t.Category || '') && /LIC OF INDIA|NACH\/LIC/i.test(t.Details || '')) by[k] = (by[k] || 0) + a; }
   const months = []; for (let i = 12; i >= 1; i--) { const d = new Date(); months.push(ymKey(new Date(d.getFullYear(), d.getMonth() - i, 1))); }
@@ -3535,7 +3537,7 @@ function newPayees() {
     const p = upiParts(t.Details).payee; if (!p || !/UPI\//i.test(String(t.Details))) continue;
     const k = p.trim().toUpperCase(), d = String(t.Date).slice(0, 10);
     if (!first[k] || d < first[k]) first[k] = d;
-    if (d >= from && /UPI – Other|Uncategorised/.test(t.Category || '')) { const o = g[k] || (g[k] = { payee: p.trim(), n: 0, sum: 0, last: t }); o.n++; o.sum += Math.abs(n(t.Amount)); if (t.Date > o.last.Date) o.last = t; }
+    if (d >= from && /UPI – Other|Uncategorised/.test(t.Category || '')) { const o = g[k] || (g[k] = { payee: p.trim(), n: 0, sum: 0, last: t }); o.n++; o.sum += spendAmt(t); if (t.Date > o.last.Date) o.last = t; }
   }
   return Object.entries(g).filter(([k]) => first[k] >= from).map(([k, o]) => ({ ...o, first: first[k] })).sort((a, b) => b.sum - a.sum);
 }
@@ -3706,7 +3708,7 @@ function subsList() {
   for (const t of allTx()) {
     if (t.Type !== 'Expenses' || !/Subscriptions/i.test(t.Category || '') || String(t.Date) < since) continue;
     const k = payeeOf(t), o = g[k] || (g[k] = { name: k, n: 0, sum: 0, last: '', months: new Set(), amts: [] });
-    o.n++; o.sum += Math.abs(n(t.Amount)); o.months.add(String(t.Date).slice(0, 7)); o.amts.push(Math.abs(n(t.Amount))); if (t.Date > o.last) o.last = String(t.Date).slice(0, 10);
+    o.n++; o.sum += spendAmt(t); o.months.add(String(t.Date).slice(0, 7)); o.amts.push(spendAmt(t)); if (t.Date > o.last) o.last = String(t.Date).slice(0, 10);
   }
   return Object.values(g).map(o => ({ ...o, monthly: o.months.size >= 3, yearly: o.sum })).sort((a, b) => b.yearly - a.yearly);
 }
@@ -4052,8 +4054,8 @@ function xirr(flows) {
 function holdingStats(h) {
   const flows = [];
   for (const r of tradeLog()) { if (String(r.name).toLowerCase() !== h.name.toLowerCase() || r.empty || r.deleting) continue; const d = pDate(r.date); if (!d) continue; flows.push({ d, v: (r.side === 'Sell' ? 1 : -1) * (Number(r.amount) || 0) }); }
-  const divs = dividendsFor(h), divTot = divs.reduce((s, t) => s + Math.abs(n(t.Amount)), 0);
-  divs.forEach(t => { const d = pDate(t.Date); if (d) flows.push({ d, v: Math.abs(n(t.Amount)) }); });
+  const divs = dividendsFor(h), divTot = divs.reduce((s, t) => s + spendAmt(t), 0);
+  divs.forEach(t => { const d = pDate(t.Date); if (d) flows.push({ d, v: spendAmt(t) }); });
   flows.sort((a, b) => a.d - b.d);
   const first = flows.length ? flows[0].d : null;
   if (h.value > 0) flows.push({ d: new Date(), v: h.value });
@@ -4167,7 +4169,7 @@ function findSubscriptions() {
     if (t.Type !== 'Expenses' || /Loans|Housing|Credit Card|Investments/i.test(t.Category)) continue;
     const d = pDate(t.Date); if (!d || d < since) continue;
     const k = payeeKey(t); if (!k || k.length < 3) continue;
-    (g[k] || (g[k] = [])).push({ d, a: Math.abs(n(t.Amount)), t });
+    (g[k] || (g[k] = [])).push({ d, a: spendAmt(t), t });
   }
   const out = [];
   for (const [k, rows] of Object.entries(g)) {
@@ -4202,7 +4204,7 @@ function bindSubs() {
 function viewNoSpend() {
   const end = bankEnd() || new Date(), ym = state.nsMonth || `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}`;
   const [y, m] = ym.split('-').map(Number), days = new Date(y, m, 0).getDate(), spent = {};
-  for (const t of tbl('AppRecent')) { if (t.Type !== 'Expenses' || !String(t.Date).startsWith(ym) || FIXED.has(t.Category) || /Credit Card|Investments|Loans/i.test(t.Category)) continue; const d = Number(String(t.Date).slice(8, 10)); spent[d] = (spent[d] || 0) + Math.abs(n(t.Amount)); }
+  for (const t of tbl('AppRecent')) { if (t.Type !== 'Expenses' || !String(t.Date).startsWith(ym) || FIXED.has(t.Category) || /Credit Card|Investments|Loans/i.test(t.Category)) continue; const d = Number(String(t.Date).slice(8, 10)); spent[d] = (spent[d] || 0) + spendAmt(t); }
   const lastDay = end.getFullYear() === y && end.getMonth() + 1 === m ? end.getDate() : days, first = new Date(y, m - 1, 1).getDay();
   let nos = 0; for (let d = 1; d <= lastDay; d++) if (!spent[d]) nos++;
   let streak = 0; const all = {}; tbl('AppRecent').forEach(t => { if (t.Type === 'Expenses' && !FIXED.has(t.Category) && !/Credit Card|Investments|Loans/i.test(t.Category)) all[String(t.Date).slice(0, 10)] = 1; });
@@ -4222,7 +4224,7 @@ function bindNoSpend() { document.querySelectorAll('[data-ns]').forEach(b => b.o
 /* duplicates */
 function findDupes() {
   const rows = allTx().filter(t => t.Type === 'Expenses' || t.Type === 'Income'), out = [], seen = new Set();
-  const byAmt = {}; rows.forEach(t => { const k = `${t.Type}|${Math.round(Math.abs(n(t.Amount)))}`; (byAmt[k] || (byAmt[k] = [])).push(t); });
+  const byAmt = {}; rows.forEach(t => { const k = `${t.Type}|${Math.round(spendAmt(t))}`; (byAmt[k] || (byAmt[k] = [])).push(t); });
   for (const list of Object.values(byAmt)) {
     if (list.length < 2) continue;
     const L = list.map(t => ({ t, ts: +(pDate(t.Date) || NaN) })).filter(x => isFinite(x.ts)).sort((x, y) => x.ts - y.ts);   // by date: only rows within 2 days are compared
@@ -4240,7 +4242,7 @@ function findDupes() {
 }
 function viewDupes() {
   const list = findDupes();
-  const line = t => `<div class="small" style="margin:2px 0">${esc(fDay(pDate(t.Date)))} · ${esc(t.Category)} · ${inr(Math.abs(n(t.Amount)))}<br><span class="muted" style="overflow-wrap:anywhere">${esc(t._pending ? 'Phone entry (waiting for Excel): ' + (t.Details || '') : fullDetails(t))}</span></div>`;
+  const line = t => `<div class="small" style="margin:2px 0">${esc(fDay(pDate(t.Date)))} · ${esc(t.Category)} · ${inr(spendAmt(t))}<br><span class="muted" style="overflow-wrap:anywhere">${esc(t._pending ? 'Phone entry (waiting for Excel): ' + (t.Details || '') : fullDetails(t))}</span></div>`;
   return `<p class="small muted" style="margin:0 0 10px">Pairs with the same amount within 2 days where at least one is a phone entry – often the same spend added by hand and then found in the bank statement.</p>
     ${list.map(p => `<section class="sec box">${line(p.a)}<hr class="hair">${line(p.b)}
       ${[p.a, p.b].filter(t => t._pending === 'pending').map(t => `<button class="chip" data-dup-del="${esc(t._id)}" data-sha="${esc(t._sha)}">Remove the phone entry</button>`).join('') || '<p class="small muted" style="margin:6px 0 0">Both are already in Excel – delete one row in Budget Tracking if it’s a real duplicate.</p>'}</section>`).join('')
@@ -4325,7 +4327,7 @@ function healthItems() {
   ok(end && (Date.now() - end) / DAY < 7, end ? `Bank data up to ${fDay(end)}` : 'No bank data', 'Upload the statement to Drive, then open Excel on the PC', 'coverage');
   const ps = latestPayslip(), lastPs = ps && ps.months.length ? ps.months[ps.months.length - 1] : '', lm = new Date(); lm.setMonth(lm.getMonth() - 1);
   ok(new RegExp(MON[lm.getMonth()] + '.*' + lm.getFullYear()).test(lastPs) || new RegExp(MON[new Date().getMonth()] + '.*' + new Date().getFullYear()).test(lastPs), `Latest payslip: ${lastPs || 'none'}`, `Upload the ${MONF[lm.getMonth()]} payslip to Drive, then open Excel on the PC`, 'coverage');
-  const upi = tbl('AppRecent').filter(t => t.Type === 'Expenses' && /UPI – Other|Uncategorised/i.test(t.Category) && end && (end - pDate(t.Date)) / DAY < 31).reduce((s, t) => s + Math.abs(n(t.Amount)), 0);
+  const upi = tbl('AppRecent').filter(t => t.Type === 'Expenses' && /UPI – Other|Uncategorised/i.test(t.Category) && end && (end - pDate(t.Date)) / DAY < 31).reduce((s, t) => s + spendAmt(t), 0);
   ok(upi < 5000, `Uncategorised spending last 30 days: ${inr(upi)}`, 'Sort UPI – Other into real categories', 'sort');
   ok(x.epf && Number(x.epf.invested) > 0, 'EPF invested entered', 'Enter it in PF / PPF', 'pfedit');
   const noCode = invHoldings().filter(h => !priceOf(h.code));
@@ -4357,7 +4359,7 @@ function fyIncome() {
   const gross = ps.reduce((s, r) => s + num(r['Gross Earnings']), 0), last = ps.length ? num(ps[ps.length - 1]['Gross Earnings']) : 0;
   const basic = ps.length ? num(ps[ps.length - 1].Basic) : 0, hra = ps.length ? num(ps[ps.length - 1].HRA) : 0;
   const salaryYear = gross + last * Math.max(0, 12 - ps.length), inFy = t => { const d = pDate(t.Date); return d && d >= from; };
-  const sum = re => tbl('AppRecent').filter(t => t.Type === 'Income' && re.test(t.Category) && inFy(t)).reduce((s, t) => s + Math.abs(n(t.Amount)), 0);
+  const sum = re => tbl('AppRecent').filter(t => t.Type === 'Income' && re.test(t.Category) && inFy(t)).reduce((s, t) => s + spendAmt(t), 0);
   const coach = receiptsList().filter(r => pDate(r.date) >= from).reduce((s, r) => s + (r.cur === '₹' ? Number(r.total) || 0 : Number(r.inr) || 0), 0);
   const side = excelSideIncome().reduce((s, j) => s + j.fy, 0);
   return { months, salaryYear, basicM: basic, hraM: hra, interest: sum(/interest/i), dividend: sum(/dividend/i), coach, side, slips: ps.length };
@@ -4511,7 +4513,7 @@ function mpMonth() { return isoToday().slice(0, 7); }
 function mpSpentBy(ym) {
   const by = {}; let other = 0, saved = 0, stocks = 0;
   for (const t of allTx()) {
-    if (!String(t.Date).startsWith(ym)) continue; const a = Math.abs(n(t.Amount) || 0);
+    if (!String(t.Date).startsWith(ym)) continue; const a = spendAmt(t);
     if (t.Type === 'Savings' && /Investments/i.test(t.Category || '')) saved += a;
     else if (t.Type === 'Expenses' && !ASIDE_OUT.test(t.Category || '')) { if (MP_BUCKETS.some(([c]) => c === t.Category)) by[t.Category] = (by[t.Category] || 0) + a; else other += a; }
   }
@@ -4537,7 +4539,7 @@ function viewMoneyPlan0() {
       ${otherPlan || s.other ? line('🧾', 'Other spending (UPI, cash…)', otherPlan, s.other, otherPlan ? '' : 'Planned ₹0 – everything should go on cards', false) : ''}</section>
     <section class="sec box"><div class="sec-h"><h3>Savings</h3><button data-gotab="sips">SIPs</button></div>
       ${line('🔁', 'Mutual fund SIPs', sipTot, mfDone, 'from your buys this month', true)}
-      ${licMonthly() ? line('🛡', 'LIC premium (counts as saving)', licMonthly(), allTx().filter(t => t.Type === 'Expenses' && String(t.Date).startsWith(ym) && isLicTx(t)).reduce((x, t) => x + Math.abs(n(t.Amount) || 0), 0), 'paid from your bank on the 7th', true) : ''}
+      ${licMonthly() ? line('🛡', 'LIC premium (counts as saving)', licMonthly(), allTx().filter(t => t.Type === 'Expenses' && String(t.Date).startsWith(ym) && isLicTx(t)).reduce((x, t) => x + spendAmt(t), 0), 'paid from your bank on the 7th', true) : ''}
       ${ppf ? line('🏛', 'PPF (deposit by the 5th)', ppf, ppfSt.some(x => x.st.s === 'paid') ? ppf : 0, ppfSt[0] ? esc(ppfSt[0].st.txt) : '', true) : ''}
       ${ef ? `<div class="kv"><span>🛟 Emergency fund<br><span class="small muted">into the joint account – your wife’s money, not from your pay</span></span><span class="num">${inr(ef)}<br><button class="linkbtn" data-gotab="efund">Plan</button></span></div>` : ''}
       <div class="kv"><span>All savings from your banks this month</span><b class="num ${s.saved >= sv ? 'good' : ''}">${inr(s.saved)} <span class="small muted">of ${inr(sv)}</span></b></div>
@@ -4661,7 +4663,7 @@ function incomeCredits(since) {
   for (const t of allTx()) {
     if (t.Type !== 'Income') continue; const d = pDate(t.Date); if (!d || d < from) continue;
     const det = String(t.Details || '').toUpperCase(), r = rules.find(x => det.includes(x.keyword.trim().toUpperCase())); if (!r) continue;
-    const amt = Math.abs(n(t.Amount) || 0), keep = Math.round(amt * taxKeepPct(r)), save = Math.round((amt - keep) * (Number(r.save) || 0) / 100);
+    const amt = spendAmt(t), keep = Math.round(amt * taxKeepPct(r)), save = Math.round((amt - keep) * (Number(r.save) || 0) / 100);
     const ef = Math.round(save * efShare() / 100);
     out.push({ t, d, r, amt, keep, save, ef, invest: save - ef, key: `${String(t.Date).slice(0, 10)}|${amt}|${String(t.Details).slice(0, 30)}` });
   }
@@ -4844,7 +4846,7 @@ function viewYearEnd() {
   const p = state.docs.profile || {}, done = ((p.yearEnd || {})[fyKey]) || {};
   const credits = incomeCredits(), keep = credits.reduce((a, c) => a + c.keep, 0);
   const ltg = longTermWatch().filter(x => x.gain > 0).reduce((a, x) => a + x.gain, 0);
-  const ppf = allTx().filter(t => t.Type === 'Savings' && pDate(t.Date) >= fy && /PPF/i.test((t.Details || '') + ' ' + (t.Category || ''))).reduce((a, t) => a + Math.abs(n(t.Amount) || 0), 0);
+  const ppf = allTx().filter(t => t.Type === 'Savings' && pDate(t.Date) >= fy && /PPF/i.test((t.Details || '') + ' ' + (t.Category || ''))).reduce((a, t) => a + spendAmt(t), 0);
   const items = [
     ['tax', 'Pay advance tax on extra income', `About ${inr(keep)} so far (Money in) – by 15 March on incometax.gov.in → e-Pay Tax`, 'moneyin'],
     ['ppf', 'PPF: at least ₹500 this year', ppf ? `${inr(ppf)} seen in your bank data` : 'Your ₹5,000 monthly deposits cover it – tick once you see them in SBI', 'pfedit'],
@@ -4875,7 +4877,7 @@ function lastMonthSummary() {
   const d = new Date(), ym = ymKey(new Date(d.getFullYear(), d.getMonth() - 1, 1)), lim = activePlan().limits || {}, sv = Number(activePlan().savings) || 0;
   const FIXEDC = /^(Housing|Insurance|Loans\/EMI|Donation|Utilities|Subscriptions)$/;
   let fixed = 0, cards = 0, other = 0, saved = 0;
-  for (const t of allTx()) { if (!String(t.Date).startsWith(ym)) continue; const a = Math.abs(n(t.Amount) || 0);
+  for (const t of allTx()) { if (!String(t.Date).startsWith(ym)) continue; const a = spendAmt(t);
     if (t.Type === 'Savings' && /Investments/i.test(t.Category || '')) saved += a;
     else if (t.Type === 'Expenses' && !ASIDE_OUT.test(t.Category || '')) { if (/Credit Card/i.test(t.Category)) cards += a; else if (FIXEDC.test(t.Category)) fixed += a; else other += a; } }
   const pf = ['Housing', 'Insurance', 'Loans/EMI', 'Donation', 'Utilities', 'Subscriptions'].reduce((a, c) => a + (Number(lim[c]) || 0), 0), pc = Number(lim['Credit Card Bills']) || 0;
@@ -5306,7 +5308,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localh
 function cushion() {
   const ym = budgetYm(), [y, m] = ym.split('-').map(Number), p = activePlan(), planned = planTotal(p) + (Number(p.savings) || 0);
   const own = bankAccounts().filter(a => !a.manual), have = own.reduce((a, x) => a + x.bal, 0);
-  const spent = budgetSpent(ym), saved = allTx().filter(t => t.Type === 'Savings' && String(t.Date).startsWith(ym) && !/^PF/i.test(t.Category || '')).reduce((a, t) => a + Math.abs(n(t.Amount) || 0), 0);
+  const spent = budgetSpent(ym), saved = allTx().filter(t => t.Type === 'Savings' && String(t.Date).startsWith(ym) && !/^PF/i.test(t.Category || '')).reduce((a, t) => a + spendAmt(t), 0);
   const still = Math.max(0, planned - spent - saved), landed = !!payslipRow(`${MON[m - 1]} ${y}`), nx = new Date(y, m, 1);
   const net = netPay(`${nx.getFullYear()}-${String(nx.getMonth() + 1).padStart(2, '0')}`), sal = landed || !isFinite(net) ? 0 : net;
   const ready = have - still + sal;
@@ -5376,7 +5378,7 @@ function payslipYears() {
 }
 function avgSpend6() {
   const now = new Date(), months = [1, 2, 3, 4, 5, 6].map(k => ymKey(new Date(now.getFullYear(), now.getMonth() - k, 1))), by = {};
-  for (const t of allTx()) { if (t.Type !== 'Expenses') continue; const ym = String(t.Date).slice(0, 7); if (!months.includes(ym)) continue; by[t.Category || 'Other'] = (by[t.Category || 'Other'] || 0) + Math.abs(n(t.Amount) || 0); }
+  for (const t of allTx()) { if (t.Type !== 'Expenses') continue; const ym = String(t.Date).slice(0, 7); if (!months.includes(ym)) continue; by[t.Category || 'Other'] = (by[t.Category || 'Other'] || 0) + spendAmt(t); }
   return { months, rows: Object.entries(by).map(([c, v]) => [c, v / 6]).sort((a, b) => b[1] - a[1]) };
 }
 function viewEarned() {
@@ -5470,8 +5472,8 @@ function weekCheck() {
   const wk = all.filter(t => t.Type === 'Expenses' && (() => { const k = String(t.Date).slice(0, 10); return k >= fs && k <= ls; })());
   const oo = oneOffMap(), one = wk.filter(t => oo.has(txKey(t))), wk2 = wk.filter(t => !oo.has(txKey(t)));
   const flex = wk2.filter(t => !FIX.test(t.Category || '')), fixed = wk2.filter(t => FIX.test(t.Category || ''));
-  const sum = l => l.reduce((a, t) => a + Math.abs(n(t.Amount) || 0), 0), by = {};
-  flex.forEach(t => { const k = payeeOf(t) || t.Category; by[k] = (by[k] || 0) + Math.abs(n(t.Amount) || 0); });
+  const sum = l => l.reduce((a, t) => a + spendAmt(t), 0), by = {};
+  flex.forEach(t => { const k = payeeOf(t) || t.Category; by[k] = (by[k] || 0) + spendAmt(t); });
   const net = netPay(), p = activePlan(), limit = spendLimit(net, p), spent = budgetSpent(), mp = monthProgress();
   const weeksLeft = Math.max(1, (mp.left || 0) / 7), perWeek = limit != null ? Math.max(0, limit - spent) / weeksLeft : null;
   return { from, last, flex: sum(flex), fixed: sum(fixed), oneOff: sum(one), top: Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 3), limit, spent, perWeek, daysLeft: mp.left || 0, n: flex.length };
@@ -5495,7 +5497,7 @@ function viewWeek() {
    Money health score (0–100) for a finished month: savings, spending vs plan, emergency fund, cards, loans
    ====================================================================== */
 function healthFor(ym) {
-  const net = netPay(ym), p = activePlan(), lim = p.limits || {}, tx = allTx().filter(t => String(t.Date).startsWith(ym)), a = t => Math.abs(n(t.Amount) || 0);
+  const net = netPay(ym), p = activePlan(), lim = p.limits || {}, tx = allTx().filter(t => String(t.Date).startsWith(ym)), a = t => spendAmt(t);
   const saved = tx.filter(t => (t.Type === 'Savings' && /Investments/i.test(t.Category || '')) || (t.Type === 'Expenses' && /Insurance/i.test(t.Category || '') && /LIC OF INDIA|NACH\/LIC/i.test(t.Details || ''))).reduce((x, t) => x + a(t), 0);
   const spent = budgetSpent(ym), limit = spendLimit(net, p);
   const cards = tx.filter(t => t.Type === 'Expenses' && /Credit Card/i.test(t.Category || '')).reduce((x, t) => x + a(t), 0), cardCap = Number(lim['Credit Card Bills']) || 0;
@@ -5523,7 +5525,7 @@ function homeHealthStrip() {
    Family money: monthly cap (plan "Family & Transfers"), who received how much
    ====================================================================== */
 function famData(ym) {
-  ym = ym || budgetYm(); const cap = state.famDraft != null ? state.famDraft : Number(((activePlan().limits) || {})['Family & Transfers']) || 0, a = t => Math.abs(n(t.Amount) || 0);
+  ym = ym || budgetYm(); const cap = state.famDraft != null ? state.famDraft : Number(((activePlan().limits) || {})['Family & Transfers']) || 0, a = t => spendAmt(t);
   const out = allTx().filter(t => t.Type === 'Expenses' && ASIDE_OUT.test(t.Category || '')), inn = allTx().filter(t => t.Type === 'Income' && /Family Support/i.test(t.Category || ''));
   const mo = out.filter(t => String(t.Date).startsWith(ym)), by = {};
   mo.forEach(t => { const k = payeeOf(t) || 'Other'; by[k] = (by[k] || 0) + a(t); });
@@ -5858,7 +5860,7 @@ function bindHomeLoan() { const $ = id => document.getElementById(id); if (!$('h
    ====================================================================== */
 function creepData() {
   const d = new Date(), mk = k => ymKey(new Date(d.getFullYear(), d.getMonth() - k, 1)), A = [1, 2, 3, 4, 5, 6].map(mk), B = [7, 8, 9, 10, 11, 12].map(mk);
-  const SKIP = /^(Loans\/EMI|Family & Transfers)$/, a = t => Math.abs(n(t.Amount) || 0), cA = {}, cB = {};
+  const SKIP = /^(Loans\/EMI|Family & Transfers)$/, a = t => spendAmt(t), cA = {}, cB = {};
   const oo = oneOffMap();
   for (const t of allTx()) { if (t.Type !== 'Expenses' || SKIP.test(t.Category || '') || oo.has(txKey(t))) continue; const k = String(t.Date).slice(0, 7); if (A.includes(k)) cA[t.Category] = (cA[t.Category] || 0) + a(t) / 6; else if (B.includes(k)) cB[t.Category] = (cB[t.Category] || 0) + a(t) / 6; }
   const sA = Object.values(cA).reduce((x, v) => x + v, 0), sB = Object.values(cB).reduce((x, v) => x + v, 0);
@@ -5876,7 +5878,7 @@ function homeCreepStrip() { if (!state.data) return ''; const c = creepData(); i
    ====================================================================== */
 function fyList() { const ys = new Set(); allTx().forEach(t => { const d = pDate(t.Date); if (d) ys.add(d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1); }); return [...ys].sort((a, b) => b - a); }
 function wrappedData(fy) {
-  const from = `${fy}-04`, to = `${fy + 1}-03`, inFy = t => { const k = String(t.Date).slice(0, 7); return k >= from && k <= to; }, a = t => Math.abs(n(t.Amount) || 0), tx = allTx().filter(inFy);
+  const from = `${fy}-04`, to = `${fy + 1}-03`, inFy = t => { const k = String(t.Date).slice(0, 7); return k >= from && k <= to; }, a = t => spendAmt(t), tx = allTx().filter(inFy);
   const ys = payslipYears().find(y => y.fy === `FY ${fy}-${String(fy + 1).slice(2)}`) || { net: 0, n: 0 };
   const bonus = tx.filter(t => t.Type === 'Income' && /Project Bonus/i.test(t.Category || '')).reduce((x, t) => x + a(t), 0);
   const kw = sideKeywords(), cls = tx.filter(t => t.Type === 'Income' && kw.some(k => String(t.Details || '').toUpperCase().includes(k))).reduce((x, t) => x + a(t), 0);
@@ -5932,7 +5934,7 @@ function rentGet() { const lim = activePlan().limits || {}; return Object.assign
 function viewRentPlan() {
   const r = rentGet(), net = netPay(), p = activePlan(), spare = isFinite(net) ? net - planTotal(p) - (Number(p.savings) || 0) : NaN, rd = pDate(r.renew), days = rd ? Math.round((rd - dayOnly(new Date())) / DAY) : null;
   const fy = fyStart(), rows = []; for (let k = 0; k < 12; k++) { const d = new Date(fy.getFullYear(), fy.getMonth() + k, 1); if (d > new Date()) break; const ym = ymKey(d);
-    const bank = allTx().filter(t => t.Type === 'Expenses' && /^Housing$/.test(t.Category || '') && String(t.Date).startsWith(ym)).reduce((a, t) => a + Math.abs(n(t.Amount) || 0), 0); rows.push([d, bank]); }
+    const bank = allTx().filter(t => t.Type === 'Expenses' && /^Housing$/.test(t.Category || '') && String(t.Date).startsWith(ym)).reduce((a, t) => a + spendAmt(t), 0); rows.push([d, bank]); }
   const cashPart = Math.max(0, r.amount - r.bank);
   return `<section class="hero"><p class="hero-k" style="margin-top:0">Rent</p><h2 class="hero-v num">${inr(r.amount)}<small style="font-size:.45em"> / month</small></h2>
       <p class="hero-s" style="margin:0">${rd ? `Agreement renews ${esc(fDay(rd))}${days != null ? ` · ${days >= 0 ? 'in ' + days + ' days' : Math.abs(days) + ' days ago'}` : ''}` : 'Add the agreement renewal date below'}${r.landlord ? ' · ' + esc(r.landlord) : ''}</p></section>
@@ -6237,7 +6239,7 @@ function cHeat(days, from, to) {               // days: {yyyy-mm-dd: amount}; on
 }
 const monthsBack = (k, from) => { const d = from ? pDate(from + '-01') : new Date(); return [...Array(k).keys()].map(i => ymKey(new Date(d.getFullYear(), d.getMonth() - (k - 1 - i), 1))); };
 const mLab = ym => MON[Number(ym.slice(5)) - 1];
-const expBy = (ym, skip) => { const o = {}; allTx().forEach(t => { if (t.Type !== 'Expenses' || !String(t.Date).startsWith(ym) || (skip && skip.test(t.Category || ''))) return; o[t.Category || 'Other'] = (o[t.Category || 'Other'] || 0) + Math.abs(n(t.Amount) || 0); }); return o; };
+const expBy = (ym, skip) => { const o = {}; allTx().forEach(t => { if (t.Type !== 'Expenses' || !String(t.Date).startsWith(ym) || (skip && skip.test(t.Category || ''))) return; o[t.Category || 'Other'] = (o[t.Category || 'Other'] || 0) + spendAmt(t); }); return o; };
 const topN = (o, k) => { const e = Object.entries(o).sort((a, b) => b[1] - a[1]), top = e.slice(0, k), rest = e.slice(k).reduce((a, x) => a + x[1], 0); return rest > 0 ? top.concat([['Other', rest]]) : top; };
 
 const CHARTS = {
@@ -6256,14 +6258,14 @@ const CHARTS = {
     let from = new Date(now.getFullYear(), now.getMonth() - 3, now.getDate()), to = now, title = 'Day-to-day spending, last 3 months';
     if (f.year && f.year !== 'All') { const y = Number(f.year); if (f.month && f.month !== 'All') { const mo = Number(f.month) - 1; from = new Date(y, mo, 1); to = new Date(y, mo + 1, 0); title = `Spending each day, ${MONF[mo]} ${y}`; } else { from = new Date(y, 0, 1); to = new Date(y, 11, 31) > now ? now : new Date(y, 11, 31); title = `Spending each day, ${y}`; } }
     const cat = f.cat && f.cat !== 'All' ? f.cat : null, FIX = /Credit Card Bills|Housing|Loans|Insurance/i; if (cat) title += ` – ${cat}`;
-    allTx().forEach(t => { if (t.Type !== 'Expenses' || (cat ? t.Category !== cat : FIX.test(t.Category || ''))) return; const k = String(t.Date).slice(0, 10); days[k] = (days[k] || 0) + Math.abs(n(t.Amount) || 0); });
+    allTx().forEach(t => { if (t.Type !== 'Expenses' || (cat ? t.Category !== cat : FIX.test(t.Category || ''))) return; const k = String(t.Date).slice(0, 10); days[k] = (days[k] || 0) + spendAmt(t); });
     return cbox(title, cHeat(days, from, to), cat ? 'Only this category.' : 'Rent, card bills, EMIs and insurance are left out so everyday spending stands out. Follows the year, month and category you pick below.'); },
   bills: () => `<section class="sec"><div class="group"><button class="navrow" data-gotab="paycal"><span class="nt">Money out by date<br><span class="small muted">every bill, EMI, SIP and card due on the Bill-pay calendar</span></span><span class="chev">›</span></button></div></section>`, paycal: (small) => { const t = new Date(), off = small === true ? 0 : (state.pcOff || 0), b = new Date(t.getFullYear(), t.getMonth() + off, 1), ev = payEvents(b.getFullYear(), b.getMonth()).filter(e => e.amt > 0 && e.kind !== 'in'), dim = new Date(b.getFullYear(), b.getMonth() + 1, 0).getDate();
     if (!ev.length) return ''; const mx = Math.max(...ev.map(e => e.amt)), x = d => 10 + (d - 1) / (dim - 1) * 280, col = { fixed: '#4b7fbf', save: '#3fb68b', bill: '#e0a43a', card: '#e06a6a', loan: '#b07ad9', sub: '#9aa7b8' };
     const dots = ev.map(e => `<circle cx="${x(e.d).toFixed(1)}" cy="40" r="${(3 + Math.sqrt(e.amt / mx) * 13).toFixed(1)}" fill="${col[e.kind] || '#9aa7b8'}" fill-opacity=".75" data-pc="${esc(`${e.d} ${MON[b.getMonth()]} · ${e.name} ${inr(e.amt)}`)}" style="cursor:pointer"><title>${e.d} · ${esc(e.name)} ${inr(e.amt)}</title></circle>`).join('');
     return cbox(`${MONF[b.getMonth()]}: money out by date`, `<svg viewBox="0 0 300 78" width="100%"><line x1="10" x2="290" y1="40" y2="40" stroke="currentColor" opacity=".2"/>${[1, 5, 10, 15, 20, 25, dim].map(d => `<text x="${x(d).toFixed(1)}" y="74" text-anchor="middle" font-size="8" fill="currentColor" opacity=".6">${d}</text>`).join('')}${dots}</svg>`, 'Tap a dot to see the payment. Bigger dot = bigger payment. Blue rent · green SIP/PPF · amber bills · purple EMI · grey subscriptions.'); },
   subcheck: () => { const l = (state.docs.subplan || []).map(s2 => [s2.name, s2.every === 'Monthly' ? (Number(s2.cost) || 0) * 12 : Number(s2.cost) || 0]); return l.length ? cbox('Subscriptions – cost a year', cDonut(l.sort((a, b) => b[1] - a[1]), kfmt(l.reduce((a, x) => a + x[1], 0)), 'a year')) : ''; },
-  famtx: () => { if (!state.data) return ''; const f = famData(), ms = monthsBack(12), a = t => Math.abs(n(t.Amount) || 0), out = allTx().filter(t => t.Type === 'Expenses' && ASIDE_OUT.test(t.Category || ''));
+  famtx: () => { if (!state.data) return ''; const f = famData(), ms = monthsBack(12), a = t => spendAmt(t), out = allTx().filter(t => t.Type === 'Expenses' && ASIDE_OUT.test(t.Category || ''));
     return cbox('Who received it (6-month average)', cHBars(f.per6)) + cbox('Family money, last 12 months', cBars(ms.map(mLab), [['Sent', ms.map(m => out.filter(t => String(t.Date).startsWith(m)).reduce((s2, t) => s2 + a(t), 0)), '#b07ad9']], { line: f.cap, lineLabel: 'limit' })); },
   moneyin: () => { const c = incomeCredits().slice(0, 8).reverse(); if (!c.length) return '';
     return cbox('How each payment splits', cBars(c.map(x => `${x.d.getDate()} ${MON[x.d.getMonth()]}`), [['Tax', c.map(x => x.keep), '#e06a6a'], ['Emergency', c.map(x => x.ef), '#4b7fbf'], ['Invest', c.map(x => x.invest), '#3fb68b'], ['Free', c.map(x => x.amt - x.keep - x.save), '#e0a43a']], { stack: true })); },
@@ -6287,11 +6289,11 @@ const CHARTS = {
   gains: () => { const rows = realisedGains(), fys = [...new Set(rows.map(r => fyOf(r.sell)).concat([fyOf(isoToday())]))].sort().reverse(), fy = state.gainsFy && fys.includes(state.gainsFy) ? state.gainsFy : fys[0], by = {};
     rows.filter(r => fyOf(r.sell) === fy).forEach(r => { const k = r.name.replace(/ Fund.*| Direct.*| Limited/i, ''); const o = by[k] || (by[k] = [0, 0]); o[0] += r.stGain || 0; o[1] += r.ltGain || 0; });
     const ks = Object.keys(by); return ks.length ? cbox(`Gains by holding, FY ${fy}`, cBars(ks.map(k => k.slice(0, 9)), [['Short-term', ks.map(k => by[k][0]), '#e0a43a'], ['Long-term', ks.map(k => by[k][1]), '#3fb68b']]), 'Losses are not drawn (bars start at zero).') : ''; },
-  divs: () => { const by = {}; allTx().filter(t => t.Type === 'Income' && /dividend/i.test(t.Category || '')).forEach(t => { const d = pDate(t.Date); if (!d) return; const fy = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; by[fy] = (by[fy] || 0) + Math.abs(n(t.Amount) || 0); });
+  divs: () => { const by = {}; allTx().filter(t => t.Type === 'Income' && /dividend/i.test(t.Category || '')).forEach(t => { const d = pDate(t.Date); if (!d) return; const fy = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; by[fy] = (by[fy] || 0) + spendAmt(t); });
     const ks = Object.keys(by).sort(); return ks.length ? cbox('Dividends by financial year', cBars(ks.map(y => `FY${String(y).slice(2)}`), [['Dividends', ks.map(k => by[k]), '#3fb68b']])) : ''; },
   tax: () => { const from = fyStart(), to = new Date(from.getFullYear() + 1, 2, 31), inFy = t => { const d = pDate(t.Date || t.date); return d && d >= from && d <= to; }, e = (inv() || {}).epf || {}, now = new Date();
     const md = Math.max(0, Math.min(12, (now.getFullYear() - from.getFullYear()) * 12 + now.getMonth() - 3)), ppfC = sheetRowRaw('Savings Schemes', 'Deposited this financial year');
-    const ins = tbl('AppRecent').filter(t => t.Type === 'Expenses' && /insurance|lic/i.test(t.Category) && /\blic\b|life/i.test(t.Details) && inFy(t)).reduce((s2, t) => s2 + Math.abs(n(t.Amount)), 0);
+    const ins = tbl('AppRecent').filter(t => t.Type === 'Expenses' && /insurance|lic/i.test(t.Category) && /\blic\b|life/i.test(t.Details) && inFy(t)).reduce((s2, t) => s2 + spendAmt(t), 0);
     const x80 = excel80C(), items = x80 ? x80.items.map(i => [i.label, i.v]) : [['EPF (you)', (Number(e.youMonth) || 0) * md], ['PPF', ppfC ? num(ppfC[1]) : 0], ['LIC', ins]], used = items.reduce((a, x) => a + (Number(x[1]) || 0), 0);
     return cbox(`80C: ${inr(Math.min(used, 150000))} of ₹1,50,000`, cStack(items.map((x, j) => [x[0], Number(x[1]) || 0, CPAL[j]]).concat(used < 150000 ? [['Room left', 150000 - used, 'rgba(127,127,127,.25)']] : []), Math.max(150000, used)), 'Only counts in the old tax regime.'); },
   goals: () => { const gs = (state.docs.goals || []).filter(g => Number(g.target) > 0); if (!gs.length) return '';
@@ -6304,7 +6306,7 @@ const CHARTS = {
     return cbox('What the car costs', cDonut([['Down payment', c.down, '#4b7fbf'], ['Loan principal', loan, '#e0a43a'], ['Interest', interest, '#e06a6a']], kfmt(c.price + interest), 'total')) + (isFinite(net) ? cbox('Car costs as share of take-home', cStack([['EMI', emi, '#e0a43a'], ['Fuel, insurance, service', run, '#e06a6a'], ['Rest of take-home', Math.max(0, net - emi - run), 'rgba(127,127,127,.25)']], net), `Rule of thumb: under 10–15% (${Math.round((emi + run) / net * 100)}% now).`) : ''); },
   homeloan: () => { const h = homeGet(), loan = h.price * 0.8, emi = emiOf(loan, h.rate, h.years * 12), interest = emi * h.years * 12 - loan, net0 = netPay(), net = isFinite(net0) ? net0 * Math.pow(1 + h.hike / 100, Math.max(0, h.year - new Date().getFullYear())) : 0;
     return cbox(`A ${kfmt(h.price)} home over ${h.years} years`, cDonut([['Down payment + costs', h.price * 0.27, '#4b7fbf'], ['Loan principal', loan, '#e0a43a'], ['Interest', interest, '#e06a6a']], kfmt(h.price * 0.27 + loan + interest), 'total paid')) + (net ? cbox(`EMI vs take-home in ${h.year}`, cStack([['Home EMI', emi, '#e0a43a'], ['Rest', Math.max(0, net - emi), 'rgba(127,127,127,.25)']], net), `${Math.round(emi / net * 100)}% of take-home – banks allow up to ${h.foir}% for all EMIs together.`) : ''); },
-  wrapped: () => { const fys = fyList(); if (!fys.length) return ''; const fy = state.wrapFy && fys.includes(state.wrapFy) ? state.wrapFy : fys[0], ms = [...Array(12).keys()].map(i => ymKey(new Date(fy, 3 + i, 1))), a = t => Math.abs(n(t.Amount) || 0);
+  wrapped: () => { const fys = fyList(); if (!fys.length) return ''; const fy = state.wrapFy && fys.includes(state.wrapFy) ? state.wrapFy : fys[0], ms = [...Array(12).keys()].map(i => ymKey(new Date(fy, 3 + i, 1))), a = t => spendAmt(t);
     const inc = ms.map(m => allTx().filter(t => t.Type === 'Income' && String(t.Date).startsWith(m) && !/Loan Received|Unrecorded/i.test(t.Category || '')).reduce((s2, t) => s2 + a(t), 0)), sp = ms.map(m => allTx().filter(t => t.Type === 'Expenses' && String(t.Date).startsWith(m)).reduce((s2, t) => s2 + a(t), 0));
     const cats = {}; allTx().filter(t => t.Type === 'Expenses' && ms.includes(String(t.Date).slice(0, 7))).forEach(t => { cats[t.Category] = (cats[t.Category] || 0) + a(t); });
     return cbox(`FY ${fy}-${String(fy + 1).slice(2)}: money in vs out`, cBars(ms.map(mLab), [['In', inc, '#3fb68b'], ['Spent', sp, '#e06a6a']])) + cbox('Top spending', cDonut(topN(cats, 5), kfmt(Object.values(cats).reduce((s2, v) => s2 + v, 0)), 'spent')); },
@@ -6346,7 +6348,7 @@ function oneOffMap() {
   const rows = allTx(), p = state.docs.profile || {}, mine = p.oneOff || [], notMine = new Set(p.notOneOff || []);
   const key = [rows.length, state.data, state.docs.profile, mine.length, notMine.size];
   if (_ooMemo && _ooMemo.key.every((v, i) => v === key[i])) return _ooMemo.map;
-  const a = t => Math.abs(n(t.Amount) || 0), map = new Map(), by = {};
+  const a = t => spendAmt(t), map = new Map(), by = {};
   rows.filter(t => t.Type === 'Expenses' && !ASIDE_OUT.test(t.Category || '') && pDate(t.Date)).forEach(t => { const k = String(payeeOf(t) || t.Category).toUpperCase(); (by[k] = by[k] || []).push(t); });
   for (const l of Object.values(by)) {
     l.sort((x, y) => String(x.Date).localeCompare(String(y.Date)));
@@ -6372,7 +6374,7 @@ async function toggleOneOff(k, on) {
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-oo]'); if (!b) return; e.preventDefault(); toggleOneOff(b.dataset.oo, b.dataset.on === '1'); });
 
 function whyOverData(ym) {
-  const net = netPay(ym), p = activePlan(), lim = Object.assign({}, p.limits || {}), limit = spendLimit(net, p), oo = oneOffMap(), a = t => Math.abs(n(t.Amount) || 0);
+  const net = netPay(ym), p = activePlan(), lim = Object.assign({}, p.limits || {}), limit = spendLimit(net, p), oo = oneOffMap(), a = t => spendAmt(t);
   delete lim['Family & Transfers'];
   const tx = allTx().filter(t => t.Type === 'Expenses' && String(t.Date).startsWith(ym) && !ASIDE_OUT.test(t.Category || ''));
   const cat = {}; tx.forEach(t => { cat[t.Category] = (cat[t.Category] || 0) + a(t); });
@@ -6473,7 +6475,7 @@ function askParse(q) {
   return { s, periods, type, cats: [...pickCats], terms };
 }
 function askRun(q) {
-  const P = askParse(q); if (!P) return null; const a = t => Math.abs(n(t.Amount) || 0);
+  const P = askParse(q); if (!P) return null; const a = t => spendAmt(t);
   const match = t => t.Type === P.type && (P.cats.length ? P.cats.includes(t.Category) : (P.terms.length || P.type !== 'Expenses' ? true : !ASIDE_OUT.test(t.Category || '')))
     && (!P.terms.length || P.terms.every(w => `${t.Details || ''} ${payeeOf(t) || ''}`.toLowerCase().includes(w)));
   const rows = allTx().filter(match);
@@ -6521,7 +6523,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
    ====================================================================== */
 function balanceRun() {
   if (!state.data) return null; const own = bankAccounts().filter(a => !a.manual); if (!own.length) return null;
-  const start = own.reduce((x, a) => x + a.bal, 0), all = allTx(), a = t => Math.abs(n(t.Amount) || 0);
+  const start = own.reduce((x, a) => x + a.bal, 0), all = allTx(), a = t => spendAmt(t);
   let ls = ''; for (const t of all) if (/^Bank/.test(t.Source || '')) { const k = String(t.Date).slice(0, 10); if (k > ls) ls = k; }
   const asOf = ls ? pDate(ls) : dayOnly(new Date()), t0 = dayOnly(new Date()), end = new Date(t0.getFullYear(), t0.getMonth() + 1, 10);
   const ymNow = ymKey(asOf), thisM = all.filter(t => t.Type === 'Expenses' && String(t.Date).startsWith(ymNow)), lim = activePlan().limits || {};
@@ -6570,7 +6572,7 @@ function homeBalanceStrip() { const B = balanceRun(); if (!B || B.low.v >= BAL_B
    ====================================================================== */
 function cardAside() {
   const list = state.docs.ccards || [], owe = list.reduce((x, c) => x + (Number(c.outstanding) || 0), 0), banks = bankAccounts().filter(a => !a.manual).reduce((x, a) => x + a.bal, 0);
-  const ym = budgetYm(), billsPaid = allTx().filter(t => t.Type === 'Expenses' && /^Credit Card Bills$/.test(t.Category || '') && String(t.Date).startsWith(ym)).reduce((x, t) => x + Math.abs(n(t.Amount) || 0), 0);
+  const ym = budgetYm(), billsPaid = allTx().filter(t => t.Type === 'Expenses' && /^Credit Card Bills$/.test(t.Category || '') && String(t.Date).startsWith(ym)).reduce((x, t) => x + spendAmt(t), 0);
   const spent = budgetSpent(), asSwiped = spent - billsPaid + owe;
   return { owe, banks, free: banks - owe, billsPaid, spent, asSwiped };
 }
@@ -6619,7 +6621,7 @@ function goalPaceTag(g) { const p = goalPace(g); if (!p) return '';
    ====================================================================== */
 function unusualCats(ym) {
   ym = ym || budgetYm(); const d0 = pDate(ym + '-01'); if (!d0) return {};
-  const today = dayOnly(new Date()), day = ymKey(today) === ym ? today.getDate() : 31, a = t => Math.abs(n(t.Amount) || 0);
+  const today = dayOnly(new Date()), day = ymKey(today) === ym ? today.getDate() : 31, a = t => spendAmt(t);
   const SKIP = /^(Housing|Credit Card Bills|Loans\/EMI|Insurance|Family & Transfers|Donation)$/, tx = allTx().filter(t => t.Type === 'Expenses' && !SKIP.test(t.Category || '') && !ASIDE_OUT.test(t.Category || ''));
   const now = {}, past = {}, prevKeys = [1, 2, 3, 4, 5, 6].map(i => ymKey(new Date(d0.getFullYear(), d0.getMonth() - i, 1)));
   for (const t of tx) { const k = String(t.Date).slice(0, 7), dd = Number(String(t.Date).slice(8, 10)); if (dd > day) continue;
@@ -6637,7 +6639,7 @@ function homeUnusualStrip() { const u = Object.entries(unusualCats()).filter(([,
    Weekly look-back: this week against your usual week
    ====================================================================== */
 function weekBack(w) {
-  const all = allTx(), oo = oneOffMap(), FIX = /^(Housing|Credit Card Bills|Loans\/EMI|Insurance|Family & Transfers|Donation)$/, a = t => Math.abs(n(t.Amount) || 0);
+  const all = allTx(), oo = oneOffMap(), FIX = /^(Housing|Credit Card Bills|Loans\/EMI|Insurance|Family & Transfers|Donation)$/, a = t => spendAmt(t);
   const flex = all.filter(t => t.Type === 'Expenses' && !FIX.test(t.Category || '') && !ASIDE_OUT.test(t.Category || '') && !oo.has(txKey(t)));
   const win = k => { const to = new Date(w.last.getTime() - k * 7 * DAY), fr = new Date(to.getTime() - 6 * DAY), fs = ymdOf(fr), ts = ymdOf(to); return flex.filter(t => { const s = String(t.Date).slice(0, 10); return s >= fs && s <= ts; }); };
   const cur = win(0), prev = [1, 2, 3, 4, 5, 6, 7, 8].map(win), usual = prev.reduce((x, l) => x + l.reduce((y, t) => y + a(t), 0), 0) / 8;
@@ -6789,7 +6791,7 @@ function viewSafeToday() {
    Suggested limits: categories you spend on with no limit (₹0) get one from the 6-month average
    ====================================================================== */
 function suggestLimits() {
-  const p = activePlan(), lim = Object.assign({}, p.limits || {}), oo = oneOffMap(), cur = budgetYm(), d0 = pDate(cur + '-01'), a = t => Math.abs(n(t.Amount) || 0);
+  const p = activePlan(), lim = Object.assign({}, p.limits || {}), oo = oneOffMap(), cur = budgetYm(), d0 = pDate(cur + '-01'), a = t => spendAmt(t);
   const months = [1, 2, 3, 4, 5, 6].map(i => ymKey(new Date(d0.getFullYear(), d0.getMonth() - i, 1))), by = {};
   for (const t of allTx()) { if (t.Type !== 'Expenses' || ASIDE_OUT.test(t.Category || '') || oo.has(txKey(t)) || !months.includes(String(t.Date).slice(0, 7))) continue; by[t.Category] = (by[t.Category] || 0) + a(t); }
   const rows = Object.entries(by).filter(([c]) => !(Number(lim[c]) > 0)).map(([c, v]) => ({ c, avg: v / 6, sug: Math.max(500, Math.ceil(v / 6 / 500) * 500) })).filter(r => r.avg >= 200).sort((x, y) => y.sug - x.sug);
@@ -6942,7 +6944,7 @@ document.addEventListener('click', async e => { const b = e.target.closest && e.
 const NEEDS_RE = /^(Housing|Utilities|Groceries|Insurance|Loans\/EMI|Medical|Bank Charges|Education|Family & Transfers|Travel|Fuel|Rent)$/i, MIXED_RE = /^Credit Card Bills$/i;
 function lastFullMonths(k) { const d0 = pDate(budgetYm() + '-01'); return [...Array(k).keys()].map(i => ymKey(new Date(d0.getFullYear(), d0.getMonth() - 1 - i, 1))); }
 function walletData() {
-  const M6 = lastFullMonths(6), M3 = M6.slice(0, 3), a = t => Math.abs(n(t.Amount) || 0), tx = allTx(), net = netPay();
+  const M6 = lastFullMonths(6), M3 = M6.slice(0, 3), a = t => spendAmt(t), tx = allTx(), net = netPay();
   const inM = (t, L) => L.includes(String(t.Date).slice(0, 7));
   const salary = M6.reduce((x, m) => { const v = netPay(m); return x + (isFinite(v) ? v : 0); }, 0);
   const otherIn = tx.filter(t => t.Type === 'Income' && inM(t, M6) && !/^(Employment|PF|Loan Received|Investment Redemption|Family Support|Fixed Deposits|Salary)/i.test(t.Category || '')).reduce((x, t) => x + a(t), 0);
@@ -6973,7 +6975,7 @@ function walletData() {
 }
 /* 50/30/20: needs / wants / card bills (a mix) / saved, as a share of take-home, last 3 full months */
 function needsWants() {
-  const M3 = lastFullMonths(3), a = t => Math.abs(n(t.Amount) || 0), net = M3.reduce((x, m) => { const v = netPay(m); return x + (isFinite(v) ? v : 0); }, 0) / 3 || netPay();
+  const M3 = lastFullMonths(3), a = t => spendAmt(t), net = M3.reduce((x, m) => { const v = netPay(m); return x + (isFinite(v) ? v : 0); }, 0) / 3 || netPay();
   const oo = oneOffMap(), all3 = allTx().filter(t => t.Type === 'Expenses' && M3.includes(String(t.Date).slice(0, 7))), ex = all3.filter(t => !oo.has(txKey(t))), one = all3.filter(t => oo.has(txKey(t))).reduce((x, t) => x + a(t), 0) / 3;
   const lic3 = ex.filter(isLicTx).reduce((x, t) => x + a(t), 0) / 3;
   const need = ex.filter(t => NEEDS_RE.test(t.Category || '') && !isLicTx(t)).reduce((x, t) => x + a(t), 0) / 3, mixed = ex.filter(t => MIXED_RE.test(t.Category || '')).reduce((x, t) => x + a(t), 0) / 3;
@@ -7094,7 +7096,7 @@ function homeWalletGrid() {
 /* Income wallet: salary, side income, bonuses */
 function viewIncome() {
   if (!state.data) return '<div class="empty">Sync Excel first.</div>';
-  const M6 = lastFullMonths(6).reverse(), a = t => Math.abs(n(t.Amount) || 0), tx = allTx();
+  const M6 = lastFullMonths(6).reverse(), a = t => spendAmt(t), tx = allTx();
   const side = m => tx.filter(t => t.Type === 'Income' && String(t.Date).startsWith(m) && /Other Income|Side|Rent|Dividend|Interest|Coaching|Freelance/i.test(t.Category || '')).reduce((x, t) => x + a(t), 0);
   const bonus = m => tx.filter(t => t.Type === 'Income' && String(t.Date).startsWith(m) && /Bonus/i.test(t.Category || '')).reduce((x, t) => x + a(t), 0);
   const sal = M6.map(m => { const v = netPay(m); return isFinite(v) ? v : 0; }), sd = M6.map(side), bn = M6.map(bonus), S = score6();
@@ -7112,7 +7114,7 @@ function viewIncome() {
 function licMonthly() { const c = sheetRowRaw('LIC', 'Monthly premium'); return c ? num(c[1]) || 0 : 0; }
 const isLicTx = t => /\bLIC\b/i.test(String(t.Details || '')) || /LIC/i.test(String(t.Category || ''));
 function savingsRateAdj() {
-  const k = kpis(), sr = n(k.savings_rate) || 0, y = String(new Date().getFullYear()), a = t => Math.abs(n(t.Amount) || 0), tx = allTx().filter(t => String(t.Date).startsWith(y));
+  const k = kpis(), sr = n(k.savings_rate) || 0, y = String(new Date().getFullYear()), a = t => spendAmt(t), tx = allTx().filter(t => String(t.Date).startsWith(y));
   const lic = tx.filter(t => t.Type === 'Expenses' && isLicTx(t)).reduce((x, t) => x + a(t), 0);
   const inc = tx.filter(t => t.Type === 'Income' && !/^(Loan Received|Investment Redemption|Family Support|PF)/i.test(t.Category || '')).reduce((x, t) => x + a(t), 0);
   return sr + (inc ? lic / inc : 0);
@@ -7540,7 +7542,7 @@ cDonut = function (items, center, sub) {
 function spendRace(ym) {         // running total of spending day by day, this month against last month
   const [y, m] = ym.split('-').map(Number), prev = ymKey(new Date(y, m - 2, 1)), days = new Date(y, m, 0).getDate(), today = new Date();
   const isNow = ym === ymKey(today), upto = isNow ? today.getDate() : days;
-  const run = (k, n2) => { const per = Array(32).fill(0); allTx().forEach(t => { if (t.Type === 'Expenses' && String(t.Date).startsWith(k)) per[Number(String(t.Date).slice(8, 10))] += Math.abs(n(t.Amount) || 0); });
+  const run = (k, n2) => { const per = Array(32).fill(0); allTx().forEach(t => { if (t.Type === 'Expenses' && String(t.Date).startsWith(k)) per[Number(String(t.Date).slice(8, 10))] += spendAmt(t); });
     const out = []; let a = 0; for (let d = 1; d <= days; d++) { a += per[d] || 0; out.push(d <= n2 ? a : null); } return out; };
   const cur = run(ym, upto), last = run(prev, days), nowV = cur[upto - 1] || 0, lastV = last[upto - 1] || 0;
   const diff = lastV ? (nowV - lastV) / lastV : 0;
@@ -7858,7 +7860,7 @@ document.addEventListener('click', e => { if (!e.target || e.target.id !== 'cs-s
 
 /* 2026 in review – the calendar year */
 function calYearData(y) {
-  const k = t => String(t.Date).slice(0, 7), a = t => Math.abs(n(t.Amount) || 0), tx = allTx().filter(t => k(t).startsWith(String(y)));
+  const k = t => String(t.Date).slice(0, 7), a = t => spendAmt(t), tx = allTx().filter(t => k(t).startsWith(String(y)));
   const exp = tx.filter(t => t.Type === 'Expenses'), sum = l => l.reduce((x, t) => x + a(t), 0);
   const salary = sum(tx.filter(t => t.Type === 'Income' && /Employment|Salary/i.test(t.Category || ''))), spent = sum(exp);
   const saved = sum(tx.filter(t => t.Type === 'Savings' && /Investments/i.test(t.Category || ''))) + sum(exp.filter(t => /LIC OF INDIA|NACH\/LIC/i.test(t.Details || '')));
@@ -7895,7 +7897,7 @@ viewWrapped = (orig => function () { return `<div class="pill-row noprint"><butt
 /* 2027 limits from 2026 averages (in the plan editor) */
 function avgByCat(y) {
   const tx = allTx().filter(t => t.Type === 'Expenses' && String(t.Date).startsWith(String(y))), months = new Set(tx.map(t => String(t.Date).slice(0, 7))).size || 1, by = {};
-  tx.forEach(t => { by[t.Category || 'Other'] = (by[t.Category || 'Other'] || 0) + Math.abs(n(t.Amount) || 0); });
+  tx.forEach(t => { by[t.Category || 'Other'] = (by[t.Category || 'Other'] || 0) + spendAmt(t); });
   return Object.fromEntries(Object.entries(by).map(([c, v]) => [c, Math.round(v / months / 100) * 100]));
 }
 viewPlanEdit = (orig => function () {
@@ -8083,7 +8085,7 @@ function spendStreak() {
   const fixed = Object.entries(lims).filter(([c]) => STREAK_SKIP.test(c) && !/Credit Card Bills/i.test(c)).reduce((a, [, v]) => a + (Number(v) || 0), 0);
   const daily = (total - fixed) / 30; if (!(daily > 0)) return null;
   const by = {}; let last = '';
-  for (const t of allTx()) { if (t.Type !== 'Expenses') continue; const d = String(t.Date).slice(0, 10); if (d > last) last = d; if (STREAK_SKIP.test(t.Category || '')) continue; by[d] = (by[d] || 0) + Math.abs(n(t.Amount) || 0); }
+  for (const t of allTx()) { if (t.Type !== 'Expenses') continue; const d = String(t.Date).slice(0, 10); if (d > last) last = d; if (STREAK_SKIP.test(t.Category || '')) continue; by[d] = (by[d] || 0) + spendAmt(t); }
   for (const x of csAll()) { const d = String(x.date).slice(0, 10); if (d > last) last = d; by[d] = (by[d] || 0) + Number(x.amount); }   // card purchases count on the day you made them
   if (!last) return null; if (last > isoToday()) last = isoToday();
   let k = 0, best = 0, run = 0; const end = new Date(last + 'T00:00:00');
@@ -8101,7 +8103,7 @@ function spendStreakCard() {
 function billPriceUps() {
   const key = t => String(t.Details || '').toLowerCase().replace(/app#\S+/g, '').replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(w => w.length > 2).slice(0, 3).join(' ');
   const g = {}, since = ymKey(new Date(new Date().getFullYear(), new Date().getMonth() - 7, 1));
-  for (const t of allTx()) { if (t.Type !== 'Expenses' || /Credit Card Bills|Investments|Family|Friends|Cash|UPI/i.test(t.Category || '')) continue; const m = String(t.Date).slice(0, 7); if (m < since) continue; const k = key(t); if (!k) continue; (g[k] = g[k] || []).push({ m, d: String(t.Date).slice(0, 10), a: Math.abs(n(t.Amount) || 0), c: t.Category, name: String(t.Details || '').replace(/app#\S+/, '').trim() }); }
+  for (const t of allTx()) { if (t.Type !== 'Expenses' || /Credit Card Bills|Investments|Family|Friends|Cash|UPI/i.test(t.Category || '')) continue; const m = String(t.Date).slice(0, 7); if (m < since) continue; const k = key(t); if (!k) continue; (g[k] = g[k] || []).push({ m, d: String(t.Date).slice(0, 10), a: spendAmt(t), c: t.Category, name: String(t.Details || '').replace(/app#\S+/, '').trim() }); }
   const out = [], dis = LS.get('billUpSeen', {});
   for (const [k, l] of Object.entries(g)) {
     const months = [...new Set(l.map(x => x.m))]; if (months.length < 3) continue;
