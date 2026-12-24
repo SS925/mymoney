@@ -8174,7 +8174,7 @@ homeAlerts2 = (orig => function () { const l = orig(); try { const bad = healthI
 // ---- Hide unused screens: count which screens are opened (on this phone), suggest hiding the never-used ones
 const KEEP_TABS = new Set(['home', 'money', 'invest', 'worth', 'more', 'tools', 'screens', 'settings', 'add', 'check', 'ccards', 'tx']);
 render = (orig => function () { try { const t = state.tab, u = LS.get('tabUse', {}); if (t && t !== state._lastTab) { u[t] = { n: ((u[t] || {}).n || 0) + 1, at: isoToday() }; LS.set('tabUse', u); state._lastTab = t; } if (!LS.get('tabUseSince', null)) LS.set('tabUseSince', isoToday()); } catch (e) {} return orig.apply(this, arguments); })(render);
-const hiddenTabs = () => new Set(LS.get('hiddenTabs', []));
+let hiddenTabs = () => new Set(LS.get('hiddenTabs', []));
 subnav = (orig => function () { const H = hiddenTabs(); if (!H.size) return orig(); const g = groupOf(state.tab), keep = SUBNAV[g]; if (!keep) return orig(); SUBNAV[g] = keep.filter(([t]) => !H.has(t) || t === state.tab); try { return orig(); } finally { SUBNAV[g] = keep; } })(subnav);
 viewTools = (orig => function () { const H = hiddenTabs(); let h = orig(); H.forEach(t => { h = h.replace(new RegExp(`<button class="sc" data-gotab="${t}"[\\s\\S]*?</button>`, 'g'), ''); }); return h + (H.size ? `<p class="small muted" style="text-align:center">${H.size} screen${H.size === 1 ? '' : 's'} hidden · <button class="linkbtn" data-gotab="screens">Show again</button></p>` : ''); })(viewTools);
 function allScreens() {
@@ -8276,6 +8276,79 @@ document.addEventListener('click', async e => {
 TITLES.warrantyv = 'Warranty vault'; NAV_OF.warrantyv = 'more';
 { const m2 = viewMore; viewMore = function () { return m2().replace('<a class="navrow" href="receipts.html">', `<button class="navrow" data-gotab="check"><span aria-hidden="true">🩺</span><span class="nt">Health check<br><span class="small muted">what’s stale or missing</span></span><span class="chev">›</span></button><button class="navrow" data-gotab="warrantyv"><span aria-hidden="true">🧾</span><span class="nt">Warranty vault<br><span class="small muted">bills and warranty end dates</span></span><span class="chev">›</span></button><button class="navrow" data-gotab="screens"><span aria-hidden="true">🧹</span><span class="nt">Screens you use<br><span class="small muted">hide the ones you never open</span></span><span class="chev">›</span></button><a class="navrow" href="receipts.html">`); }; }
 
+/* v162: tidy-up (one More list, payday + bill calendar together, one SIP calendar), search everything, simple mode, help tour */
+// ---- Payday checklist lives under the bill-pay calendar now
+GONE.payday = 'paycal'; TITLES.paycal = 'Payday & bill calendar';
+viewPayCal = (orig => function () { const h = orig(); return (state.pcOff || 0) === 0 ? h + viewPayday().replace(/<section class="hero">[\s\S]*?<\/section>/, m0 => m0.replace('class="hero"', 'class="sec box"').replace(/hero-v/, 'small').replace(/hero-k|hero-s/g, 'small muted')) : h; })(viewPayCal);
+homeAlerts2 = (orig => function () { return orig().map(([c, h]) => [c, String(h).replace('data-gotab="payday"', 'data-gotab="paycal"')]); })(homeAlerts2);
+// ---- one SIP calendar (with paid ✓) instead of two boxes
+CHARTS.sips = () => '';
+sipCalendar = (orig => function () { let h = orig(); try { statuses('sips').forEach(x => { if (x.st && x.st.s === 'paid') { const nm = esc(x.it.name.replace(/ Fund.*| Direct.*/i, '')); h = h.replace(`<span>${nm}`, `<span><span class="good">✓</span> ${nm}`); } }); } catch (e) {} return h; })(sipCalendar);
+// ---- More: one tidy list, grouped
+{ const mOld = viewMore;
+  const row = (t, i, title, sub, attr) => `<button class="navrow" ${attr || `data-gotab="${t}"`}><span aria-hidden="true">${i}</span><span class="nt">${title}<br><span class="small muted">${sub}</span></span><span class="chev">›</span></button>`;
+  const grp = (h, rows) => { const r = rows.filter(Boolean); return r.length ? `<section class="sec"><div class="sec-h"><h3>${h}</h3></div><div class="group">${r.join('')}</div></section>` : ''; };
+  viewMore = function () {
+    if (isViewer()) return mOld(); const H = hiddenTabs(), ok = t => !H.has(t);
+    return `${row('', simpleMode() ? '🟢' : '⚪', `Simple mode: ${simpleMode() ? 'on' : 'off'}`, simpleMode() ? 'only the main screens show – tap for everything' : 'tap to show only the main screens', 'data-simple')}
+      ${grp('Everyday', [ok('check') && row('check', '🩺', 'Health check', 'what’s stale or missing'), ok('paycal') && row('paycal', '🗓', 'Payday & bill calendar', 'what goes out when, tick it off'), ok('warrantyv') && row('warrantyv', '🧾', 'Warranty vault', 'bills and warranty end dates'), ok('holidays') && row('holidays', '🌴', 'Holidays & leave', 'reminders 60 days before'), ok('income') && row('income', '💼', 'Income', 'salary, bonuses, classes'), ok('loans') && row('loans', '🏦', 'Loans', 'EMIs and what’s left'), ok('shared') && row('shared', '🤝', 'Shared expenses', 'split with others'), ok('sort') && row('sort', '🗂', 'Sort UPI – Other', 'put payments in the right group')])}
+      ${grp('Reports', [ok('report') && row('report', '📄', 'Monthly statement', 'any month as a PDF'), ok('yr2026') && row('yr2026', '🎁', '2026 in review', 'your year in money'), ok('wrapped') && row('wrapped', '🎀', 'Money Wrapped', 'financial year story'), ok('moneydate') && row('moneydate', '☕', 'Monthly check', '10 minutes once a month')])}
+      ${grp('Coaching', [`<a class="navrow" href="receipts.html"><span aria-hidden="true">🧾</span><span class="nt">New receipt<br><span class="small muted">make and share a fee receipt</span></span><span class="chev">›</span></a>`, row('coaching', '📚', 'Coaching earnings', 'fees by month', 'data-go="coaching"'), `<a class="navrow" href="receipts.html#history"><span aria-hidden="true">🗂</span><span class="nt">Past receipts<br><span class="small muted">find and resend</span></span><span class="chev">›</span></a>`])}
+      ${grp('App', [row('tools', '🧰', 'All tools', 'every screen, with search'), row('', '🧭', 'Take the tour', '1 minute: where things are', 'data-tour'), row('homelayout', '🧩', 'Home layout', 'choose what shows on Home'), row('screens', '🧹', 'Screens you use', 'hide the ones you never open'), row('restore', '💾', 'Backups', 'back up, restore, download a copy'), row('lockset', '🔒', 'Lock, look and this phone', 'Face ID, background, night look'), row('settings', '⚙️', 'Notifications and settings', 'GitHub, alerts, family', 'data-go="settings"')])}`;
+  }; }
+// ---- Simple mode: only the main screens (switch in More)
+const SIMPLE_KEEP = new Set(['money', 'tx', 'bills', 'ccards', 'budget', 'invest', 'holdings', 'sips', 'worth', 'goals', 'saving', 'efund', 'check', 'paycal', 'report', 'warrantyv']);
+function simpleMode() { return LS.get('simpleMode', false) === true; }
+hiddenTabs = (orig => function () { const H = orig(); if (simpleMode()) allScreensRaw().forEach(([t]) => { if (!SIMPLE_KEEP.has(t) && !KEEP_TABS.has(t)) H.add(t); }); return H; })(hiddenTabs);
+function allScreensRaw() { if (state._allScr) return state._allScr; const sm = LS.get('simpleMode', false); LS.set('simpleMode', false); try { state._allScr = allScreens(); } finally { LS.set('simpleMode', sm); } return state._allScr; }
+allScreens = (orig => function () { const sm = LS.get('simpleMode', false); if (!sm) return orig(); LS.set('simpleMode', false); try { return orig(); } finally { LS.set('simpleMode', sm); } })(allScreens);
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-simple]')) { LS.set('simpleMode', !simpleMode()); toast(simpleMode() ? 'Simple mode on – only the main screens' : 'Everything is back'); render(); } });
+
+// ---- Search everything: screens plus your goals, bills, subscriptions, card spends, holdings, savings and warranties
+searchScreens = (orig => function (q) {
+  const base = orig(q), w = String(q || '').toLowerCase().trim().split(/\s+/).filter(Boolean); if (!w.length) return base;
+  const hit = str => { const words = String(str).toLowerCase().split(/[^a-z0-9₹]+/).filter(Boolean); return w.every(x => words.some(y => y.startsWith(x))); }, out = [];
+  const add = (t, title, hay) => { if (hit(hay || title)) out.push({ t, title, sc: 30 }); };
+  const D = state.docs || {};
+  (D.goals || []).forEach(g => add('goals', `🎯 ${String(g.name).split(/[(–]/)[0].trim()} – goal ${g.target ? inr(g.target) : ''}`, `${g.name} goal`));
+  (D.bills || []).forEach(b => add('bills', `🧾 ${b.name} – ${inr(b.amount)} on the ${b.day}${b.every === 'Yearly' ? ` ${MON[(Number(b.month) || 1) - 1]}` : ''}`, `${b.name} bill`));
+  (D.subplan || []).forEach(x => add('subplan', `📺 ${x.name} – ${inr(x.cost)}${x.renew ? ' · renews ' + fDay(pDate(x.renew)).replace(/ \d{4}$/, '') : ''}`, `${x.name} subscription`));
+  (D.sinking || []).forEach(x => add('saving', `🐷 ${x.name} – ${inr(x.saved || 0)} of ${inr(x.target)}`, `${x.name} saving`));
+  (D.warranty || []).forEach(x => add('warrantyv', `🧾 ${x.name} warranty – until ${wEnd(x) ? fDay(wEnd(x)) : '–'}`, `${x.name} warranty ${x.shop || ''}`));
+  (D.ccards || []).forEach(c => add('ccards', `💳 ${c.name}${Number(c.outstanding) ? ' – ' + inr(c.outstanding) + ' due' : ''}`, `${c.name} card`));
+  try { invHoldings().forEach(h => add('holdings', `📈 ${h.name} – ${inr(h.value)}`, `${h.name} ${h.type || ''}`)); } catch (e) {}
+  try { const cs = csAll().filter(x => hit(`${x.note || ''} ${x.category} ${x.card}`)); if (cs.length) { const tot = cs.reduce((a, x) => a + Number(x.amount), 0); out.push({ t: 'ccards', title: `💳 ${cs.length} card spend${cs.length === 1 ? '' : 's'} – ${inr(tot)} (${esc(cs[0].note || cs[0].category)}…)`, sc: 30 }); } } catch (e) {}
+  const seen = new Set(base.map(b => b.title)); return base.concat(out.filter(o => !seen.has(o.title)).slice(0, 8));
+})(searchScreens);
+homeSearchBox = (orig => function () { return orig().replace('Search or ask – rent, sip, “swiggy last month”…', 'Search anything – a goal, bill, fund, “swiggy last month”…'); })(homeSearchBox);
+
+// ---- Help tour: 7 steps, shown once (also More → Take the tour; family view-only phones get it on first open)
+const TOUR = [
+  ['.hero', 'Safe to spend today', 'How much you can spend each day for the rest of the month, after bills and SIPs.'],
+  ['[data-csquick]', 'Log a card or cash spend', 'Tap ＋ Card spend after a card purchase – the app shows the best card and tracks each card’s bill.'],
+  ['.tabs [data-tab="money"]', 'Spend', 'This month, every transaction, bills, cards and your limits.'],
+  ['.tabs [data-tab="invest"]', 'Invest', 'Funds, stocks, SIPs and how each fund is doing against its index.'],
+  ['.tabs [data-tab="worth"]', 'Plan', 'Net worth, goals, saving for big things, emergency fund and retirement.'],
+  ['#btn-search', 'Search anything', 'Find a screen, a goal, a bill, a fund – or ask “swiggy last month”.'],
+  ['.tabs [data-tab="more"]', 'More', 'Health check, reports, warranty vault, Home layout and simple mode.'],
+];
+function tourShow(i) {
+  document.getElementById('mm-tour')?.remove(); if (i >= TOUR.length) { LS.set('tourDone', true); return; }
+  if (i === 0 && state.tab !== 'home') { state.tab = 'home'; render(); }
+  const [sel, h, p] = TOUR[i], el = document.querySelector(sel); if (!el) { tourShow(i + 1); return; }
+  el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(), below = r.top < innerHeight / 2;
+  const d = document.createElement('div'); d.id = 'mm-tour'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', h);
+  d.innerHTML = `<div style="position:fixed;inset:0;z-index:9998;background:transparent"></div>
+    <div style="position:fixed;z-index:9999;left:${r.left - 6}px;top:${r.top - 6}px;width:${r.width + 12}px;height:${r.height + 12}px;border-radius:16px;box-shadow:0 0 0 3px #fff,0 0 0 9999px rgba(0,0,0,.55);pointer-events:none"></div>
+    <div style="position:fixed;z-index:10000;left:16px;right:16px;${below ? `top:${Math.min(innerHeight - 190, r.bottom + 14)}px` : `bottom:${Math.min(innerHeight - 190, innerHeight - r.top + 14)}px`};background:#fff;color:#111;border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)">
+      <p style="margin:0;font-size:12px;opacity:.6">${i + 1} of ${TOUR.length}</p><h3 style="margin:4px 0 6px;font-size:18px">${h}</h3><p style="margin:0 0 12px;font-size:15px;line-height:1.4">${p}</p>
+      <div style="display:flex;gap:10px;justify-content:flex-end"><button id="tour-skip" style="background:none;border:0;color:#555;font-size:15px;padding:8px">Skip</button><button id="tour-next" style="background:#111;color:#fff;border:0;border-radius:10px;font-size:15px;padding:8px 16px">${i === TOUR.length - 1 ? 'Done' : 'Next'}</button></div></div>`;
+  document.body.appendChild(d); d.querySelector('#tour-next').onclick = () => tourShow(i + 1); d.querySelector('#tour-skip').onclick = () => { d.remove(); LS.set('tourDone', true); }; d.querySelector('#tour-next').focus();
+}
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-tour]')) { state.tab = 'home'; render(); setTimeout(() => tourShow(0), 120); } });
+setTimeout(() => { if (state.cfg && state.data && !LS.get('tourDone', false) && (isViewer() || !LS.get('tourSeenOwner', false)) && state.tab === 'home' && !document.querySelector('.lock')) { if (!isViewer()) LS.set('tourSeenOwner', true); if (isViewer()) tourShow(0); } }, 2500);
+
+viewTools = (orig => function () { return orig().replace(/(data-gotab="check"[^>]*>[\s\S]*?)Data check/, '$1Health check').replace(/(data-gotab="report"[^>]*>[\s\S]*?)Report</, '$1Monthly statement<').replace(/(data-gotab="paycal"[^>]*>[\s\S]*?)Bill-pay calendar/, '$1Payday & bill calendar'); })(viewTools);
 /* ======================================================================
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw
    ====================================================================== */
