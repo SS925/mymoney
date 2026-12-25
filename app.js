@@ -8430,10 +8430,10 @@ function gvBox() {
   const r = state.gvRes;
   return `<section class="sec box" id="gv"><div class="sec-h"><h3>🎙 Talk to your goals</h3></div>
     <div style="display:flex;gap:8px;align-items:center"><input class="inp" style="flex:1;margin:0" id="gv-q" placeholder="e.g. car target 8 lakh by 2032" value="${esc(state.gvText || '')}" enterkeyhint="go" aria-label="Say or type a change to a goal">
-      ${voiceSupported() ? `<button class="secondary" id="gv-mic" aria-label="Speak a change" style="width:52px;flex:none;margin:0;padding:0">🎤</button>` : ''}</div>
+      <button class="secondary" id="gv-mic" aria-label="Speak a change" style="width:52px;flex:none;margin:0;padding:0">🎤</button></div>
     <button class="secondary" id="gv-go" style="margin-top:8px">Check</button>
     ${r ? (r.err ? `<p class="small bad" style="margin:8px 0 0">${esc(r.err)}</p>` : `<div class="home-alert info" style="margin:10px 0 0">${gvPreview(r)}</div><div class="row2" style="margin-top:8px"><button class="primary" id="gv-save">Save</button><button class="secondary" id="gv-x">Cancel</button></div>`) : ''}
-    <p class="small muted" style="margin:8px 0 0">Try: “education target 50 lakh” · “move house to March 2036” · “car monthly 6000” · “add 10k to house” · “increase retirement monthly by 2000” · “new goal Goa trip 1 lakh by December 2027”${voiceSupported() ? '' : ' · on iPhone tap the box and use the 🎤 on the keyboard'}</p></section>`;
+    <p class="small muted" style="margin:8px 0 0">Try: “education target 50 lakh” · “move house to March 2036” · “car monthly 6000” · “add 10k to house” · “increase retirement monthly by 2000” · “new goal Goa trip 1 lakh by December 2027”</p></section>`;
 }
 viewGoals = (orig => function () { return gvBox() + orig.apply(this, arguments); })(viewGoals);
 function gvCheck() { const q = document.getElementById('gv-q'); state.gvText = q ? q.value : state.gvText; state.gvRes = gvParse(state.gvText, state.docs.goals || []); render(); }
@@ -8442,6 +8442,7 @@ document.addEventListener('click', async e => {
   const t = e.target; if (!t || !t.id || !/^gv-/.test(t.id)) return;
   if (t.id === 'gv-go') { gvCheck(); return; }
   if (t.id === 'gv-x') { state.gvRes = null; state.gvText = ''; render(); return; }
+  if (t.id === 'gv-mic' && !voiceSupported()) { const q = document.getElementById('gv-q'); if (q) { q.focus(); q.select(); } toast('Now tap the 🎤 on your keyboard and speak'); return; }
   if (t.id === 'gv-mic') { const SR = window.SpeechRecognition || window.webkitSpeechRecognition, r = new SR(); r.lang = 'en-IN'; r.interimResults = false; t.textContent = '●';
     r.onresult = ev => { state.gvText = ev.results[0][0].transcript; state.gvRes = gvParse(state.gvText, state.docs.goals || []); render(); };
     r.onerror = ev => toast(ev.error === 'not-allowed' ? 'Allow the microphone for MyMoney' : 'Didn’t catch that – try again'); r.onend = () => { const b = document.getElementById('gv-mic'); if (b) b.textContent = '🎤'; }; r.start(); return; }
