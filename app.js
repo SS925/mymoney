@@ -371,7 +371,7 @@ function render() {
   if (isViewer() && !viewerMay(state.tab)) state.tab = famAllowed()[0] || 'home';
   document.body.dataset.tab = state.tab;
   const views = { home: viewHomeSimple, specstocks: viewSpecStocks, sipgrow: viewSipGrow, holidays: viewHolidays, income: viewIncome, wallet: viewWallet, yearplan: viewYearPlan,  stockwatch: viewStockWatch,    ask: viewAsk, balance: viewBalance, whyover: viewWhyOver, alertset: viewAlertSet,  moneydate: viewMoneyDate,   wrapped: viewWrapped,  rentplan: viewRentPlan,  paycal: viewPayCal, dips: viewDips,  homeloan: viewHomeLoan, car: viewCar, whatif: viewWhatIf, fundrev: viewFundRev,  famtx: viewFamTx, earned: viewEarned, credit: viewCredit, yearend: viewYearEnd, moneyin: viewMoneyIn, mplan: viewMoneyPlan, subplan: () => viewDocKind('subplan'),  tidy: viewTidy, lic: viewLic, subcheck: viewSubsAll, newpay: viewSort, spends: viewSpends, afford: viewAfford, rent: viewRent,  worth: viewWorth, salary: viewSalary, money: viewMoney, invest: viewInvest, tx: viewTx, add: viewAdd, budget: viewBudget, future: viewFuture, more: viewMore,  trade: viewTrade, pfedit: viewPfEdit, sips: viewSips, bills: viewBills, goals: viewGoals, tax: viewTax, report: viewReport, coaching: viewCoaching, import: viewImport, lockset: viewLockSettings, recat: viewRecat, loans: viewLoans, cover: viewCover,  sort: viewSort, shared: viewShared,    subs: viewSubsAll, nospend: viewNoSpend,   dupes: viewDupes, check: viewCheck,  gains: viewGains, overlap: viewOverlap, divs: viewDivs, restore: viewRestore, ccards: viewCards, holdings: viewHoldings, pcode: viewPcode, coverage: viewCoverage,
-    mix: viewMix, alerts: () => viewLongTerm() + viewDocKind('alerts'), others: () => viewInvestFds() + viewDocKind('others'), regime: viewRegime, emergency: viewEmergency, efund: () => viewEfMerged(worthNow()), yr2026: () => viewYearReview(), payday: () => viewPayday(), homelayout: () => viewHomeLayout(), screens: () => viewScreens(), saving: () => viewSaving(), warrantyv: () => viewWarrantyV(), documents: () => viewDocKind('documents'),  tools: viewTools,  };
+    mix: viewMix, alerts: () => viewLongTerm() + viewDocKind('alerts'), others: () => viewInvestFds() + viewDocKind('others'), regime: viewRegime, emergency: viewEmergency, efund: () => viewEfMerged(worthNow()), yr2026: () => viewYearReview(), payday: () => viewPayday(), homelayout: () => viewHomeLayout(), screens: () => viewScreens(), saving: () => viewSaving(), warrantyv: () => viewWarrantyV(), spendcal: () => viewSpendCal(), shops: () => viewShops(), refunds: () => viewRefunds(), deposits: () => viewDeposits(), documents: () => viewDocKind('documents'),  tools: viewTools,  };
   v.innerHTML = (state.searchOpen ? homeSearchBox() : '') + helpPanel() + (state.tab === 'home' ? staleBanner() : '') + subnav() + chartBlock(state.tab) + (state.tab === 'home' && !isViewer() ? (() => { try { return homeWalletGrid(); } catch (e) { return ''; } })() : '') + views[state.tab]();
   { const hb = document.getElementById('btn-help'); if (hb) { hb.hidden = !HELP[state.tab]; hb.classList.toggle('on', !!state.helpOpen); } }
   if (state.tab === 'more' || state.tab === 'sheet' || state.tab === 'sheets') bindSheets();
@@ -8059,7 +8059,7 @@ function homeLayout() { const d = HOME_PARTS.map(([k]) => ({ k, on: k !== 'goals
 viewHomeSimple = (orig => function () {
   const h = orig(), i0 = h.indexOf('<!--hp:'), head = h.slice(0, i0), parts = {}; let end = '';
   h.slice(i0).split(/<!--hp:(\w+)-->/).forEach((v, i, arr) => { if (i % 2 === 1) { if (v === 'end') end = arr[i + 1]; else parts[v] = arr[i + 1]; } });
-  parts.streak = spendStreakCard(); parts.goals = (() => { try { return goalRings(); } catch (e) { return ''; } })();
+  parts.streak = spendStreakCard(); try { parts.salary = salaryMeterCard(); } catch (e) { parts.salary = ''; } parts.goals = (() => { try { return goalRings(); } catch (e) { return ''; } })();
   return head + homeLayout().filter(x => x.on).map(x => parts[x.k] || '').join('') + `<p style="text-align:center;margin:10px 0 0"><button class="linkbtn small" data-gotab="homelayout">Change Home layout</button></p>` + end;
 })(viewHomeSimple);
 function viewHomeLayout() {
@@ -8364,6 +8364,141 @@ inv = (orig => function () {
   return out;
 })(inv);
 
+
+/* v169: spending calendar, top shops, days-to-salary meter, refund tracker, FD / RD tracker */
+DOCS.refunds = 'app/refunds.json'; DOCS.deposits = 'app/deposits.json';
+const dayMs = 864e5;
+// ---- everyday spend per day (bank spends without rent/EMI/card bills/insurance/investments, plus card purchases you logged)
+function daySpends(ym) {
+  const by = {};
+  for (const t of allTx()) { if (t.Type !== 'Expenses') continue; const d = String(t.Date).slice(0, 10); if (!d.startsWith(ym) || STREAK_SKIP.test(t.Category || '')) continue; (by[d] = by[d] || []).push({ what: (upiParts(t.Details).payee || t.Category || 'Spend'), cat: t.Category || '', amt: spendAmt(t), src: 'bank' }); }
+  for (const x of csAll()) { const d = String(x.date).slice(0, 10); if (!d.startsWith(ym)) continue; (by[d] = by[d] || []).push({ what: x.note || x.category, cat: x.category, amt: Number(x.amount), src: x.card }); }
+  return by;
+}
+function viewSpendCal() {
+  const now = new Date(), off = state.scOff || 0, base = new Date(now.getFullYear(), now.getMonth() + off, 1), ym = ymKey(base), by = daySpends(ym);
+  const dim = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate(), first = (base.getDay() + 6) % 7, tot = d => (by[d] || []).reduce((a, x) => a + x.amt, 0);
+  const vals = Object.keys(by).map(tot), mx = Math.max(1, ...vals), sum = vals.reduce((a, v) => a + v, 0), days = vals.filter(v => v > 0).length;
+  const sel = state.scDay && state.scDay.startsWith(ym) ? state.scDay : null, cells = [];
+  for (let i = 0; i < first; i++) cells.push('<span></span>');
+  for (let d = 1; d <= dim; d++) { const k = `${ym}-${String(d).padStart(2, '0')}`, v = tot(k), a = v > 0 ? 0.15 + 0.85 * Math.min(1, v / mx) : 0, fut = k > isoToday();
+    cells.push(`<button class="sc-day" data-scday="${k}" aria-label="${d} ${MON[base.getMonth()]}: ${v ? inr(v) : 'no spend'}" style="aspect-ratio:1;border-radius:10px;border:${k === sel ? '2px solid #fff' : '1px solid rgba(255,255,255,.12)'};background:${v ? `rgba(255,120,90,${a.toFixed(2)})` : 'rgba(255,255,255,.04)'};color:inherit;opacity:${fut ? .35 : 1};padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:13px">${d}</b><span style="font-size:9px">${v ? (v >= 1000 ? (v / 1000).toFixed(1) + 'k' : Math.round(v)) : ''}</span></button>`); }
+  const list = sel ? (by[sel] || []).sort((p, q) => q.amt - p.amt) : [];
+  return `<section class="sec box"><div class="sec-h"><button class="linkbtn" data-scoff="-1" aria-label="Previous month">‹</button><h3>${MONF[base.getMonth()]} ${base.getFullYear()}</h3><button class="linkbtn" data-scoff="1" ${off >= 0 ? 'disabled' : ''} aria-label="Next month">›</button></div>
+      <p class="small muted" style="margin:-4px 0 10px">Everyday spending ${inr(sum)} on ${days} day${days === 1 ? '' : 's'} · rent, EMIs, card bills, insurance and investments left out · darker = more</p>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;font-size:11px;text-align:center;margin-bottom:5px">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<span class="muted">${x}</span>`).join('')}</div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px">${cells.join('')}</div></section>
+    ${sel ? `<section class="sec box"><div class="sec-h"><h3>${esc(fDay(pDate(sel)))}</h3><b class="num">${inr(tot(sel))}</b></div>${list.length ? list.map(x => `<div class="kv"><span>${esc(String(x.what).slice(0, 34))}<br><span class="small muted">${esc(x.cat)}${x.src !== 'bank' ? ' · ' + esc(x.src) : ''}</span></span><b class="num">${inr(x.amt)}</b></div>`).join('') : '<p class="small muted">No everyday spending this day.</p>'}</section>` : '<p class="note">Tap a day to see what you spent.</p>'}`;
+}
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-scday],[data-scoff]'); if (!t) return; if (t.dataset.scday) state.scDay = state.scDay === t.dataset.scday ? null : t.dataset.scday; else { state.scOff = Math.min(0, (state.scOff || 0) + Number(t.dataset.scoff)); state.scDay = null; } render(); });
+TITLES.spendcal = 'Spending calendar'; NAV_OF.spendcal = 'money';
+
+// ---- top shops: where the money goes most
+function shopName(t) { const p = upiParts(t.Details).payee || ''; let s = p.replace(/\s+/g, ' ').trim(); const d = String(t.Details || '');
+  const known = [[/swiggy|instamart/i, 'Swiggy'], [/zomato/i, 'Zomato'], [/zepto/i, 'Zepto'], [/blinkit/i, 'Blinkit'], [/amazon|amzn/i, 'Amazon'], [/flipkart/i, 'Flipkart'], [/hungerbo/i, 'HungerBox'], [/apollo/i, 'Apollo Pharmacy'], [/netflix/i, 'Netflix'], [/irctc/i, 'IRCTC'], [/uber/i, 'Uber'], [/ola\b/i, 'Ola'], [/rapido/i, 'Rapido'], [/pvr|inox/i, 'PVR INOX'], [/hdfc lif/i, 'HDFC Life'], [/bigbasket/i, 'BigBasket'], [/dmart/i, 'DMart']];
+  const k = known.find(([re]) => re.test(d)); if (k) return k[1]; return s ? s.replace(/\b\w/g, c => c.toUpperCase()).slice(0, 24) : (t.Category || 'Other'); }
+function viewShops() {
+  const now = new Date(), ym = ymKey(now), pm = ymKey(new Date(now.getFullYear(), now.getMonth() - 1, 1)), from3 = ymKey(new Date(now.getFullYear(), now.getMonth() - 3, 1));
+  const g = {}; for (const t of allTx()) { if (t.Type !== 'Expenses' || STREAK_SKIP.test(t.Category || '') || /Cash|Transfer/i.test(t.Category || '')) continue; const m2 = String(t.Date).slice(0, 7); if (m2 < from3) continue;
+    const k = shopName(t), o = g[k] || (g[k] = { now: 0, prev: 0, q: 0, n: 0, cat: t.Category }); const a = spendAmt(t); if (m2 === ym) o.now += a; if (m2 === pm) o.prev += a; if (m2 < ym) o.q += a; o.n++; }
+  for (const x of csAll()) { const m2 = String(x.date).slice(0, 7); if (m2 < from3) continue; const k = (x.note || x.category).replace(/\b\w/g, c => c.toUpperCase()).slice(0, 24), o = g[k] || (g[k] = { now: 0, prev: 0, q: 0, n: 0, cat: x.category }); const a = Number(x.amount); if (m2 === ym) o.now += a; if (m2 === pm) o.prev += a; if (m2 < ym) o.q += a; o.n++; }
+  const span = 3 + now.getDate() / new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), rows = Object.entries(g).map(([k, o]) => ({ k, ...o, yr: (o.q + o.now) / span * 12 })).filter(r => r.now + r.q > 0).sort((p, q) => (q.now + q.q / 3) - (p.now + p.q / 3)).slice(0, 15);
+  return `<section class="sec box"><div class="sec-h"><h3>Where your money goes</h3><span class="small muted">${MON[now.getMonth()]} vs ${MON[(now.getMonth() + 11) % 12]}</span></div>
+    ${rows.map(r => { const up = r.prev ? (r.now - r.prev) / r.prev : null; return `<div class="kv"><span>${esc(r.k)}<br><span class="small muted">${esc(r.cat || '')} · about ${inr(Math.round(r.yr / 100) * 100)} a year</span></span><span style="text-align:right"><b class="num">${inr(r.now)}</b><br><span class="small ${up == null ? 'muted' : up > 0.1 ? 'bad' : up < -0.1 ? 'good' : 'muted'}">${r.prev ? `last month ${inr(r.prev)}` : r.now ? 'new this month' : 'none last month'}</span></span></div>`; }).join('') || '<p class="small muted">Not enough spending yet.</p>'}
+    <p class="small muted" style="margin:6px 0 0">“A year” = your average over the last 3 months and this month, × 12. Rent, EMIs, card bills, insurance, investments, cash and transfers are left out.</p></section>`;
+}
+TITLES.shops = 'Top shops'; NAV_OF.shops = 'money';
+SUBNAV.money = SUBNAV.money.concat([['spendcal', 'Calendar'], ['shops', 'Top shops']]);
+
+// ---- days to salary: does the money in the bank last till payday?
+function salaryMeter() {
+  const sal = allTx().filter(t => t.Type === 'Income' && /Employment|Salary/i.test(t.Category || '')).map(t => String(t.Date).slice(0, 10)).sort(), last = sal[sal.length - 1]; if (!last) return null;
+  const ld = pDate(last), today = dayOnly(new Date()); let next = new Date(ld.getFullYear(), ld.getMonth() + 1, Math.min(ld.getDate(), new Date(ld.getFullYear(), ld.getMonth() + 2, 0).getDate()));
+  while (next < today) next = new Date(next.getFullYear(), next.getMonth() + 1, next.getDate());
+  const days = Math.max(0, Math.round((next - today) / dayMs)), cash = bankAccounts().filter(a => a.type === 'Bank' && !/joint|emergency/i.test(a.name)).reduce((a, x) => a + (Number(x.bal) || 0), 0);
+  let due = 0; try { const add = (y, m) => payEvents(y, m).forEach(ev => { const d = new Date(y, m, ev.d); if (d >= today && d < next && ev.amt > 0 && ev.kind !== 'in') due += ev.amt; }); add(today.getFullYear(), today.getMonth()); if (next.getMonth() !== today.getMonth()) add(next.getFullYear(), next.getMonth()); } catch (e) {}
+  const left = cash - due; return { next, days, cash, due, left, perDay: days ? left / days : left };
+}
+function salaryMeterCard() {
+  const s = salaryMeter(); if (!s) return ''; const ok = s.left >= 0;
+  return `<button class="strip" data-gotab="paycal"><span class="strip-i">${ok ? '🗓' : '⚠️'}</span><span class="strip-t"><span>${s.days === 0 ? 'Salary due today' : `${s.days} day${s.days === 1 ? '' : 's'} to salary`}<br><span class="small muted">bank ${inr(s.cash)} − due before then ${inr(s.due)} = ${ok ? `${inr(s.left)} (${inr(Math.max(0, s.perDay))}/day)` : `<span class="bad">short by ${inr(-s.left)}</span>`}</span></span></span><span class="chev">›</span></button>`;
+}
+HOME_PARTS.splice(1, 0, ['salary', 'Days to salary']);
+
+// ---- refund tracker (app/refunds.json; reminder after 7 days on Home and by phone push)
+function viewRefunds() {
+  const L = state.docs.refunds || [], open = L.filter(r => !r.got), done = L.filter(r => r.got), today = dayOnly(new Date());
+  const age = r => Math.round((today - pDate(r.date)) / dayMs);
+  return `<section class="hero"><p class="hero-k" style="margin-top:0">Refunds you’re waiting for</p><h2 class="hero-v num">${inr(open.reduce((a, r) => a + (Number(r.amount) || 0), 0))}</h2><p class="hero-s" style="margin:-6px 0 0">${open.length} open${open.filter(r => age(r) >= 7).length ? ` · <span class="warn">${open.filter(r => age(r) >= 7).length} over 7 days</span>` : ''}</p></section>
+    ${open.length ? `<section class="sec box">${open.map(r => `<div class="kv" style="align-items:center"><span>${esc(r.what)}<br><span class="small ${age(r) >= 7 ? 'warn' : 'muted'}">${esc(r.shop || '')}${r.shop ? ' · ' : ''}${age(r)} day${age(r) === 1 ? '' : 's'} ago${r.note ? ' · ' + esc(r.note) : ''}</span></span><span style="text-align:right"><b class="num">${inr(r.amount)}</b><br><button class="linkbtn" data-rfgot="${esc(r.id)}">Got it ✓</button> · <button class="linkbtn" data-rfdel="${esc(r.id)}">✕</button></span></div>`).join('')}</section>` : ''}
+    <section class="sec box"><div class="sec-h"><h3>Add a refund</h3></div>
+      <label class="f" for="rf-what">What</label><input class="inp" id="rf-what" placeholder="e.g. Shoes return, cancelled order">
+      <div class="row2"><div><label class="f" for="rf-amt">Amount (₹)</label><input class="inp num" id="rf-amt" inputmode="decimal"></div><div><label class="f" for="rf-shop">From</label><input class="inp" id="rf-shop" placeholder="Amazon, Myntra…"></div></div>
+      <div class="row2"><div><label class="f" for="rf-date">Returned on</label><input class="inp" id="rf-date" type="date" value="${isoToday()}" max="${isoToday()}"></div><div><label class="f" for="rf-note">Note</label><input class="inp" id="rf-note" placeholder="order no., card…"></div></div>
+      <button class="primary" id="rf-save">Add</button></section>
+    ${done.length ? `<details class="goal-more"><summary>Received (${done.length})</summary>${done.slice(-10).reverse().map(r => `<div class="kv"><span>${esc(r.what)}<br><span class="small muted">back ${esc(fDay(pDate(r.got)))}</span></span><span class="num">${inr(r.amount)}</span></div>`).join('')}</details>` : ''}
+    <p class="note">You get a reminder on Home and on your phone when a refund isn’t back after 7 days.</p>`;
+}
+document.addEventListener('click', async e => {
+  const t = e.target; if (!t || !t.closest) return; const L = state.docs.refunds || (state.docs.refunds = []);
+  const save = async (msg, before) => { try { await saveDoc('refunds', msg); toast('Saved'); } catch (err) { state.docs.refunds = before; toast(err.message || 'Couldn’t reach GitHub'); } render(); };
+  if (t.id === 'rf-save') { const what = document.getElementById('rf-what').value.trim(), amount = numOf(document.getElementById('rf-amt').value); if (!what || !(amount > 0)) { toast('Type what and how much'); return; }
+    const before = JSON.parse(JSON.stringify(L)); L.push({ id: uid('rf'), what, amount: Math.round(amount * 100) / 100, shop: document.getElementById('rf-shop').value.trim(), date: document.getElementById('rf-date').value || isoToday(), note: document.getElementById('rf-note').value.trim() }); await save('Refund added', before); return; }
+  const g = t.closest('[data-rfgot]'); if (g) { const before = JSON.parse(JSON.stringify(L)), r = L.find(x => x.id === g.dataset.rfgot); if (r) r.got = isoToday(); await save('Refund received', before); return; }
+  const d = t.closest('[data-rfdel]'); if (d) { if (!confirmInline(d)) { d.textContent = 'Delete?'; return; } const before = JSON.parse(JSON.stringify(L)); state.docs.refunds = L.filter(x => x.id !== d.dataset.rfdel); await save('Refund removed', before); }
+});
+TITLES.refunds = 'Refund tracker'; NAV_OF.refunds = 'money';
+
+// ---- FD / RD tracker (app/deposits.json) – value today and at maturity; counted in net worth
+function depMaturity(x) {                               // quarterly compounding, the usual for Indian bank FDs / RDs
+  const r = (Number(x.rate) || 0) / 100, mths = Number(x.months) || 0;
+  if (x.kind === 'RD') { let v = 0; const m = Number(x.monthly) || 0; for (let i = 0; i < mths; i++) v += m * Math.pow(1 + r / 4, (mths - i) / 3); return Math.round(v); }
+  return Math.round((Number(x.amount) || 0) * Math.pow(1 + r / 4, mths / 3));
+}
+function depEnd(x) { const s = pDate(x.start); return s ? new Date(s.getFullYear(), s.getMonth() + (Number(x.months) || 0), s.getDate()) : null; }
+function depNow(x) {
+  const s = pDate(x.start), e = depEnd(x); if (!s || !e) return 0; const r = (Number(x.rate) || 0) / 100, today = dayOnly(new Date());
+  if (today >= e) return depMaturity(x); const el = Math.max(0, (today - s) / dayMs / 30.44);
+  if (x.kind === 'RD') { const paid = Math.min(Number(x.months) || 0, Math.floor(el) + 1), m = Number(x.monthly) || 0; let v = 0; for (let i = 0; i < paid; i++) v += m * Math.pow(1 + r / 4, Math.max(0, el - i) / 3); return Math.round(v); }
+  return Math.round((Number(x.amount) || 0) * Math.pow(1 + r / 4, el / 3));
+}
+function viewDeposits() {
+  const L = (state.docs.deposits || []).filter(x => !x.closed), today = dayOnly(new Date()), ed = state.depEdit;
+  const now = L.reduce((a, x) => a + depNow(x), 0), mat = L.reduce((a, x) => a + depMaturity(x), 0);
+  return `<section class="hero"><p class="hero-k" style="margin-top:0">FDs & RDs</p><h2 class="hero-v num">${inr(now)}</h2><p class="hero-s" style="margin:-6px 0 0">worth today · ${inr(mat)} at maturity · counted in net worth</p></section>
+    ${L.length ? `<section class="sec box">${L.sort((p, q) => depEnd(p) - depEnd(q)).map(x => { const e = depEnd(x), k = Math.round((e - today) / dayMs);
+      return `<div class="kv" style="align-items:flex-start"><span>${esc(x.bank)} ${x.kind}<br><span class="small muted">${x.kind === 'RD' ? inr(x.monthly) + '/month' : inr(x.amount)} · ${x.rate}% · ${x.months} months</span><br><span class="small"><button class="linkbtn" data-depedit="${esc(x.id)}">Edit</button>${k <= 0 ? ` · <button class="linkbtn" data-depclose="${esc(x.id)}">Matured – remove</button>` : ''}</span></span>
+        <span style="text-align:right"><b class="num">${inr(depNow(x))}</b><br><span class="small ${k <= 30 ? 'warn' : 'muted'}">${k <= 0 ? 'matured' : 'matures ' + esc(fDay(e))}</span><br><span class="small muted">→ ${inr(depMaturity(x))}</span></span></div>`; }).join('')}</section>` : ''}
+    <section class="sec box"><div class="sec-h"><h3>${ed ? 'Edit deposit' : 'Add an FD or RD'}</h3></div>
+      <div class="row2"><div><label class="f" for="dp-kind">Type</label><select class="inp" id="dp-kind"><option ${ed && ed.kind === 'RD' ? '' : 'selected'}>FD</option><option ${ed && ed.kind === 'RD' ? 'selected' : ''}>RD</option></select></div><div><label class="f" for="dp-bank">Bank</label><input class="inp" id="dp-bank" value="${esc(ed ? ed.bank : '')}" placeholder="SBI, IDFC…"></div></div>
+      <div class="row2"><div><label class="f" for="dp-amt">Amount (FD) / per month (RD) ₹</label><input class="inp num" id="dp-amt" inputmode="numeric" value="${ed ? (ed.kind === 'RD' ? ed.monthly : ed.amount) : ''}"></div><div><label class="f" for="dp-rate">Interest %</label><input class="inp num" id="dp-rate" inputmode="decimal" value="${ed ? ed.rate : ''}"></div></div>
+      <div class="row2"><div><label class="f" for="dp-start">Started</label><input class="inp" id="dp-start" type="date" value="${esc(ed ? ed.start : isoToday())}"></div><div><label class="f" for="dp-months">Months</label><input class="inp num" id="dp-months" inputmode="numeric" value="${ed ? ed.months : 12}"></div></div>
+      <button class="primary" id="dp-save">${ed ? 'Save changes' : 'Add'}</button>${ed ? `<button class="secondary" id="dp-cancel">Cancel</button><button class="linkbtn bad" id="dp-del" style="margin-top:8px">Delete</button>` : ''}</section>
+    <p class="note">Value today assumes quarterly compounding (most bank FDs/RDs). You get a reminder 30 and 7 days before each matures.</p>`;
+}
+document.addEventListener('click', async e => {
+  const t = e.target; if (!t || !t.closest) return; const L = state.docs.deposits || (state.docs.deposits = []);
+  const save = async (msg, before) => { try { await saveDoc('deposits', msg); toast('Saved'); } catch (err) { state.docs.deposits = before; toast(err.message || 'Couldn’t reach GitHub'); } render(); };
+  const ed = t.closest('[data-depedit]'); if (ed) { state.depEdit = { ...L.find(x => x.id === ed.dataset.depedit) }; render(); setTimeout(() => document.getElementById('dp-bank').scrollIntoView({ block: 'center' }), 50); return; }
+  if (t.id === 'dp-cancel') { state.depEdit = null; render(); return; }
+  const cl = t.closest('[data-depclose]'); if (cl) { const before = JSON.parse(JSON.stringify(L)), x = L.find(y => y.id === cl.dataset.depclose); if (x) x.closed = isoToday(); await save('Deposit matured', before); return; }
+  if (t.id === 'dp-del' && state.depEdit) { if (!confirmInline(t)) { t.textContent = 'Delete? Tap again'; return; } const before = JSON.parse(JSON.stringify(L)); state.docs.deposits = L.filter(x => x.id !== state.depEdit.id); state.depEdit = null; await save('Deposit deleted', before); return; }
+  if (t.id === 'dp-save') { const kind = document.getElementById('dp-kind').value, amt = Math.round(numOf(document.getElementById('dp-amt').value)), rate = numOf(document.getElementById('dp-rate').value), months = Math.round(numOf(document.getElementById('dp-months').value));
+    if (!(amt > 0) || !(rate > 0) || !(months > 0)) { toast('Fill amount, interest and months'); return; }
+    const before = JSON.parse(JSON.stringify(L)), vals = { kind, bank: document.getElementById('dp-bank').value.trim() || 'Bank', rate, months, start: document.getElementById('dp-start').value || isoToday(), ...(kind === 'RD' ? { monthly: amt, amount: undefined } : { amount: amt, monthly: undefined }) };
+    if (state.depEdit) Object.assign(L.find(x => x.id === state.depEdit.id) || {}, vals); else L.push({ id: uid('dp'), ...vals }); state.depEdit = null; await save('Deposit', before); }
+});
+TITLES.deposits = 'FDs & RDs'; NAV_OF.deposits = 'worth';
+SUBNAV.worth = SUBNAV.worth.slice(0, 3).concat([['deposits', 'FDs & RDs']], SUBNAV.worth.slice(3));
+worthNow = (orig => function () { const w = orig(), v = (state.docs.deposits || []).filter(x => !x.closed).reduce((a, x) => a + depNow(x), 0); if (!v) return w;
+  const have = w.have.slice(), i = have.findIndex(r => r.k === 'fd'); if (i >= 0) have[i] = { ...have[i], v: have[i].v + v, tab: 'deposits' }; else have.push({ k: 'fd', name: 'FDs & RDs', v, tab: 'deposits' });
+  return { ...w, have, total: w.total + v, net: w.net + v }; })(worthNow);
+
+homeAlerts2 = (orig => function () { const l = orig(), today = dayOnly(new Date());
+  (state.docs.refunds || []).filter(r => !r.got && (today - pDate(r.date)) / dayMs >= 7).slice(0, 2).forEach(r => l.push(['warn', `↩️ Refund not back yet: <b>${esc(r.what)}</b> ${inr(r.amount)} (${Math.round((today - pDate(r.date)) / dayMs)} days) <button class="linkbtn" data-gotab="refunds">Open ›</button>`]));
+  (state.docs.deposits || []).filter(x => !x.closed).forEach(x => { const k = Math.round((depEnd(x) - today) / dayMs); if (k >= 0 && k <= 30) l.push(['info', `🏦 ${esc(x.bank)} ${x.kind} matures ${k === 0 ? 'today' : `in ${k} days`} – ${inr(depMaturity(x))} <button class="linkbtn" data-gotab="deposits">Open ›</button>`]); });
+  return l; })(homeAlerts2);
+{ const m3 = viewMore; viewMore = function () { return m3().replace(/(<h3>Everyday<\/h3><\/div><div class="group">)/, `$1<button class="navrow" data-gotab="refunds"><span aria-hidden="true">↩️</span><span class="nt">Refund tracker<br><span class="small muted">returns you’re waiting on</span></span><span class="chev">›</span></button>`); }; }
 
 /* ======================================================================
    Start-up – kept at the very END so every screen, list and help text above is defined before the first draw
